@@ -1,6 +1,7 @@
 Imports PROJECT_PBL_2.Modules
 
 Public Class FormAdminKelolaEdom
+    Inherits System.Windows.Forms.Form
 
     Private dtEdom As DataTable
     Private nextId As Integer = 5
@@ -108,3 +109,4 @@ Public Class FormAdminKelolaEdom
     End Sub
 
 End Class
+

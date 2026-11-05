@@ -108,7 +108,7 @@ Partial Class FormAdminDashboard
         Me.lblAksesVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(16, Byte), Integer), CType(CType(185, Byte), Integer), CType(CType(129, Byte), Integer))
         Me.lblAksesVal.Location = New System.Drawing.Point(10, 32)
         Me.lblAksesVal.Name = "lblAksesVal"
-        Me.lblAksesVal.Size = New System.Drawing.Size(92, 30)
+        Me.lblAksesVal.Size = New System.Drawing.Size(139, 37)
         Me.lblAksesVal.TabIndex = 1
         Me.lblAksesVal.Text = "TERBUKA"
         '
@@ -119,7 +119,7 @@ Partial Class FormAdminDashboard
         Me.lblAksesTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
         Me.lblAksesTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblAksesTitle.Name = "lblAksesTitle"
-        Me.lblAksesTitle.Size = New System.Drawing.Size(126, 15)
+        Me.lblAksesTitle.Size = New System.Drawing.Size(155, 20)
         Me.lblAksesTitle.TabIndex = 0
         Me.lblAksesTitle.Text = "Status Akses Kuisioner"
         '
@@ -138,10 +138,10 @@ Partial Class FormAdminDashboard
         '
         Me.lblBelumVal.AutoSize = True
         Me.lblBelumVal.Font = New System.Drawing.Font("Segoe UI", 18.0!, System.Drawing.FontStyle.Bold)
-        Me.lblBelumVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(239, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(68, Byte), Integer))
+        Me.lblBelumVal.ForeColor = System.Drawing.Color.Black
         Me.lblBelumVal.Location = New System.Drawing.Point(10, 30)
         Me.lblBelumVal.Name = "lblBelumVal"
-        Me.lblBelumVal.Size = New System.Drawing.Size(96, 32)
+        Me.lblBelumVal.Size = New System.Drawing.Size(120, 41)
         Me.lblBelumVal.TabIndex = 1
         Me.lblBelumVal.Text = "95 Mhs"
         '
@@ -152,7 +152,7 @@ Partial Class FormAdminDashboard
         Me.lblBelumTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
         Me.lblBelumTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblBelumTitle.Name = "lblBelumTitle"
-        Me.lblBelumTitle.Size = New System.Drawing.Size(117, 15)
+        Me.lblBelumTitle.Size = New System.Drawing.Size(154, 20)
         Me.lblBelumTitle.TabIndex = 0
         Me.lblBelumTitle.Text = "Belum Mengisi EDOM"
         '
@@ -171,10 +171,10 @@ Partial Class FormAdminDashboard
         '
         Me.lblSudahVal.AutoSize = True
         Me.lblSudahVal.Font = New System.Drawing.Font("Segoe UI", 18.0!, System.Drawing.FontStyle.Bold)
-        Me.lblSudahVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(16, Byte), Integer), CType(CType(185, Byte), Integer), CType(CType(129, Byte), Integer))
+        Me.lblSudahVal.ForeColor = System.Drawing.Color.Black
         Me.lblSudahVal.Location = New System.Drawing.Point(10, 30)
         Me.lblSudahVal.Name = "lblSudahVal"
-        Me.lblSudahVal.Size = New System.Drawing.Size(110, 32)
+        Me.lblSudahVal.Size = New System.Drawing.Size(137, 41)
         Me.lblSudahVal.TabIndex = 1
         Me.lblSudahVal.Text = "385 Mhs"
         '
@@ -185,7 +185,7 @@ Partial Class FormAdminDashboard
         Me.lblSudahTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
         Me.lblSudahTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblSudahTitle.Name = "lblSudahTitle"
-        Me.lblSudahTitle.Size = New System.Drawing.Size(116, 15)
+        Me.lblSudahTitle.Size = New System.Drawing.Size(153, 20)
         Me.lblSudahTitle.TabIndex = 0
         Me.lblSudahTitle.Text = "Sudah Mengisi EDOM"
         '
@@ -204,10 +204,10 @@ Partial Class FormAdminDashboard
         '
         Me.lblTotalMhsVal.AutoSize = True
         Me.lblTotalMhsVal.Font = New System.Drawing.Font("Segoe UI", 18.0!, System.Drawing.FontStyle.Bold)
-        Me.lblTotalMhsVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(37, Byte), Integer), CType(CType(99, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.lblTotalMhsVal.ForeColor = System.Drawing.Color.Black
         Me.lblTotalMhsVal.Location = New System.Drawing.Point(10, 30)
         Me.lblTotalMhsVal.Name = "lblTotalMhsVal"
-        Me.lblTotalMhsVal.Size = New System.Drawing.Size(110, 32)
+        Me.lblTotalMhsVal.Size = New System.Drawing.Size(137, 41)
         Me.lblTotalMhsVal.TabIndex = 1
         Me.lblTotalMhsVal.Text = "480 Mhs"
         '
@@ -218,7 +218,7 @@ Partial Class FormAdminDashboard
         Me.lblTotalMhsTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
         Me.lblTotalMhsTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblTotalMhsTitle.Name = "lblTotalMhsTitle"
-        Me.lblTotalMhsTitle.Size = New System.Drawing.Size(89, 15)
+        Me.lblTotalMhsTitle.Size = New System.Drawing.Size(118, 20)
         Me.lblTotalMhsTitle.TabIndex = 0
         Me.lblTotalMhsTitle.Text = "Total Mahasiswa"
         '
@@ -243,7 +243,6 @@ Partial Class FormAdminDashboard
         '
         'chartTI
         '
-        Me.chartTI.BackColor = System.Drawing.Color.White
         ChartArea1.Name = "ChartArea1"
         Me.chartTI.ChartAreas.Add(ChartArea1)
         Me.chartTI.Dock = System.Windows.Forms.DockStyle.Fill
@@ -270,7 +269,6 @@ Partial Class FormAdminDashboard
         '
         'chartTMJ
         '
-        Me.chartTMJ.BackColor = System.Drawing.Color.White
         ChartArea2.Name = "ChartArea1"
         Me.chartTMJ.ChartAreas.Add(ChartArea2)
         Me.chartTMJ.Dock = System.Windows.Forms.DockStyle.Fill
@@ -297,7 +295,6 @@ Partial Class FormAdminDashboard
         '
         'chartTMD
         '
-        Me.chartTMD.BackColor = System.Drawing.Color.White
         ChartArea3.Name = "ChartArea1"
         Me.chartTMD.ChartAreas.Add(ChartArea3)
         Me.chartTMD.Dock = System.Windows.Forms.DockStyle.Fill
@@ -324,7 +321,6 @@ Partial Class FormAdminDashboard
         '
         'chartRKS
         '
-        Me.chartRKS.BackColor = System.Drawing.Color.White
         ChartArea4.Name = "ChartArea1"
         Me.chartRKS.ChartAreas.Add(ChartArea4)
         Me.chartRKS.Dock = System.Windows.Forms.DockStyle.Fill
@@ -383,6 +379,7 @@ Partial Class FormAdminDashboard
         Me.dgvBelumIsi.Name = "dgvBelumIsi"
         Me.dgvBelumIsi.ReadOnly = True
         Me.dgvBelumIsi.RowHeadersVisible = False
+        Me.dgvBelumIsi.RowHeadersWidth = 51
         Me.dgvBelumIsi.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dgvBelumIsi.Size = New System.Drawing.Size(916, 196)
         Me.dgvBelumIsi.TabIndex = 1
@@ -391,6 +388,7 @@ Partial Class FormAdminDashboard
         '
         Me.colNIM.FillWeight = 85.0!
         Me.colNIM.HeaderText = "NIM"
+        Me.colNIM.MinimumWidth = 6
         Me.colNIM.Name = "colNIM"
         Me.colNIM.ReadOnly = True
         '
@@ -398,6 +396,7 @@ Partial Class FormAdminDashboard
         '
         Me.colNama.FillWeight = 140.0!
         Me.colNama.HeaderText = "Nama Mahasiswa"
+        Me.colNama.MinimumWidth = 6
         Me.colNama.Name = "colNama"
         Me.colNama.ReadOnly = True
         '
@@ -405,6 +404,7 @@ Partial Class FormAdminDashboard
         '
         Me.colProdi.FillWeight = 110.0!
         Me.colProdi.HeaderText = "Program Studi"
+        Me.colProdi.MinimumWidth = 6
         Me.colProdi.Name = "colProdi"
         Me.colProdi.ReadOnly = True
         '
@@ -412,6 +412,7 @@ Partial Class FormAdminDashboard
         '
         Me.colKelas.FillWeight = 60.0!
         Me.colKelas.HeaderText = "Kelas"
+        Me.colKelas.MinimumWidth = 6
         Me.colKelas.Name = "colKelas"
         Me.colKelas.ReadOnly = True
         '
@@ -419,6 +420,7 @@ Partial Class FormAdminDashboard
         '
         Me.colStatus.FillWeight = 80.0!
         Me.colStatus.HeaderText = "Status EDOM"
+        Me.colStatus.MinimumWidth = 6
         Me.colStatus.Name = "colStatus"
         Me.colStatus.ReadOnly = True
         '
@@ -439,7 +441,7 @@ Partial Class FormAdminDashboard
         Me.txtCari.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.txtCari.Location = New System.Drawing.Point(716, 10)
         Me.txtCari.Name = "txtCari"
-        Me.txtCari.Size = New System.Drawing.Size(200, 23)
+        Me.txtCari.Size = New System.Drawing.Size(200, 27)
         Me.txtCari.TabIndex = 2
         '
         'lblCari
@@ -450,7 +452,7 @@ Partial Class FormAdminDashboard
         Me.lblCari.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
         Me.lblCari.Location = New System.Drawing.Point(634, 14)
         Me.lblCari.Name = "lblCari"
-        Me.lblCari.Size = New System.Drawing.Size(76, 15)
+        Me.lblCari.Size = New System.Drawing.Size(74, 20)
         Me.lblCari.TabIndex = 1
         Me.lblCari.Text = "Cari Data:"
         '
@@ -461,13 +463,13 @@ Partial Class FormAdminDashboard
         Me.lblTabelTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
         Me.lblTabelTitle.Location = New System.Drawing.Point(3, 11)
         Me.lblTabelTitle.Name = "lblTabelTitle"
-        Me.lblTabelTitle.Size = New System.Drawing.Size(294, 20)
+        Me.lblTabelTitle.Size = New System.Drawing.Size(386, 25)
         Me.lblTabelTitle.TabIndex = 0
         Me.lblTabelTitle.Text = "📋 Daftar Mahasiswa Belum Mengisi EDOM"
         '
         'FormAdminDashboard
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 20.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
         Me.ClientSize = New System.Drawing.Size(970, 600)

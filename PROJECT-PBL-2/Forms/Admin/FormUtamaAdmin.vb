@@ -1,6 +1,7 @@
 Imports PROJECT_PBL_2.Modules
 
 Public Class FormUtamaAdmin
+    Inherits System.Windows.Forms.Form
 
     Private currentChildForm As Form = Nothing
     Private currentNavButton As Button = Nothing
@@ -80,3 +81,4 @@ Public Class FormUtamaAdmin
     End Sub
 
 End Class
+

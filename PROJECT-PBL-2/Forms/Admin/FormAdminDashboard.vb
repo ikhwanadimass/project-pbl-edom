@@ -2,6 +2,7 @@ Imports System.Windows.Forms.DataVisualization.Charting
 Imports PROJECT_PBL_2.Modules
 
 Public Class FormAdminDashboard
+    Inherits System.Windows.Forms.Form
 
     Private dataTableMhs As DataTable
 
@@ -87,3 +88,4 @@ Public Class FormAdminDashboard
     End Sub
 
 End Class
+

@@ -1,6 +1,7 @@
 Imports PROJECT_PBL_2.Modules
 
 Public Class FormAdminRiwayatEdom
+    Inherits System.Windows.Forms.Form
 
     Private dtRiwayat As DataTable
     Private currentSelectedFilter As String = "TI-3C"
@@ -265,3 +266,4 @@ Public Class FormAdminRiwayatEdom
     End Sub
 
 End Class
+
