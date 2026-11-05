@@ -36,16 +36,20 @@ Partial Class HalamanDosen
         Me.colResponden = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.colRata = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.grpKompetensi = New System.Windows.Forms.GroupBox()
-        Me.pbSosial = New System.Windows.Forms.ProgressBar()
+        Me.pnlTrackSosial = New System.Windows.Forms.Panel()
+        Me.pnlFillSosial = New System.Windows.Forms.Panel()
         Me.lblValSosial = New System.Windows.Forms.Label()
         Me.lblSosial = New System.Windows.Forms.Label()
-        Me.pbKepribadian = New System.Windows.Forms.ProgressBar()
+        Me.pnlTrackKepribadian = New System.Windows.Forms.Panel()
+        Me.pnlFillKepribadian = New System.Windows.Forms.Panel()
         Me.lblValKepribadian = New System.Windows.Forms.Label()
         Me.lblKepribadian = New System.Windows.Forms.Label()
-        Me.pbPedagogik = New System.Windows.Forms.ProgressBar()
+        Me.pnlTrackPedagogik = New System.Windows.Forms.Panel()
+        Me.pnlFillPedagogik = New System.Windows.Forms.Panel()
         Me.lblValPedagogik = New System.Windows.Forms.Label()
         Me.lblPedagogik = New System.Windows.Forms.Label()
-        Me.pbProfesional = New System.Windows.Forms.ProgressBar()
+        Me.pnlTrackProfesional = New System.Windows.Forms.Panel()
+        Me.pnlFillProfesional = New System.Windows.Forms.Panel()
         Me.lblValProfesional = New System.Windows.Forms.Label()
         Me.lblProfesional = New System.Windows.Forms.Label()
         Me.lblKetTotal = New System.Windows.Forms.Label()
@@ -183,16 +187,16 @@ Partial Class HalamanDosen
         '
         'grpKompetensi
         '
-        Me.grpKompetensi.Controls.Add(Me.pbSosial)
+        Me.grpKompetensi.Controls.Add(Me.pnlTrackSosial)
         Me.grpKompetensi.Controls.Add(Me.lblValSosial)
         Me.grpKompetensi.Controls.Add(Me.lblSosial)
-        Me.grpKompetensi.Controls.Add(Me.pbKepribadian)
+        Me.grpKompetensi.Controls.Add(Me.pnlTrackKepribadian)
         Me.grpKompetensi.Controls.Add(Me.lblValKepribadian)
         Me.grpKompetensi.Controls.Add(Me.lblKepribadian)
-        Me.grpKompetensi.Controls.Add(Me.pbPedagogik)
+        Me.grpKompetensi.Controls.Add(Me.pnlTrackPedagogik)
         Me.grpKompetensi.Controls.Add(Me.lblValPedagogik)
         Me.grpKompetensi.Controls.Add(Me.lblPedagogik)
-        Me.grpKompetensi.Controls.Add(Me.pbProfesional)
+        Me.grpKompetensi.Controls.Add(Me.pnlTrackProfesional)
         Me.grpKompetensi.Controls.Add(Me.lblValProfesional)
         Me.grpKompetensi.Controls.Add(Me.lblProfesional)
         Me.grpKompetensi.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
@@ -205,25 +209,34 @@ Partial Class HalamanDosen
         Me.grpKompetensi.TabStop = False
         Me.grpKompetensi.Text = "Rata-rata per kompetensi"
         '
-        'pbSosial
         '
-        Me.pbSosial.Location = New System.Drawing.Point(26, 377)
-        Me.pbSosial.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pbSosial.Maximum = 500
-        Me.pbSosial.Name = "pbSosial"
-        Me.pbSosial.Size = New System.Drawing.Size(444, 25)
-        Me.pbSosial.TabIndex = 11
-        Me.pbSosial.Value = 429
+        'pnlTrackSosial
         '
+        Me.pnlTrackSosial.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackSosial.Controls.Add(Me.pnlFillSosial)
+        Me.pnlTrackSosial.Location = New System.Drawing.Point(26, 381)
+        Me.pnlTrackSosial.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.pnlTrackSosial.Name = "pnlTrackSosial"
+        Me.pnlTrackSosial.Size = New System.Drawing.Size(444, 16)
+        Me.pnlTrackSosial.TabIndex = 11
+        '
+        'pnlFillSosial
+        '
+        Me.pnlFillSosial.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
+        Me.pnlFillSosial.Location = New System.Drawing.Point(0, 0)
+        Me.pnlFillSosial.Margin = New System.Windows.Forms.Padding(0)
+        Me.pnlFillSosial.Name = "pnlFillSosial"
+        Me.pnlFillSosial.Size = New System.Drawing.Size(381, 16)
+        Me.pnlFillSosial.TabIndex = 0
         'lblValSosial
         '
         Me.lblValSosial.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValSosial.Location = New System.Drawing.Point(380, 345)
         Me.lblValSosial.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValSosial.Name = "lblValSosial"
-        Me.lblValSosial.Size = New System.Drawing.Size(90, 26)
+        Me.lblValSosial.Location = New System.Drawing.Point(340, 345)
+        Me.lblValSosial.Size = New System.Drawing.Size(130, 26)
         Me.lblValSosial.TabIndex = 10
-        Me.lblValSosial.Text = "4.29"
+        Me.lblValSosial.Text = "4.29 ★"
         Me.lblValSosial.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblSosial
@@ -236,25 +249,34 @@ Partial Class HalamanDosen
         Me.lblSosial.TabIndex = 9
         Me.lblSosial.Text = "Sosial"
         '
-        'pbKepribadian
         '
-        Me.pbKepribadian.Location = New System.Drawing.Point(26, 285)
-        Me.pbKepribadian.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pbKepribadian.Maximum = 500
-        Me.pbKepribadian.Name = "pbKepribadian"
-        Me.pbKepribadian.Size = New System.Drawing.Size(444, 25)
-        Me.pbKepribadian.TabIndex = 8
-        Me.pbKepribadian.Value = 452
+        'pnlTrackKepribadian
         '
+        Me.pnlTrackKepribadian.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackKepribadian.Controls.Add(Me.pnlFillKepribadian)
+        Me.pnlTrackKepribadian.Location = New System.Drawing.Point(26, 289)
+        Me.pnlTrackKepribadian.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.pnlTrackKepribadian.Name = "pnlTrackKepribadian"
+        Me.pnlTrackKepribadian.Size = New System.Drawing.Size(444, 16)
+        Me.pnlTrackKepribadian.TabIndex = 8
+        '
+        'pnlFillKepribadian
+        '
+        Me.pnlFillKepribadian.BackColor = System.Drawing.Color.FromArgb(16, 185, 129)
+        Me.pnlFillKepribadian.Location = New System.Drawing.Point(0, 0)
+        Me.pnlFillKepribadian.Margin = New System.Windows.Forms.Padding(0)
+        Me.pnlFillKepribadian.Name = "pnlFillKepribadian"
+        Me.pnlFillKepribadian.Size = New System.Drawing.Size(401, 16)
+        Me.pnlFillKepribadian.TabIndex = 0
         'lblValKepribadian
         '
         Me.lblValKepribadian.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValKepribadian.Location = New System.Drawing.Point(380, 252)
         Me.lblValKepribadian.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValKepribadian.Name = "lblValKepribadian"
-        Me.lblValKepribadian.Size = New System.Drawing.Size(90, 26)
+        Me.lblValKepribadian.Location = New System.Drawing.Point(340, 252)
+        Me.lblValKepribadian.Size = New System.Drawing.Size(130, 26)
         Me.lblValKepribadian.TabIndex = 7
-        Me.lblValKepribadian.Text = "4.52"
+        Me.lblValKepribadian.Text = "4.52 ★"
         Me.lblValKepribadian.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblKepribadian
@@ -267,25 +289,34 @@ Partial Class HalamanDosen
         Me.lblKepribadian.TabIndex = 6
         Me.lblKepribadian.Text = "Kepribadian"
         '
-        'pbPedagogik
         '
-        Me.pbPedagogik.Location = New System.Drawing.Point(26, 192)
-        Me.pbPedagogik.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pbPedagogik.Maximum = 500
-        Me.pbPedagogik.Name = "pbPedagogik"
-        Me.pbPedagogik.Size = New System.Drawing.Size(444, 25)
-        Me.pbPedagogik.TabIndex = 5
-        Me.pbPedagogik.Value = 445
+        'pnlTrackPedagogik
         '
+        Me.pnlTrackPedagogik.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackPedagogik.Controls.Add(Me.pnlFillPedagogik)
+        Me.pnlTrackPedagogik.Location = New System.Drawing.Point(26, 196)
+        Me.pnlTrackPedagogik.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.pnlTrackPedagogik.Name = "pnlTrackPedagogik"
+        Me.pnlTrackPedagogik.Size = New System.Drawing.Size(444, 16)
+        Me.pnlTrackPedagogik.TabIndex = 5
+        '
+        'pnlFillPedagogik
+        '
+        Me.pnlFillPedagogik.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
+        Me.pnlFillPedagogik.Location = New System.Drawing.Point(0, 0)
+        Me.pnlFillPedagogik.Margin = New System.Windows.Forms.Padding(0)
+        Me.pnlFillPedagogik.Name = "pnlFillPedagogik"
+        Me.pnlFillPedagogik.Size = New System.Drawing.Size(395, 16)
+        Me.pnlFillPedagogik.TabIndex = 0
         'lblValPedagogik
         '
         Me.lblValPedagogik.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValPedagogik.Location = New System.Drawing.Point(380, 160)
         Me.lblValPedagogik.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValPedagogik.Name = "lblValPedagogik"
-        Me.lblValPedagogik.Size = New System.Drawing.Size(90, 26)
+        Me.lblValPedagogik.Location = New System.Drawing.Point(340, 160)
+        Me.lblValPedagogik.Size = New System.Drawing.Size(130, 26)
         Me.lblValPedagogik.TabIndex = 4
-        Me.lblValPedagogik.Text = "4.45"
+        Me.lblValPedagogik.Text = "4.45 ★"
         Me.lblValPedagogik.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblPedagogik
@@ -298,25 +329,34 @@ Partial Class HalamanDosen
         Me.lblPedagogik.TabIndex = 3
         Me.lblPedagogik.Text = "Pedagogik"
         '
-        'pbProfesional
         '
-        Me.pbProfesional.Location = New System.Drawing.Point(26, 100)
-        Me.pbProfesional.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pbProfesional.Maximum = 500
-        Me.pbProfesional.Name = "pbProfesional"
-        Me.pbProfesional.Size = New System.Drawing.Size(444, 25)
-        Me.pbProfesional.TabIndex = 2
-        Me.pbProfesional.Value = 438
+        'pnlTrackProfesional
         '
+        Me.pnlTrackProfesional.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackProfesional.Controls.Add(Me.pnlFillProfesional)
+        Me.pnlTrackProfesional.Location = New System.Drawing.Point(26, 104)
+        Me.pnlTrackProfesional.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.pnlTrackProfesional.Name = "pnlTrackProfesional"
+        Me.pnlTrackProfesional.Size = New System.Drawing.Size(444, 16)
+        Me.pnlTrackProfesional.TabIndex = 2
+        '
+        'pnlFillProfesional
+        '
+        Me.pnlFillProfesional.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
+        Me.pnlFillProfesional.Location = New System.Drawing.Point(0, 0)
+        Me.pnlFillProfesional.Margin = New System.Windows.Forms.Padding(0)
+        Me.pnlFillProfesional.Name = "pnlFillProfesional"
+        Me.pnlFillProfesional.Size = New System.Drawing.Size(389, 16)
+        Me.pnlFillProfesional.TabIndex = 0
         'lblValProfesional
         '
         Me.lblValProfesional.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValProfesional.Location = New System.Drawing.Point(380, 68)
         Me.lblValProfesional.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValProfesional.Name = "lblValProfesional"
-        Me.lblValProfesional.Size = New System.Drawing.Size(90, 26)
+        Me.lblValProfesional.Location = New System.Drawing.Point(340, 68)
+        Me.lblValProfesional.Size = New System.Drawing.Size(130, 26)
         Me.lblValProfesional.TabIndex = 1
-        Me.lblValProfesional.Text = "4.38"
+        Me.lblValProfesional.Text = "4.38 ★"
         Me.lblValProfesional.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblProfesional
@@ -437,16 +477,20 @@ Partial Class HalamanDosen
     Friend WithEvents grpKompetensi As GroupBox
     Friend WithEvents lblProfesional As Label
     Friend WithEvents lblValProfesional As Label
-    Friend WithEvents pbProfesional As ProgressBar
+    Friend WithEvents pnlTrackProfesional As Panel
+    Friend WithEvents pnlFillProfesional As Panel
     Friend WithEvents lblPedagogik As Label
     Friend WithEvents lblValPedagogik As Label
-    Friend WithEvents pbPedagogik As ProgressBar
+    Friend WithEvents pnlTrackPedagogik As Panel
+    Friend WithEvents pnlFillPedagogik As Panel
     Friend WithEvents lblKepribadian As Label
     Friend WithEvents lblValKepribadian As Label
-    Friend WithEvents pbKepribadian As ProgressBar
+    Friend WithEvents pnlTrackKepribadian As Panel
+    Friend WithEvents pnlFillKepribadian As Panel
     Friend WithEvents lblSosial As Label
     Friend WithEvents lblValSosial As Label
-    Friend WithEvents pbSosial As ProgressBar
+    Friend WithEvents pnlTrackSosial As Panel
+    Friend WithEvents pnlFillSosial As Panel
     Friend WithEvents lblKetTotal As Label
     Friend WithEvents lblRataTotal As Label
     Friend WithEvents lblSkalaTotal As Label

@@ -114,7 +114,7 @@ Public Class HalamanDosen
                     End Using
                 End Using
 
-                ' 2. Coba isi 4 ProgressBar dari database
+                ' 2. Coba isi 4 Bar Indikator dari database
                 If loadedFromDb Then
                     Dim queryKomp As String =
                         "SELECT kategori_kompetensi, AVG(CAST(nilai AS FLOAT)) AS rata " &
@@ -137,17 +137,13 @@ Public Class HalamanDosen
                                 jmlKomp += 1
 
                                 If kategori.Contains("profesional") Then
-                                    lblValProfesional.Text = rata.ToString("0.00")
-                                    SetProgressBarValue(pbProfesional, CInt(rata * 100))
+                                    SetKompetensiScore(pnlTrackProfesional, pnlFillProfesional, lblValProfesional, rata)
                                 ElseIf kategori.Contains("pedagogik") Then
-                                    lblValPedagogik.Text = rata.ToString("0.00")
-                                    SetProgressBarValue(pbPedagogik, CInt(rata * 100))
+                                    SetKompetensiScore(pnlTrackPedagogik, pnlFillPedagogik, lblValPedagogik, rata)
                                 ElseIf kategori.Contains("kepribadian") Then
-                                    lblValKepribadian.Text = rata.ToString("0.00")
-                                    SetProgressBarValue(pbKepribadian, CInt(rata * 100))
+                                    SetKompetensiScore(pnlTrackKepribadian, pnlFillKepribadian, lblValKepribadian, rata)
                                 ElseIf kategori.Contains("sosial") Then
-                                    lblValSosial.Text = rata.ToString("0.00")
-                                    SetProgressBarValue(pbSosial, CInt(rata * 100))
+                                    SetKompetensiScore(pnlTrackSosial, pnlFillSosial, lblValSosial, rata)
                                 End If
                             End While
 
@@ -170,37 +166,31 @@ Public Class HalamanDosen
             dgvHasil.Rows.Add("3", "Basis Data Lanjut", "TI-3B", "30/35", "4.18")
             dgvHasil.Rows.Add("4", "Rekayasa Perangkat Lunak", "TMJ-3A", "28/32", "4.50")
 
-            ' Isi ProgressBar & Label kompetensi dummy (langsung terisi tanpa animasi delay)
-            lblValProfesional.Text = "4.38"
-            SetProgressBarValue(pbProfesional, 438)
-
-            lblValPedagogik.Text = "4.45"
-            SetProgressBarValue(pbPedagogik, 445)
-
-            lblValKepribadian.Text = "4.52"
-            SetProgressBarValue(pbKepribadian, 452)
-
-            lblValSosial.Text = "4.29"
-            SetProgressBarValue(pbSosial, 429)
-
+            ' Isi Bar Indikator & Label kompetensi dummy (tampilan flat modern tanpa animasi shimmer)
+            SetKompetensiScore(pnlTrackProfesional, pnlFillProfesional, lblValProfesional, 4.38)
+            SetKompetensiScore(pnlTrackPedagogik, pnlFillPedagogik, lblValPedagogik, 4.45)
+            SetKompetensiScore(pnlTrackKepribadian, pnlFillKepribadian, lblValKepribadian, 4.52)
+            SetKompetensiScore(pnlTrackSosial, pnlFillSosial, lblValSosial, 4.29)
             ' Rata-rata keseluruhan
             lblRataTotal.Text = "4.41"
         End If
     End Sub
 
     ''' <summary>
-    ''' Mengisi nilai ProgressBar secara instan tanpa animasi/transisi gerak bawaan Windows
+    ''' Mengatur nilai skor kompetensi, ukuran bar meter datar, warna gradien kategori, dan label skor
     ''' </summary>
-    Private Sub SetProgressBarValue(pb As ProgressBar, val As Integer)
-        Dim clampedVal As Integer = Math.Max(pb.Minimum, Math.Min(pb.Maximum, val))
-        If clampedVal < pb.Maximum Then
-            pb.Value = clampedVal + 1
-            pb.Value = clampedVal
+    Private Sub SetKompetensiScore(trackPanel As Panel, fillPanel As Panel, lblVal As Label, score As Double)
+        lblVal.Text = score.ToString("0.00") & " ★"
+        Dim clampedScore As Double = Math.Max(0.0, Math.Min(5.0, score))
+        fillPanel.Width = CInt((clampedScore / 5.0) * trackPanel.Width)
+        If score >= 4.5 Then
+            fillPanel.BackColor = Color.FromArgb(16, 185, 129) ' Emerald green
+        ElseIf score >= 4.0 Then
+            fillPanel.BackColor = Color.FromArgb(37, 99, 235)  ' Royal Blue
+        ElseIf score >= 3.0 Then
+            fillPanel.BackColor = Color.FromArgb(245, 158, 11) ' Amber / Gold
         Else
-            pb.Maximum = clampedVal + 1
-            pb.Value = clampedVal + 1
-            pb.Value = clampedVal
-            pb.Maximum = clampedVal
+            fillPanel.BackColor = Color.FromArgb(239, 68, 68)  ' Red / Danger
         End If
     End Sub
 
