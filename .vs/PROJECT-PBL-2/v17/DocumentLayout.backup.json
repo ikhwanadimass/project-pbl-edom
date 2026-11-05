@@ -1,0 +1,57 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\PEMOGRAMAN VISUAL\\PROJECT-PBL-2\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|D:\\PEMOGRAMAN VISUAL\\PROJECT-PBL-2\\project-pbl-2\\formlogin.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
+      "RelativeMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|solutionrelative:project-pbl-2\\formlogin.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|d:\\pemograman visual\\project-pbl-2\\project-pbl-2\\formlogin.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}|Form",
+      "RelativeMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|solutionrelative:project-pbl-2\\formlogin.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}|Form"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 2,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "FormLogin.vb [Design]",
+              "DocumentMoniker": "D:\\PEMOGRAMAN VISUAL\\PROJECT-PBL-2\\PROJECT-PBL-2\\FormLogin.vb",
+              "RelativeDocumentMoniker": "PROJECT-PBL-2\\FormLogin.vb",
+              "ToolTip": "D:\\PEMOGRAMAN VISUAL\\PROJECT-PBL-2\\PROJECT-PBL-2\\FormLogin.vb [Design]",
+              "RelativeToolTip": "PROJECT-PBL-2\\FormLogin.vb [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2026-10-29T02:39:25.706Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "FormLogin.vb",
+              "DocumentMoniker": "D:\\PEMOGRAMAN VISUAL\\PROJECT-PBL-2\\PROJECT-PBL-2\\FormLogin.vb",
+              "RelativeDocumentMoniker": "PROJECT-PBL-2\\FormLogin.vb",
+              "ToolTip": "D:\\PEMOGRAMAN VISUAL\\PROJECT-PBL-2\\PROJECT-PBL-2\\FormLogin.vb",
+              "RelativeToolTip": "PROJECT-PBL-2\\FormLogin.vb",
+              "ViewState": "AgIAACMAAAAAAAAAAAAwwCwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2026-10-29T02:33:43.237Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
