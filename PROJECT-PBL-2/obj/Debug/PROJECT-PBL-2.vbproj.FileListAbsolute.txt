@@ -1,0 +1,14 @@
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT-PBL-2.vbproj.AssemblyReference.cache
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT_PBL_2.FormLogin.resources
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT_PBL_2.Resources.resources
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT-PBL-2.vbproj.GenerateResource.cache
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT-PBL-2.vbproj.CoreCompileInputs.cache
+D:\Project\project-pbl-edom\PROJECT-PBL-2\bin\Debug\PROJECT-PBL-2.exe.config
+D:\Project\project-pbl-edom\PROJECT-PBL-2\bin\Debug\PROJECT-PBL-2.exe
+D:\Project\project-pbl-edom\PROJECT-PBL-2\bin\Debug\PROJECT-PBL-2.pdb
+D:\Project\project-pbl-edom\PROJECT-PBL-2\bin\Debug\PROJECT-PBL-2.xml
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT-PBL-2.exe
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT-PBL-2.xml
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT-PBL-2.pdb
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT-PBL-2.exe.config
+D:\Project\project-pbl-edom\PROJECT-PBL-2\obj\Debug\PROJECT_PBL_2.HalamanDosen.resources

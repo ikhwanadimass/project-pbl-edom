@@ -1,4 +1,4 @@
-﻿Imports System.Data.SqlClient
+Imports System.Data.SqlClient
 
 Public Class FormLogin
 
@@ -43,6 +43,10 @@ Public Class FormLogin
                         MessageBox.Show("Login berhasil!", "Sukses",
                                         MessageBoxButtons.OK, MessageBoxIcon.Information)
 
+                        Dim formDosen As New HalamanDosen()
+                        formDosen.IdDosen = nim
+                        formDosen.Show()
+                        Me.Hide()
                     Else
                         MessageBox.Show("NIM atau Password salah!", "Login Gagal",
                                         MessageBoxButtons.OK, MessageBoxIcon.Error)

@@ -1,7 +1,27 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "D:\\PEMOGRAMAN VISUAL\\PROJECT-PBL-2\\",
-  "Documents": [],
+  "WorkspaceRootPath": "D:\\Project\\project-pbl-edom\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|d:\\project\\project-pbl-edom\\project-pbl-2\\halamandosen.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
+      "RelativeMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|solutionrelative:project-pbl-2\\halamandosen.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|D:\\Project\\project-pbl-edom\\project-pbl-2\\halamandosen.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}|Form",
+      "RelativeMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|solutionrelative:project-pbl-2\\halamandosen.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|D:\\Project\\project-pbl-edom\\project-pbl-2\\formlogin.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}|Form",
+      "RelativeMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|solutionrelative:project-pbl-2\\formlogin.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{00000000-0000-0000-0000-000000000000}|\u003CSolution\u003E|PROJECT-PBL-2||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|D:\\Project\\project-pbl-edom\\project-pbl-2\\my project\\application.designer.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}",
+      "RelativeMoniker": "D:0:0:{8B3FCADD-58F6-4B48-BC45-629045AF08A4}|PROJECT-PBL-2\\PROJECT-PBL-2.vbproj|solutionrelative:project-pbl-2\\my project\\application.designer.vb||{2C015C70-C72C-11D0-88C3-00A0C9110049}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -9,11 +29,78 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": -1,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
               "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "HalamanDosen.vb [Design]",
+              "DocumentMoniker": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\HalamanDosen.vb",
+              "RelativeDocumentMoniker": "PROJECT-PBL-2\\HalamanDosen.vb",
+              "ToolTip": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\HalamanDosen.vb [Design]",
+              "RelativeToolTip": "PROJECT-PBL-2\\HalamanDosen.vb [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2026-11-05T01:53:00.323Z",
+              "EditorCaption": " [Design]"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "HalamanDosen.vb",
+              "DocumentMoniker": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\HalamanDosen.vb",
+              "RelativeDocumentMoniker": "PROJECT-PBL-2\\HalamanDosen.vb",
+              "ToolTip": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\HalamanDosen.vb",
+              "RelativeToolTip": "PROJECT-PBL-2\\HalamanDosen.vb",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAJIAAABMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2026-11-05T02:18:23.281Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{cce594b6-0c39-4442-ba28-10c64ac7e89f}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "PROJECT-PBL-2",
+              "DocumentMoniker": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\PROJECT-PBL-2.vbproj",
+              "RelativeDocumentMoniker": "PROJECT-PBL-2\\PROJECT-PBL-2.vbproj",
+              "ToolTip": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\PROJECT-PBL-2.vbproj",
+              "RelativeToolTip": "PROJECT-PBL-2\\PROJECT-PBL-2.vbproj",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-11-05T02:51:32.921Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "FormLogin.vb [Design]",
+              "DocumentMoniker": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\FormLogin.vb",
+              "RelativeDocumentMoniker": "PROJECT-PBL-2\\FormLogin.vb",
+              "ToolTip": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\FormLogin.vb [Design]",
+              "RelativeToolTip": "PROJECT-PBL-2\\FormLogin.vb [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2026-11-05T01:38:34.407Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Application.Designer.vb",
+              "DocumentMoniker": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\My Project\\Application.Designer.vb",
+              "RelativeDocumentMoniker": "PROJECT-PBL-2\\My Project\\Application.Designer.vb",
+              "ToolTip": "D:\\Project\\project-pbl-edom\\PROJECT-PBL-2\\My Project\\Application.Designer.vb",
+              "RelativeToolTip": "PROJECT-PBL-2\\My Project\\Application.Designer.vb",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAYwCIAAAA7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003361|",
+              "WhenOpened": "2026-11-05T01:38:46.006Z"
             }
           ]
         }
