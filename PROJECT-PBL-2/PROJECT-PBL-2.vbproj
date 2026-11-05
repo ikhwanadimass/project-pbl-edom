@@ -77,20 +77,6 @@
     <Compile Include="FormLogin.vb">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Views\FormIsiKuesioner.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Views\FormIsiKuesioner.Designer.vb">
-      <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Views\FormMahasiswaDashboard.vb">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Views\FormMahasiswaDashboard.Designer.vb">
-      <DependentUpon>FormMahasiswaDashboard.vb</DependentUpon>
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="FormLogin.Designer.vb">
       <DependentUpon>FormLogin.vb</DependentUpon>
       <SubType>Form</SubType>
@@ -123,7 +109,18 @@
       <DependentUpon>FormAdminRiwayatEdom.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Mahasiswa\FormMahasiswaPlaceholder.vb">
+    <Compile Include="Forms\Mahasiswa\FormMahasiswaDashboard.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Mahasiswa\FormMahasiswaDashboard.Designer.vb">
+      <DependentUpon>FormMahasiswaDashboard.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.Designer.vb">
+      <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\Dosen\FormDosenPlaceholder.vb">
@@ -136,7 +133,6 @@
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
-      <DesignTime>True</DesignTime>
     </Compile>
     <Compile Include="My Project\Resources.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -165,14 +161,14 @@
     <EmbeddedResource Include="Forms\Admin\FormAdminRiwayatEdom.resx">
       <DependentUpon>FormAdminRiwayatEdom.vb</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Mahasiswa\FormIsiKuesioner.resx">
+      <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="My Project\Resources.resx">
       <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.vb</LastGenOutput>
       <CustomToolNamespace>My.Resources</CustomToolNamespace>
       <SubType>Designer</SubType>
-    </EmbeddedResource>
-    <EmbeddedResource Include="Views\FormIsiKuesioner.resx">
-      <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>

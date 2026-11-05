@@ -1,10 +1,7 @@
-﻿Imports System.Data.SqlClient
+Imports PROJECT_PBL_2.Modules
+Imports PROJECT_PBL_2.Forms.Mahasiswa
 
 Public Class FormLogin
-
-    ' Sesuaikan server dan nama database
-    Private ReadOnly connString As String =
-        "Data Source=DESKTOP-LVD5H57\SQLEXPRESS;Initial Catalog=db_pbl;Integrated Security=True"
 
     Private Sub FormLogin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TextBox2.UseSystemPasswordChar = True
@@ -18,43 +15,74 @@ Public Class FormLogin
     End Sub
 
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
-        Dim nim As String = TextBox1.Text.Trim()
-        Dim password As String = TextBox2.Text
+        Dim username As String = TextBox1.Text.Trim().ToLower()
+        Dim password As String = TextBox2.Text.Trim()
 
-        If nim = "" OrElse password = "" Then
-            MessageBox.Show("NIM dan Password harus diisi!", "Peringatan",
+        If username = "" OrElse password = "" Then
+            MessageBox.Show("NIM/Username dan Password harus diisi!", "Peringatan",
                             MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
-        Try
-            Using conn As New SqlConnection(connString)
-                conn.Open()
-                Dim query As String =
-                    "SELECT COUNT(*) FROM users WHERE nim = @nim AND password = @password"
+        ' ================= AKUN DUMMY LOGIN =================
+        ' 1. Akun Admin
+        If username = "admin" AndAlso (password = "admin" OrElse password = "123" OrElse password = "admin123") Then
+            ModSession.CurrentNIM = "ADMIN01"
+            ModSession.CurrentNama = "Danar Gading (Admin)"
+            ModSession.CurrentRole = "Admin"
 
-                Using cmd As New SqlCommand(query, conn)
-                    cmd.Parameters.AddWithValue("@nim", nim)
-                    cmd.Parameters.AddWithValue("@password", password)
+            MessageBox.Show("Login berhasil sebagai Administrator!", "Selamat Datang",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information)
 
-                    Dim hasil As Integer = Convert.ToInt32(cmd.ExecuteScalar())
+            Dim formAdmin As New FormUtamaAdmin()
+            formAdmin.Show()
+            Me.Hide()
+            Return
+        End If
 
-                    If hasil > 0 Then
-                        MessageBox.Show("Login berhasil!", "Sukses",
-                                        MessageBoxButtons.OK, MessageBoxIcon.Information)
+        ' 2. Akun Mahasiswa
+        ' Menerima username "mhs", "mahasiswa", atau NIM mahasiswa (misal 2507411056, atau awalan 23/24/25/26)
+        Dim isMahasiswaUser As Boolean = (username = "mhs" OrElse username = "mahasiswa" OrElse
+                                          username = "2507411056" OrElse
+                                          username.StartsWith("23") OrElse username.StartsWith("24") OrElse
+                                          username.StartsWith("25") OrElse username.StartsWith("26"))
 
-                    Else
-                        MessageBox.Show("NIM atau Password salah!", "Login Gagal",
-                                        MessageBoxButtons.OK, MessageBoxIcon.Error)
-                        TextBox2.Clear()
-                        TextBox2.Focus()
-                    End If
-                End Using
-            End Using
-        Catch ex As Exception
-            MessageBox.Show("Gagal terhubung ke database: " & ex.Message, "Error",
-                            MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End Try
+        Dim isMahasiswaPass As Boolean = (password = "123" OrElse password = "mhs" OrElse password = "mahasiswa" OrElse password = "password")
+
+        If isMahasiswaUser AndAlso isMahasiswaPass Then
+            Dim namaMhs As String = "Danar Gading"
+            If username = "2507411021" Then
+                namaMhs = "Farhan Hariri"
+            ElseIf username = "2507411088" Then
+                namaMhs = "Muhamad Yogi Iswara"
+            ElseIf username = "2507411059" Then
+                namaMhs = "Muhammad Farhan"
+            ElseIf username = "2507411022" Then
+                namaMhs = "Muhammad Ikhwan"
+            End If
+
+            ModSession.CurrentNIM = TextBox1.Text.Trim()
+            ModSession.CurrentNama = namaMhs & " (Mahasiswa)"
+            ModSession.CurrentRole = "Mahasiswa"
+
+            MessageBox.Show("Login berhasil sebagai Mahasiswa: " & namaMhs & "!", "Selamat Datang",
+                            MessageBoxButtons.OK, MessageBoxIcon.Information)
+
+            Dim formMhs As New FormMahasiswaDashboard()
+            formMhs.Show()
+            Me.Hide()
+            Return
+        End If
+
+        ' Gagal login
+        MessageBox.Show("NIM/Username atau Password salah!" & vbCrLf & vbCrLf &
+                        "Akun Demo:" & vbCrLf &
+                        "• Admin: admin / admin" & vbCrLf &
+                        "• Mahasiswa: 2507411056 / 123 (atau mhs / 123)",
+                        "Login Gagal",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error)
+        TextBox2.Clear()
+        TextBox2.Focus()
     End Sub
 
 End Class
