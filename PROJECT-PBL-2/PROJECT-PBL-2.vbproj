@@ -53,6 +53,7 @@
     <Reference Include="System.Deployment" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Windows.Forms.DataVisualization" />
     <Reference Include="System.Xml" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -80,6 +81,43 @@
       <DependentUpon>FormLogin.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\Admin\FormUtamaAdmin.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormUtamaAdmin.Designer.vb">
+      <DependentUpon>FormUtamaAdmin.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormAdminDashboard.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormAdminDashboard.Designer.vb">
+      <DependentUpon>FormAdminDashboard.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormAdminKelolaEdom.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormAdminKelolaEdom.Designer.vb">
+      <DependentUpon>FormAdminKelolaEdom.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormAdminRiwayatEdom.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormAdminRiwayatEdom.Designer.vb">
+      <DependentUpon>FormAdminRiwayatEdom.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Mahasiswa\FormMahasiswaPlaceholder.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Dosen\FormDosenPlaceholder.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Modules\ModTheme.vb" />
+    <Compile Include="Modules\ModSession.vb" />
+    <Compile Include="Modules\ModKoneksi.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -99,6 +137,18 @@
   <ItemGroup>
     <EmbeddedResource Include="FormLogin.resx">
       <DependentUpon>FormLogin.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Admin\FormUtamaAdmin.resx">
+      <DependentUpon>FormUtamaAdmin.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Admin\FormAdminDashboard.resx">
+      <DependentUpon>FormAdminDashboard.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Admin\FormAdminKelolaEdom.resx">
+      <DependentUpon>FormAdminKelolaEdom.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Admin\FormAdminRiwayatEdom.resx">
+      <DependentUpon>FormAdminRiwayatEdom.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="My Project\Resources.resx">
       <Generator>VbMyResourcesResXFileCodeGenerator</Generator>

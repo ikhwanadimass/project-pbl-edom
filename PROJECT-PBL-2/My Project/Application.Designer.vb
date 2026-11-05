@@ -32,7 +32,7 @@ Namespace My
 
         <Global.System.Diagnostics.DebuggerStepThroughAttribute()> _
         Protected Overrides Sub OnCreateMainForm()
-            Me.MainForm = Global.PROJECT_PBL_2.Form1
+            Me.MainForm = Global.PROJECT_PBL_2.FormUtamaAdmin
         End Sub
     End Class
 End Namespace
