@@ -123,7 +123,11 @@
       <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Dosen\FormDosenPlaceholder.vb">
+    <Compile Include="Forms\Dosen\HalamanDosen.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Dosen\HalamanDosen.Designer.vb">
+      <DependentUpon>HalamanDosen.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Modules\ModTheme.vb" />
@@ -133,6 +137,7 @@
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>
       <DependentUpon>Application.myapp</DependentUpon>
+      <DesignTime>True</DesignTime>
     </Compile>
     <Compile Include="My Project\Resources.Designer.vb">
       <AutoGen>True</AutoGen>
@@ -163,6 +168,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Mahasiswa\FormIsiKuesioner.resx">
       <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Dosen\HalamanDosen.resx">
+      <DependentUpon>HalamanDosen.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="My Project\Resources.resx">
       <Generator>VbMyResourcesResXFileCodeGenerator</Generator>
