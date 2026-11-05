@@ -236,7 +236,7 @@ Partial Class HalamanDosen
         Me.lblValSosial.Location = New System.Drawing.Point(340, 345)
         Me.lblValSosial.Size = New System.Drawing.Size(130, 26)
         Me.lblValSosial.TabIndex = 10
-        Me.lblValSosial.Text = "4.29 ★"
+        Me.lblValSosial.Text = "4.29"
         Me.lblValSosial.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblSosial
@@ -262,7 +262,7 @@ Partial Class HalamanDosen
         '
         'pnlFillKepribadian
         '
-        Me.pnlFillKepribadian.BackColor = System.Drawing.Color.FromArgb(16, 185, 129)
+        Me.pnlFillKepribadian.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
         Me.pnlFillKepribadian.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillKepribadian.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillKepribadian.Name = "pnlFillKepribadian"
@@ -276,7 +276,7 @@ Partial Class HalamanDosen
         Me.lblValKepribadian.Location = New System.Drawing.Point(340, 252)
         Me.lblValKepribadian.Size = New System.Drawing.Size(130, 26)
         Me.lblValKepribadian.TabIndex = 7
-        Me.lblValKepribadian.Text = "4.52 ★"
+        Me.lblValKepribadian.Text = "4.52"
         Me.lblValKepribadian.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblKepribadian
@@ -316,7 +316,7 @@ Partial Class HalamanDosen
         Me.lblValPedagogik.Location = New System.Drawing.Point(340, 160)
         Me.lblValPedagogik.Size = New System.Drawing.Size(130, 26)
         Me.lblValPedagogik.TabIndex = 4
-        Me.lblValPedagogik.Text = "4.45 ★"
+        Me.lblValPedagogik.Text = "4.45"
         Me.lblValPedagogik.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblPedagogik
@@ -356,7 +356,7 @@ Partial Class HalamanDosen
         Me.lblValProfesional.Location = New System.Drawing.Point(340, 68)
         Me.lblValProfesional.Size = New System.Drawing.Size(130, 26)
         Me.lblValProfesional.TabIndex = 1
-        Me.lblValProfesional.Text = "4.38 ★"
+        Me.lblValProfesional.Text = "4.38"
         Me.lblValProfesional.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblProfesional

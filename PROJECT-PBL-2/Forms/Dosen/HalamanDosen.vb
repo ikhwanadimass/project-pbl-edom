@@ -180,18 +180,10 @@ Public Class HalamanDosen
     ''' Mengatur nilai skor kompetensi, ukuran bar meter datar, warna gradien kategori, dan label skor
     ''' </summary>
     Private Sub SetKompetensiScore(trackPanel As Panel, fillPanel As Panel, lblVal As Label, score As Double)
-        lblVal.Text = score.ToString("0.00") & " ★"
+        lblVal.Text = score.ToString("0.00")
         Dim clampedScore As Double = Math.Max(0.0, Math.Min(5.0, score))
         fillPanel.Width = CInt((clampedScore / 5.0) * trackPanel.Width)
-        If score >= 4.5 Then
-            fillPanel.BackColor = Color.FromArgb(16, 185, 129) ' Emerald green
-        ElseIf score >= 4.0 Then
-            fillPanel.BackColor = Color.FromArgb(37, 99, 235)  ' Royal Blue
-        ElseIf score >= 3.0 Then
-            fillPanel.BackColor = Color.FromArgb(245, 158, 11) ' Amber / Gold
-        Else
-            fillPanel.BackColor = Color.FromArgb(239, 68, 68)  ' Red / Danger
-        End If
+        fillPanel.BackColor = Color.FromArgb(37, 99, 235) ' Royal Blue seragam untuk semua bar
     End Sub
 
     Private Sub btnDetail_Click(sender As Object, e As EventArgs) Handles btnDetail.Click
