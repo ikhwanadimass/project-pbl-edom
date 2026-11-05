@@ -35,12 +35,14 @@ Namespace Forms.Mahasiswa
         Friend WithEvents colDosen As System.Windows.Forms.DataGridViewTextBoxColumn
         Friend WithEvents colStatus As System.Windows.Forms.DataGridViewTextBoxColumn
         Friend WithEvents colAksi As System.Windows.Forms.DataGridViewButtonColumn
+        Friend WithEvents btnLogout As System.Windows.Forms.Button
 
         <System.Diagnostics.DebuggerStepThrough()>
         Private Sub InitializeComponent()
             Dim dataGridViewCellStyle1 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
             Dim dataGridViewCellStyle2 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
             Dim dataGridViewCellStyle3 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+            Me.btnLogout = New System.Windows.Forms.Button()
             Me.pnlTopHeader = New System.Windows.Forms.Panel()
             Me.lblInfoHariIni = New System.Windows.Forms.Label()
             Me.lblSubHeader = New System.Windows.Forms.Label()
@@ -57,6 +59,7 @@ Namespace Forms.Mahasiswa
             Me.colDosen = New System.Windows.Forms.DataGridViewTextBoxColumn()
             Me.colStatus = New System.Windows.Forms.DataGridViewTextBoxColumn()
             Me.colAksi = New System.Windows.Forms.DataGridViewButtonColumn()
+            Me.btnLogout = New System.Windows.Forms.Button()
             Me.pnlPeriodeInfo = New System.Windows.Forms.Panel()
             Me.lblTanggalPengisian = New System.Windows.Forms.Label()
             Me.pnlTopHeader.SuspendLayout()
@@ -72,6 +75,8 @@ Namespace Forms.Mahasiswa
             Me.pnlTopHeader.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
                 Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.pnlTopHeader.BackColor = System.Drawing.Color.White
+            Me.pnlTopHeader.Controls.Add(Me.btnLogout)
+            Me.pnlTopHeader.Controls.Add(Me.btnLogout)
             Me.pnlTopHeader.Controls.Add(Me.lblInfoHariIni)
             Me.pnlTopHeader.Controls.Add(Me.lblSubHeader)
             Me.pnlTopHeader.Controls.Add(Me.lblTitleHeader)
@@ -86,12 +91,28 @@ Namespace Forms.Mahasiswa
             Me.lblInfoHariIni.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.lblInfoHariIni.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
             Me.lblInfoHariIni.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
-            Me.lblInfoHariIni.Location = New System.Drawing.Point(620, 24)
+            Me.lblInfoHariIni.Location = New System.Drawing.Point(490, 24)
             Me.lblInfoHariIni.Name = "lblInfoHariIni"
-            Me.lblInfoHariIni.Size = New System.Drawing.Size(434, 23)
+            Me.lblInfoHariIni.Size = New System.Drawing.Size(445, 23)
             Me.lblInfoHariIni.TabIndex = 2
             Me.lblInfoHariIni.Text = "Hari ini : Kamis, 05 November 2026 | 2026/2027 Ganjil"
             Me.lblInfoHariIni.TextAlign = System.Drawing.ContentAlignment.MiddleRight
+            '
+            'btnLogout
+            '
+            Me.btnLogout.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+            Me.btnLogout.BackColor = System.Drawing.Color.FromArgb(CType(CType(239, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(68, Byte), Integer))
+            Me.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand
+            Me.btnLogout.FlatAppearance.BorderSize = 0
+            Me.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+            Me.btnLogout.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+            Me.btnLogout.ForeColor = System.Drawing.Color.White
+            Me.btnLogout.Location = New System.Drawing.Point(945, 17)
+            Me.btnLogout.Name = "btnLogout"
+            Me.btnLogout.Size = New System.Drawing.Size(105, 36)
+            Me.btnLogout.TabIndex = 3
+            Me.btnLogout.Text = "🚪 Logout"
+            Me.btnLogout.UseVisualStyleBackColor = False
             '
             'lblSubHeader
             '
@@ -324,5 +345,6 @@ Namespace Forms.Mahasiswa
         End Sub
     End Class
 End Namespace
+
 
 

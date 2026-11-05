@@ -13,7 +13,7 @@ Namespace Forms.Mahasiswa
 
         Private Sub FormMahasiswaDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             ' Set tanggal hari ini
-            lblInfoHariIni.Text = "Hari ini : " & DateTime.Now.ToString("dddd, dd MMMM yyyy", New System.Globalization.CultureInfo("id-ID")) & " | 2026/2027 Ganjil"
+            lblInfoHariIni.Text = "👤 " & PROJECT_PBL_2.Modules.ModSession.CurrentNama & " (" & PROJECT_PBL_2.Modules.ModSession.CurrentNIM & ") | " & DateTime.Now.ToString("dd/MM/yyyy")
 
             ' Inisialisasi Pilihan Semester
             cboTahunAkademik.Items.Clear()
@@ -156,6 +156,21 @@ Namespace Forms.Mahasiswa
             path.CloseFigure()
             Return path
         End Function
+
+
+        Private Sub btnLogout_Click(sender As Object, e As EventArgs) Handles btnLogout.Click
+            Dim dialogResult As DialogResult = MessageBox.Show(
+                "Apakah Anda yakin ingin keluar dari akun Mahasiswa?",
+                "Konfirmasi Logout",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question)
+
+            If dialogResult = DialogResult.Yes Then
+                Dim formLogin As New FormLogin()
+                formLogin.Show()
+                Me.Close()
+            End If
+        End Sub
 
     End Class
 End Namespace
