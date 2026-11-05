@@ -1,4 +1,4 @@
-﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class FormLogin
     Inherits System.Windows.Forms.Form
 
@@ -22,87 +22,164 @@ Partial Class FormLogin
     'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Me.Label1 = New System.Windows.Forms.Label()
-        Me.Label2 = New System.Windows.Forms.Label()
-        Me.Button1 = New System.Windows.Forms.Button()
-        Me.TextBox1 = New System.Windows.Forms.TextBox()
-        Me.TextBox2 = New System.Windows.Forms.TextBox()
-        Me.CheckBox1 = New System.Windows.Forms.CheckBox()
+        Me.pnlCard = New System.Windows.Forms.Panel()
+        Me.lblJudul = New System.Windows.Forms.Label()
+        Me.lblSubjudul = New System.Windows.Forms.Label()
+        Me.pnlDivider = New System.Windows.Forms.Panel()
+        Me.lblIdentifier = New System.Windows.Forms.Label()
+        Me.txtIdentifier = New System.Windows.Forms.TextBox()
+        Me.lblPassword = New System.Windows.Forms.Label()
+        Me.txtPassword = New System.Windows.Forms.TextBox()
+        Me.chkShowPassword = New System.Windows.Forms.CheckBox()
+        Me.btnLogin = New System.Windows.Forms.Button()
+        Me.pnlCard.SuspendLayout()
         Me.SuspendLayout()
         '
-        'Label1
+        'pnlCard
         '
-        Me.Label1.AutoSize = True
-        Me.Label1.Location = New System.Drawing.Point(168, 108)
-        Me.Label1.Name = "Label1"
-        Me.Label1.Size = New System.Drawing.Size(27, 13)
-        Me.Label1.TabIndex = 0
-        Me.Label1.Text = "NIM"
+        Me.pnlCard.BackColor = System.Drawing.Color.White
+        Me.pnlCard.Controls.Add(Me.lblJudul)
+        Me.pnlCard.Controls.Add(Me.lblSubjudul)
+        Me.pnlCard.Controls.Add(Me.pnlDivider)
+        Me.pnlCard.Controls.Add(Me.lblIdentifier)
+        Me.pnlCard.Controls.Add(Me.txtIdentifier)
+        Me.pnlCard.Controls.Add(Me.lblPassword)
+        Me.pnlCard.Controls.Add(Me.txtPassword)
+        Me.pnlCard.Controls.Add(Me.chkShowPassword)
+        Me.pnlCard.Controls.Add(Me.btnLogin)
+        Me.pnlCard.Location = New System.Drawing.Point(36, 30)
+        Me.pnlCard.Name = "pnlCard"
+        Me.pnlCard.Size = New System.Drawing.Size(352, 400)
+        Me.pnlCard.TabIndex = 0
         '
-        'Label2
+        'lblJudul
         '
-        Me.Label2.AutoSize = True
-        Me.Label2.Location = New System.Drawing.Point(168, 160)
-        Me.Label2.Name = "Label2"
-        Me.Label2.Size = New System.Drawing.Size(53, 13)
-        Me.Label2.TabIndex = 1
-        Me.Label2.Text = "Password"
+        Me.lblJudul.Font = New System.Drawing.Font("Segoe UI", 16.0!, System.Drawing.FontStyle.Bold)
+        Me.lblJudul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblJudul.Location = New System.Drawing.Point(20, 24)
+        Me.lblJudul.Name = "lblJudul"
+        Me.lblJudul.Size = New System.Drawing.Size(312, 32)
+        Me.lblJudul.TabIndex = 0
+        Me.lblJudul.Text = "PORTAL EDOM"
+        Me.lblJudul.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
-        'Button1
+        'lblSubjudul
         '
-        Me.Button1.Location = New System.Drawing.Point(171, 225)
-        Me.Button1.Name = "Button1"
-        Me.Button1.Size = New System.Drawing.Size(223, 34)
-        Me.Button1.TabIndex = 2
-        Me.Button1.Text = "Login"
-        Me.Button1.UseVisualStyleBackColor = True
+        Me.lblSubjudul.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular)
+        Me.lblSubjudul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblSubjudul.Location = New System.Drawing.Point(20, 56)
+        Me.lblSubjudul.Name = "lblSubjudul"
+        Me.lblSubjudul.Size = New System.Drawing.Size(312, 20)
+        Me.lblSubjudul.TabIndex = 1
+        Me.lblSubjudul.Text = "Evaluasi Dosen Oleh Mahasiswa"
+        Me.lblSubjudul.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
-        'TextBox1
+        'pnlDivider
         '
-        Me.TextBox1.Location = New System.Drawing.Point(171, 130)
-        Me.TextBox1.Name = "TextBox1"
-        Me.TextBox1.Size = New System.Drawing.Size(223, 20)
-        Me.TextBox1.TabIndex = 3
+        Me.pnlDivider.BackColor = System.Drawing.Color.FromArgb(CType(CType(226, Byte), Integer), CType(CType(232, Byte), Integer), CType(CType(240, Byte), Integer))
+        Me.pnlDivider.Location = New System.Drawing.Point(24, 88)
+        Me.pnlDivider.Name = "pnlDivider"
+        Me.pnlDivider.Size = New System.Drawing.Size(304, 1)
+        Me.pnlDivider.TabIndex = 2
         '
-        'TextBox2
+        'lblIdentifier
         '
-        Me.TextBox2.Location = New System.Drawing.Point(171, 181)
-        Me.TextBox2.Name = "TextBox2"
-        Me.TextBox2.Size = New System.Drawing.Size(223, 20)
-        Me.TextBox2.TabIndex = 4
+        Me.lblIdentifier.AutoSize = True
+        Me.lblIdentifier.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold)
+        Me.lblIdentifier.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
+        Me.lblIdentifier.Location = New System.Drawing.Point(24, 108)
+        Me.lblIdentifier.Name = "lblIdentifier"
+        Me.lblIdentifier.Size = New System.Drawing.Size(68, 17)
+        Me.lblIdentifier.TabIndex = 3
+        Me.lblIdentifier.Text = "NIM / NIP"
         '
-        'CheckBox1
+        'txtIdentifier
         '
-        Me.CheckBox1.AutoSize = True
-        Me.CheckBox1.Location = New System.Drawing.Point(171, 206)
-        Me.CheckBox1.Name = "CheckBox1"
-        Me.CheckBox1.Size = New System.Drawing.Size(102, 17)
-        Me.CheckBox1.TabIndex = 5
-        Me.CheckBox1.Text = "Show Password"
-        Me.CheckBox1.UseVisualStyleBackColor = True
+        Me.txtIdentifier.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.txtIdentifier.Font = New System.Drawing.Font("Segoe UI", 11.0!)
+        Me.txtIdentifier.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.txtIdentifier.Location = New System.Drawing.Point(24, 130)
+        Me.txtIdentifier.Name = "txtIdentifier"
+        Me.txtIdentifier.Size = New System.Drawing.Size(304, 27)
+        Me.txtIdentifier.TabIndex = 4
+        '
+        'lblPassword
+        '
+        Me.lblPassword.AutoSize = True
+        Me.lblPassword.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold)
+        Me.lblPassword.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
+        Me.lblPassword.Location = New System.Drawing.Point(24, 178)
+        Me.lblPassword.Name = "lblPassword"
+        Me.lblPassword.Size = New System.Drawing.Size(66, 17)
+        Me.lblPassword.TabIndex = 5
+        Me.lblPassword.Text = "Password"
+        '
+        'txtPassword
+        '
+        Me.txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.txtPassword.Font = New System.Drawing.Font("Segoe UI", 11.0!)
+        Me.txtPassword.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.txtPassword.Location = New System.Drawing.Point(24, 200)
+        Me.txtPassword.Name = "txtPassword"
+        Me.txtPassword.Size = New System.Drawing.Size(304, 27)
+        Me.txtPassword.TabIndex = 6
+        Me.txtPassword.UseSystemPasswordChar = True
+        '
+        'chkShowPassword
+        '
+        Me.chkShowPassword.AutoSize = True
+        Me.chkShowPassword.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.chkShowPassword.Font = New System.Drawing.Font("Segoe UI", 8.5!)
+        Me.chkShowPassword.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.chkShowPassword.Location = New System.Drawing.Point(24, 240)
+        Me.chkShowPassword.Name = "chkShowPassword"
+        Me.chkShowPassword.Size = New System.Drawing.Size(125, 19)
+        Me.chkShowPassword.TabIndex = 7
+        Me.chkShowPassword.Text = "Tampilkan Password"
+        Me.chkShowPassword.UseVisualStyleBackColor = True
+        '
+        'btnLogin
+        '
+        Me.btnLogin.BackColor = System.Drawing.Color.FromArgb(CType(CType(37, Byte), Integer), CType(CType(99, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.btnLogin.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnLogin.FlatAppearance.BorderSize = 0
+        Me.btnLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnLogin.Font = New System.Drawing.Font("Segoe UI", 10.5!, System.Drawing.FontStyle.Bold)
+        Me.btnLogin.ForeColor = System.Drawing.Color.White
+        Me.btnLogin.Location = New System.Drawing.Point(24, 280)
+        Me.btnLogin.Name = "btnLogin"
+        Me.btnLogin.Size = New System.Drawing.Size(304, 42)
+        Me.btnLogin.TabIndex = 8
+        Me.btnLogin.Text = "Masuk"
+        Me.btnLogin.UseVisualStyleBackColor = False
         '
         'FormLogin
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(541, 450)
-        Me.Controls.Add(Me.CheckBox1)
-        Me.Controls.Add(Me.TextBox2)
-        Me.Controls.Add(Me.TextBox1)
-        Me.Controls.Add(Me.Button1)
-        Me.Controls.Add(Me.Label2)
-        Me.Controls.Add(Me.Label1)
+        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+        Me.ClientSize = New System.Drawing.Size(424, 461)
+        Me.Controls.Add(Me.pnlCard)
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle
+        Me.MaximizeBox = False
         Me.Name = "FormLogin"
-        Me.Text = "FormLogin"
+        Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
+        Me.Text = "Login - Portal EDOM"
+        Me.pnlCard.ResumeLayout(False)
+        Me.pnlCard.PerformLayout()
         Me.ResumeLayout(False)
-        Me.PerformLayout()
 
     End Sub
 
-    Friend WithEvents Label1 As Label
-    Friend WithEvents Label2 As Label
-    Friend WithEvents Button1 As Button
-    Friend WithEvents TextBox1 As TextBox
-    Friend WithEvents TextBox2 As TextBox
-    Friend WithEvents CheckBox1 As CheckBox
+    Friend WithEvents pnlCard As System.Windows.Forms.Panel
+    Friend WithEvents lblJudul As System.Windows.Forms.Label
+    Friend WithEvents lblSubjudul As System.Windows.Forms.Label
+    Friend WithEvents pnlDivider As System.Windows.Forms.Panel
+    Friend WithEvents lblIdentifier As System.Windows.Forms.Label
+    Friend WithEvents txtIdentifier As System.Windows.Forms.TextBox
+    Friend WithEvents lblPassword As System.Windows.Forms.Label
+    Friend WithEvents txtPassword As System.Windows.Forms.TextBox
+    Friend WithEvents chkShowPassword As System.Windows.Forms.CheckBox
+    Friend WithEvents btnLogin As System.Windows.Forms.Button
 End Class
