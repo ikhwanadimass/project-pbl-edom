@@ -11,3 +11,11 @@
 
 # Documentation scratch
 scratch/
+
+venv/
+.env
+edom.db
+__pycache__/
+.pytest_cache/
+
+packages/
