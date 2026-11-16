@@ -2,7 +2,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .config import get_settings
-from .models import Kompetensi, Kuesioner, Pengaturan, Pertanyaan
+from .models import Kompetensi, Kuesioner, Pengaturan, Pertanyaan, User
+from .security import hash_password
 
 KOMPETENSI_SEED = [
     ("pedagogik", "Kompetensi Pedagogik"),
@@ -70,4 +71,10 @@ def seed_all(db: Session) -> None:
         for kode, daftar in PERTANYAAN_DEFAULT.items():
             for urutan, teks in enumerate(daftar, start=1):
                 db.add(Pertanyaan(kuesioner_id=k.id, kompetensi_id=komp[kode], urutan=urutan, teks=teks))
+        db.commit()
+
+    if not db.scalar(select(func.count(User.id))):
+        db.add(User(username="admin", hashed_password=hash_password("password123"), role="admin", nim_nip="ADMIN01"))
+        db.add(User(username="dosen1", hashed_password=hash_password("password123"), role="dosen", nim_nip="19800101"))
+        db.add(User(username="mhs1", hashed_password=hash_password("password123"), role="mahasiswa", nim_nip="2023001"))
         db.commit()

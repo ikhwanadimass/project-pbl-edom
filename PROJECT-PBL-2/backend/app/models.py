@@ -91,3 +91,12 @@ class Pengaturan(Base):
     __tablename__ = "pengaturan"
     key: Mapped[str] = mapped_column(String(50), primary_key=True)
     value: Mapped[str] = mapped_column(String(200))
+
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True, index=True)
+    hashed_password: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20))  # admin, dosen, mahasiswa
+    nim_nip: Mapped[str | None] = mapped_column(String(30), nullable=True)

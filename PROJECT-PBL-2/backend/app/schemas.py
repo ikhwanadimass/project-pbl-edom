@@ -84,6 +84,18 @@ class EvaluasiIn(BaseModel):
     saran: str | None = Field(default=None, max_length=2000)
 
 
+# ---------- Auth ----------
+class LoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=50)
+    password: str = Field(min_length=1, max_length=100)
+
+
+class LoginOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    role: str
+
+
 # ---------- Fuzzy ----------
 class HitungIn(BaseModel):
     skor: dict[str, float] = Field(

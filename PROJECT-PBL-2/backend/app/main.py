@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from .database import SessionLocal, engine
 from .models import Base
-from .routers import admin, fuzzy, hasil, public
+from .routers import admin, auth, fuzzy, hasil, public
 from .seed import seed_all
 
 
@@ -24,6 +24,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(public.router)
+app.include_router(auth.router)
 app.include_router(hasil.router)
 app.include_router(fuzzy.router)
 app.include_router(admin.router)
