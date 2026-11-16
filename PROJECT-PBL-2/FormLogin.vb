@@ -1,8 +1,9 @@
-Imports System.Data.SqlClient
 Imports System.Drawing
+Imports System.Net.Http
 Imports System.Windows.Forms
-Imports PROJECT_PBL_2.Modules
+Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Forms.Mahasiswa
+Imports PROJECT_PBL_2.Modules
 
 Public Class FormLogin
 
@@ -36,9 +37,8 @@ Public Class FormLogin
         btnLogin.BackColor = colorPrimary
     End Sub
 
-    Private Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
-        Dim inputUser As String = txtIdentifier.Text.Trim()
-        Dim username As String = inputUser.ToLower()
+    Private Async Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
+        Dim username As String = txtIdentifier.Text.Trim().ToLower()
         Dim password As String = txtPassword.Text.Trim()
 
         ' Validasi input kosong
@@ -48,118 +48,71 @@ Public Class FormLogin
             Return
         End If
 
-        ' ================= 1. COBA LOGIN DATABASE SQL SERVER =================
+        btnLogin.Enabled = False
+
         Try
-            Using conn As New SqlConnection(ModKoneksi.ConnString)
-                conn.Open()
-                Dim query As String = "SELECT nim, nama FROM users WHERE nim = @nim AND password = @password"
-                Using cmd As New SqlCommand(query, conn)
-                    cmd.Parameters.AddWithValue("@nim", inputUser)
-                    cmd.Parameters.AddWithValue("@password", password)
+            ' Panggil endpoint login FastAPI
+            Dim payload As New With {Key .username = username, Key .password = password}
+            Dim jsonResponse As String = Await ApiService.PostAsync("/auth/login", payload)
 
-                    Using reader As SqlDataReader = cmd.ExecuteReader()
-                        If reader.Read() Then
-                            Dim dbNim As String = reader("nim").ToString()
-                            Dim dbNama As String = reader("nama").ToString()
+            Dim obj As JObject = JObject.Parse(jsonResponse)
+            Dim token As String = obj("access_token").ToString()
+            Dim role As String = obj("role").ToString()
 
-                            ModSession.CurrentNIM = dbNim
-                            ModSession.CurrentNama = dbNama
+            ' Simpan session
+            ModSession.CurrentUser = username
+            ModSession.Token = token
+            ModSession.Role = role
+            ModSession.UserId = username
+            ModSession.CurrentNIM = username
+            ModSession.CurrentNama = String.Format("{0} ({1})", username, StrConv(role, VbStrConv.ProperCase))
+            ModSession.CurrentRole = StrConv(role, VbStrConv.ProperCase)
 
-                            ' Deteksi role berdasarkan format NIP atau username
-                            If username = "admin" OrElse dbNim.ToLower().StartsWith("adm") Then
-                                ModSession.CurrentRole = "Admin"
-                                Dim formAdmin As New FormUtamaAdmin()
-                                formAdmin.Show()
-                                Me.Hide()
-                                Return
-                            ElseIf username.StartsWith("19") OrElse username.StartsWith("dosen") Then
-                                ModSession.CurrentRole = "Dosen"
-                                Dim formDosen As New HalamanDosen()
-                                formDosen.IdDosen = dbNim
-                                formDosen.Show()
-                                Me.Hide()
-                                Return
-                            Else
-                                ModSession.CurrentRole = "Mahasiswa"
-                                Dim formMhs As New FormMahasiswaDashboard()
-                                formMhs.Show()
-                                Me.Hide()
-                                Return
-                            End If
-                        End If
-                    End Using
-                End Using
-            End Using
-        Catch ex As Exception
-            ' Database offline / belum siap -> Lanjut ke fallback autentikasi lokal
-        End Try
+            ApiService.SetToken(token)
 
-        ' ================= 2. FALLBACK AUTENTIKASI LOKAL =================
-        ' A. Role Admin
-        If username = "admin" AndAlso (password = "admin" OrElse password = "123" OrElse password = "admin123") Then
-            ModSession.CurrentNIM = "ADMIN01"
-            ModSession.CurrentNama = "Administrator"
-            ModSession.CurrentRole = "Admin"
+            ' Arahkan ke dashboard sesuai role
+            Select Case role.ToLowerInvariant()
+                Case "admin"
+                    Dim formAdmin As New FormAdminDashboard()
+                    formAdmin.Show()
+                    Me.Hide()
 
-            Dim formAdmin As New FormUtamaAdmin()
-            formAdmin.Show()
-            Me.Hide()
-            Return
-        End If
+                Case "dosen"
+                    Dim formDosen As New HalamanDosen()
+                    formDosen.IdDosen = ModSession.UserId
+                    formDosen.Show()
+                    Me.Hide()
 
-        ' B. Role Dosen (NIP / username dosen)
-        Dim isDosenUser As Boolean = (username = "dosen" OrElse username = "dosen01" OrElse username.StartsWith("19"))
-        Dim isDosenPass As Boolean = (password = "123" OrElse password = "dosen" OrElse password = "dosen123" OrElse password = "password")
+                Case "mahasiswa"
+                    Dim formMhs As New FormMahasiswaDashboard()
+                    formMhs.Show()
+                    Me.Hide()
 
-        If isDosenUser AndAlso isDosenPass Then
-            ModSession.CurrentNIM = If(username = "dosen", "19750101", inputUser)
-            ModSession.CurrentNama = "Dr. Budi Santoso, M.Kom (Dosen)"
-            ModSession.CurrentRole = "Dosen"
+                Case Else
+                    MessageBox.Show("Role '" & role & "' tidak dikenali.", "Login Gagal",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Select
 
-            Dim formDosen As New HalamanDosen()
-            formDosen.IdDosen = ModSession.CurrentNIM
-            formDosen.Show()
-            Me.Hide()
-            Return
-        End If
-
-        ' C. Role Mahasiswa (NIM mahasiswa)
-        Dim isMahasiswaUser As Boolean = (username = "mhs" OrElse username = "mahasiswa" OrElse
-                                          username = "2507411056" OrElse
-                                          username.StartsWith("23") OrElse username.StartsWith("24") OrElse
-                                          username.StartsWith("25") OrElse username.StartsWith("26"))
-
-        Dim isMahasiswaPass As Boolean = (password = "123" OrElse password = "mhs" OrElse password = "mahasiswa" OrElse password = "password")
-
-        If isMahasiswaUser AndAlso isMahasiswaPass Then
-            Dim namaMhs As String = "Mahasiswa"
-            If username = "2507411056" Then
-                namaMhs = "Danar Gading"
-            ElseIf username = "2507411021" Then
-                namaMhs = "Farhan Hariri"
-            ElseIf username = "2507411088" Then
-                namaMhs = "Muhamad Yogi Iswara"
-            ElseIf username = "2507411059" Then
-                namaMhs = "Muhammad Farhan"
-            ElseIf username = "2507411022" Then
-                namaMhs = "Muhammad Ikhwan"
+        Catch ex As HttpRequestException
+            If ex.Message.Contains("401") Then
+                MessageBox.Show("NIM/NIP atau Password salah. Silakan periksa kembali.", "Gagal Masuk",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Else
+                MessageBox.Show("Gagal terhubung ke server: " & ex.Message, "Kesalahan Koneksi",
+                                MessageBoxButtons.OK, MessageBoxIcon.Error)
             End If
+            txtPassword.Clear()
+            txtPassword.Focus()
 
-            ModSession.CurrentNIM = inputUser
-            ModSession.CurrentNama = namaMhs & " (Mahasiswa)"
-            ModSession.CurrentRole = "Mahasiswa"
+        Catch ex As Exception
+            MessageBox.Show("Terjadi kesalahan saat login: " & ex.Message, "Kesalahan",
+                            MessageBoxButtons.OK, MessageBoxIcon.Error)
+            txtPassword.Clear()
+            txtPassword.Focus()
 
-            Dim formMhs As New FormMahasiswaDashboard()
-            formMhs.Show()
-            Me.Hide()
-            Return
-        End If
-
-        ' ================= GAGAL LOGIN =================
-        MessageBox.Show("NIM/NIP atau Password salah. Silakan periksa kembali.", "Gagal Masuk",
-                        MessageBoxButtons.OK, MessageBoxIcon.Error)
-        txtPassword.Clear()
-        txtPassword.Focus()
+        Finally
+            btnLogin.Enabled = True
+        End Try
     End Sub
 
 End Class

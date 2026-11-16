@@ -1,10 +1,14 @@
 Imports System.Drawing
-Imports System.Linq
+Imports System.Drawing.Drawing2D
+Imports System.Text.RegularExpressions
 Imports System.Windows.Forms
+Imports Newtonsoft.Json.Linq
+Imports PROJECT_PBL_2.Modules
 
 Namespace Forms.Mahasiswa
     Public Class FormIsiKuesioner
 
+        Public Property PenugasanId As Integer
         Public Property DosenName As String = "ANGGI MARDIYONO"
         Public Property MataKuliah As String = "TIK309 - Grafika Komputer (3C)"
         Public Property SemesterInfo As String = "2026/2027 Ganjil"
@@ -36,15 +40,16 @@ Namespace Forms.Mahasiswa
             InitializeComponent()
         End Sub
 
-        Public Sub New(dosen As String, matkul As String, semester As String, isReadOnly As Boolean)
+        Public Sub New(penugasanId As Integer, dosen As String, matkul As String, semester As String, isReadOnly As Boolean)
             InitializeComponent()
+            Me.PenugasanId = penugasanId
             Me.DosenName = dosen
             Me.MataKuliah = matkul
             Me.SemesterInfo = semester
             Me.IsReadOnlyMode = isReadOnly
         End Sub
 
-        Private Sub FormIsiKuesioner_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Private Async Sub FormIsiKuesioner_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             ' Setup header info
             lblDosenInfo.Text = "Dosen Pengampu: " & DosenName
             lblMatkulInfo.Text = "Mata Kuliah: " & MataKuliah & " | Semester: " & SemesterInfo
@@ -55,88 +60,90 @@ Namespace Forms.Mahasiswa
                 btnSimpan.Visible = False
                 btnBatal.Text = "Tutup"
                 txtSaran.ReadOnly = True
-                txtSaran.Text = "Penyampaian materi perkuliahan sangat jelas dan interaktif. Tugas-tugas yang diberikan sangat relevan dengan kebutuhan industri."
             End If
 
-            InisialisasiDaftarPertanyaan()
+            Try
+                If IsReadOnlyMode Then
+                    Await LoadReviewDataAsync()
+                Else
+                    Await LoadKuesionerDataAsync()
+                End If
+            Catch ex As ApiService.ApiException
+                MessageBox.Show("Gagal memuat kuesioner dari server: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Me.Close()
+            Catch ex As Exception
+                MessageBox.Show("Gagal memuat kuesioner dari server: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                Me.Close()
+            End Try
+        End Sub
+
+        Private Async Function LoadKuesionerDataAsync() As Task
+            Dim endpoint As String = $"/penugasan/{PenugasanId}/kuesioner"
+            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim obj = JObject.Parse(json)
+
+            listPertanyaan.Clear()
+            Dim kuesionerObj = obj("kuesioner")
+            Dim kompetensiArr = kuesionerObj("kompetensi")
+
+            For Each komp In kompetensiArr
+                Dim kode As String = If(komp("kode"), "").ToString()
+                Dim namaKompetensi As String = If(komp("nama"), kode).ToString()
+                Dim pertanyaanArr = komp("pertanyaan")
+
+                For Each p In pertanyaanArr
+                    Dim pid As Integer = CInt(p("id"))
+                    Dim teks As String = If(p("teks"), "").ToString()
+
+                    listPertanyaan.Add(New ButirPertanyaan With {
+                        .Id = pid,
+                        .Kategori = namaKompetensi,
+                        .Teks = teks
+                    })
+                Next
+            Next
+
             RenderSemuaPertanyaan()
             UpdateProgressCounter()
-        End Sub
+        End Function
 
-        Private Sub InisialisasiDaftarPertanyaan()
+        Private Async Function LoadReviewDataAsync() As Task
+            Dim nim As String = ModSession.CurrentNIM
+            If String.IsNullOrWhiteSpace(nim) Then nim = "mhs1"
+            Dim endpoint As String = $"/penugasan/{PenugasanId}/evaluasi/{Uri.EscapeDataString(nim)}"
+            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim obj = JObject.Parse(json)
+
+            txtSaran.Text = If(obj("saran"), "").ToString()
+
             listPertanyaan.Clear()
+            Dim jawabanArr = obj("jawaban")
+            For Each j In jawabanArr
+                Dim nomor As Integer = CInt(j("nomor"))
+                Dim kompetensiKode As String = If(j("kompetensi"), "").ToString()
+                Dim teks As String = If(j("teks"), "").ToString()
+                Dim nilai As Integer = CInt(If(j("nilai"), 0))
 
-            ' 1. PROFESSIONAL (8 BUTIR)
-            Dim profesional = {
-                "Dosen mampu memberi contoh yang relevan dari konsep yang diajarkan sesuai dengan bidang Program Studi.",
-                "Dosen mampu menjelaskan keterkaitan antara topik yang diajarkan dengan disiplin ilmu atau bidang studi lainnya.",
-                "Dosen mampu menjelaskan relevansi materi kuliah dengan penerapan di kehidupan nyata dan dunia kerja.",
-                "Dosen menguasai isu-isu mutakhir serta memperbarui materi dan referensi perkuliahan secara berkala.",
-                "Dosen memanfaatkan hasil-hasil riset atau penelitian untuk meningkatkan mutu materi pembelajaran.",
-                "Dosen melibatkan mahasiswa dalam kegiatan penelitian, kajian ilmiah, atau proyek rekayasa/desain.",
-                "Dosen cakap memanfaatkan beragam platform dan teknologi komunikasi pendukung pembelajaran.",
-                "Dosen menyajikan pokok bahasan secara terstruktur, terarah, dan sesuai dengan Rencana Pembelajaran Semester (RPS)."
-            }
-            For i As Integer = 0 To profesional.Length - 1
+                ' Map kompetensi code to readable name
+                Dim katName As String = "Professional"
+                Select Case kompetensiKode.ToLowerInvariant()
+                    Case "pedagogik" : katName = "Kompetensi Pedagogik"
+                    Case "profesional" : katName = "Kompetensi Profesional"
+                    Case "kepribadian" : katName = "Kompetensi Kepribadian"
+                    Case "sosial" : katName = "Kompetensi Sosial"
+                End Select
+
                 listPertanyaan.Add(New ButirPertanyaan With {
-                    .Id = i + 1,
-                    .Kategori = "Professional",
-                    .Teks = profesional(i)
+                    .Id = nomor,
+                    .Kategori = katName,
+                    .Teks = teks,
+                    .SelectedScore = nilai
                 })
             Next
 
-            ' 2. PEDAGOGIK (9 BUTIR)
-            Dim pedagogik = {
-                "Dosen menunjukkan kesiapan yang matang sebelum memulai sesi perkuliahan teori maupun praktikum.",
-                "Dosen menyelenggarakan perkuliahan secara tertib, teratur, dan konsisten terhadap jadwal.",
-                "Dosen mampu membangun suasana kelas yang dinamis, interaktif, dan komunikatif.",
-                "Dosen menyampaikan materi dengan artikulasi yang jelas serta memberikan jawaban yang lugas atas pertanyaan mahasiswa.",
-                "Dosen mengoptimalkan pemanfaatan media ajar dan teknologi modern dalam proses pengajaran.",
-                "Dosen menerapkan metode evaluasi dan asesmen belajar yang variatif dan objektif.",
-                "Dosen memberikan umpan balik (feedback) dan evaluasi yang membangun terhadap tugas maupun ujian mahasiswa.",
-                "Dosen memberikan tugas dan materi ujian yang selaras dengan tujuan capaian pembelajaran mata kuliah.",
-                "Dosen memberikan penilaian yang proporsional, transparan, dan sesuai dengan capaian hasil belajar mahasiswa."
-            }
-            For i As Integer = 0 To pedagogik.Length - 1
-                listPertanyaan.Add(New ButirPertanyaan With {
-                    .Id = profesional.Length + i + 1,
-                    .Kategori = "Pedagogik",
-                    .Teks = pedagogik(i)
-                })
-            Next
-
-            ' 3. KEPRIBADIAN (6 BUTIR)
-            Dim kepribadian = {
-                "Dosen menunjukkan kebijaksanaan dan kearifan dalam setiap pengambilan keputusan di kelas.",
-                "Dosen memiliki integritas tinggi serta konsistensi antara perkataan dan perbuatan.",
-                "Dosen mampu mengendalikan diri dan tetap bersikap tenang dalam berbagai situasi maupun tekanan.",
-                "Dosen bersikap adil, objektif, dan tidak diskriminatif dalam memperlakukan setiap mahasiswa.",
-                "Dosen menjadi teladan yang baik (role model) dalam bersikap, bertutur kata, dan beretika.",
-                "Dosen memancarkan integritas moral dan kewibawaan yang pantas sebagai seorang pendidik."
-            }
-            For i As Integer = 0 To kepribadian.Length - 1
-                listPertanyaan.Add(New ButirPertanyaan With {
-                    .Id = profesional.Length + pedagogik.Length + i + 1,
-                    .Kategori = "Kepribadian",
-                    .Teks = kepribadian(i)
-                })
-            Next
-
-            ' 4. SOSIAL (4 BUTIR)
-            Dim sosial = {
-                "Dosen mampu menyampaikan pandangan, ide, dan arahan secara santun, lugas, dan persuasif.",
-                "Dosen terbuka dalam menerima kritik, saran, maupun masukan konstruktif dari mahasiswa.",
-                "Dosen berusaha mengenal kepribadian, potensi, dan dinamika mahasiswa yang diajarnya.",
-                "Dosen menjunjung tinggi sikap toleransi, empati, dan inklusivitas terhadap latar belakang keberagaman mahasiswa."
-            }
-            For i As Integer = 0 To sosial.Length - 1
-                listPertanyaan.Add(New ButirPertanyaan With {
-                    .Id = profesional.Length + pedagogik.Length + kepribadian.Length + i + 1,
-                    .Kategori = "Sosial",
-                    .Teks = sosial(i)
-                })
-            Next
-        End Sub
+            RenderSemuaPertanyaan()
+            UpdateProgressCounter()
+        End Function
 
         Private Sub RenderSemuaPertanyaan()
             flowProfesional.SuspendLayout()
@@ -155,19 +162,23 @@ Namespace Forms.Mahasiswa
             flowKepribadian.Controls.Add(BuatMatrixHeader())
             flowSosial.Controls.Add(BuatMatrixHeader())
 
+            Dim displayNo As Integer = 1
             For Each item In listPertanyaan
-                Dim itemPanel As Panel = BuatItemPertanyaanCard(item)
+                Dim itemPanel As Panel = BuatItemPertanyaanCard(item, displayNo)
 
-                Select Case item.Kategori
-                    Case "Professional", "Profesional"
-                        flowProfesional.Controls.Add(itemPanel)
-                    Case "Pedagogik"
-                        flowPedagogik.Controls.Add(itemPanel)
-                    Case "Kepribadian"
-                        flowKepribadian.Controls.Add(itemPanel)
-                    Case "Sosial"
-                        flowSosial.Controls.Add(itemPanel)
-                End Select
+                Dim katLower As String = item.Kategori.ToLowerInvariant()
+                If katLower.Contains("profesional") Then
+                    flowProfesional.Controls.Add(itemPanel)
+                ElseIf katLower.Contains("pedagogik") Then
+                    flowPedagogik.Controls.Add(itemPanel)
+                ElseIf katLower.Contains("kepribadian") Then
+                    flowKepribadian.Controls.Add(itemPanel)
+                ElseIf katLower.Contains("sosial") Then
+                    flowSosial.Controls.Add(itemPanel)
+                Else
+                    flowProfesional.Controls.Add(itemPanel)
+                End If
+                displayNo += 1
             Next
 
             flowProfesional.ResumeLayout()
@@ -176,9 +187,6 @@ Namespace Forms.Mahasiswa
             flowSosial.ResumeLayout()
         End Sub
 
-        ''' <summary>
-        ''' Header Bar Matrix Kolom (Menata kolom skala secara presisi)
-        ''' </summary>
         Private Function BuatMatrixHeader() As Panel
             Dim pnlMatrixHeader As New Panel With {
                 .Width = 970,
@@ -216,7 +224,7 @@ Namespace Forms.Mahasiswa
             Return pnlMatrixHeader
         End Function
 
-        Private Function BuatItemPertanyaanCard(item As ButirPertanyaan) As Panel
+        Private Function BuatItemPertanyaanCard(item As ButirPertanyaan, displayNo As Integer) As Panel
             Dim pnlItem As New Panel With {
                 .Width = 970,
                 .Height = 62,
@@ -225,9 +233,8 @@ Namespace Forms.Mahasiswa
                 .Padding = New Padding(12, 8, 12, 8)
             }
 
-            ' Label Nomor & Teks Pertanyaan
             Dim lblTeks As New Label With {
-                .Text = item.Id.ToString() & ". " & item.Teks,
+                .Text = displayNo.ToString() & ". " & item.Teks,
                 .Font = New Font("Segoe UI", 9.0!, FontStyle.Regular),
                 .ForeColor = Color.FromArgb(30, 41, 59),
                 .Location = New Point(12, 8),
@@ -254,18 +261,22 @@ Namespace Forms.Mahasiswa
 
                 toolTipHelper.SetToolTip(rb, scaleName)
 
-                ' Mode Review: Tampilkan data contoh yang tersimpan
                 If IsReadOnlyMode Then
-                    Dim sampleVal As Integer = If(item.Id Mod 2 = 0, 5, 4)
-                    If scoreIndex = sampleVal Then
+                    If item.SelectedScore = scoreIndex Then
                         rb.Checked = True
                         rb.Font = New Font("Segoe UI", 8.0!, FontStyle.Bold)
                         rb.ForeColor = colorBrandGreen
-                        item.SelectedScore = sampleVal
                     Else
                         rb.Enabled = False
                     End If
                 Else
+                    If item.SelectedScore = scoreIndex Then
+                        rb.Checked = True
+                        rb.Font = New Font("Segoe UI", 8.0!, FontStyle.Bold)
+                        rb.ForeColor = colorBrandGreen
+                        pnlItem.BackColor = Color.FromArgb(248, 250, 252)
+                    End If
+
                     AddHandler rb.CheckedChanged, Sub(s, ev)
                                                       Dim currentRb = DirectCast(s, RadioButton)
                                                       If currentRb.Checked Then
@@ -309,40 +320,77 @@ Namespace Forms.Mahasiswa
             Me.Close()
         End Sub
 
-        Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
-            ' Validasi kelengkapan 27 butir
+        Private Async Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
             Dim belumTerisi = listPertanyaan.FirstOrDefault(Function(p) p.SelectedScore = 0)
             If belumTerisi IsNot Nothing Then
-                MessageBox.Show("Pertanyaan nomor " & belumTerisi.Id.ToString() & " pada kategori '" & belumTerisi.Kategori & "' belum diisi!" & vbCrLf &
-                                "Seluruh 27 butir pertanyaan wajib diisi sebelum menyimpan evaluasi.",
+                MessageBox.Show("Pertanyaan pada kategori '" & belumTerisi.Kategori & "' belum diisi lengkap!" & vbCrLf &
+                                "Seluruh butir pertanyaan wajib diisi sebelum menyimpan evaluasi.",
                                 "Kelengkapan Kuesioner", MessageBoxButtons.OK, MessageBoxIcon.Warning)
 
-                ' Arahkan langsung ke tab yang belum lengkap
-                Select Case belumTerisi.Kategori
-                    Case "Professional", "Profesional" : tabKompetensi.SelectedTab = tabProfesional
-                    Case "Pedagogik" : tabKompetensi.SelectedTab = tabPedagogik
-                    Case "Kepribadian" : tabKompetensi.SelectedTab = tabKepribadian
-                    Case "Sosial" : tabKompetensi.SelectedTab = tabSosial
-                End Select
+                Dim katLower As String = belumTerisi.Kategori.ToLowerInvariant()
+                If katLower.Contains("profesional") Then tabKompetensi.SelectedTab = tabProfesional
+                If katLower.Contains("pedagogik") Then tabKompetensi.SelectedTab = tabPedagogik
+                If katLower.Contains("kepribadian") Then tabKompetensi.SelectedTab = tabKepribadian
+                If katLower.Contains("sosial") Then tabKompetensi.SelectedTab = tabSosial
                 Return
             End If
 
-            ' Konfirmasi submit
             Dim confirm = MessageBox.Show("Apakah Anda yakin ingin mengirim evaluasi untuk Dosen " & DosenName & "?" & vbCrLf &
                                           "Data evaluasi yang telah dikirim tidak dapat diubah kembali.",
                                           "Konfirmasi Kirim Evaluasi", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
 
-            If confirm = DialogResult.Yes Then
+            If confirm <> DialogResult.Yes Then Return
+
+            btnSimpan.Enabled = False
+            Try
+                Dim jawabanList As New JArray()
+                For Each item In listPertanyaan
+                    jawabanList.Add(New JObject(
+                        New JProperty("pertanyaan_id", item.Id),
+                        New JProperty("nilai", item.SelectedScore)
+                    ))
+                Next
+
+                Dim nim As String = ModSession.CurrentNIM
+                If String.IsNullOrWhiteSpace(nim) Then nim = "mhs1"
+
+                Dim payload As New JObject(
+                    New JProperty("nim", nim),
+                    New JProperty("saran", txtSaran.Text.Trim()),
+                    New JProperty("jawaban", jawabanList)
+                )
+
+                Dim endpoint As String = $"/penugasan/{PenugasanId}/evaluasi"
+                Await ApiService.PostAsync(endpoint, payload)
+
                 MessageBox.Show("Evaluasi kuesioner EDOM berhasil disimpan. Terima kasih atas partisipasi Anda!",
                                 "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Me.DialogResult = DialogResult.OK
                 Me.Close()
-            End If
+
+            Catch ex As ApiService.ApiException
+                MessageBox.Show("Gagal mengirim evaluasi: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                btnSimpan.Enabled = True
+            Catch ex As Exception
+                MessageBox.Show("Gagal mengirim evaluasi: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                btnSimpan.Enabled = True
+            End Try
         End Sub
+
+        Private Function NormalizeSemester(display As String) As String
+            If String.IsNullOrWhiteSpace(display) Then Return display
+            Dim m As Match = Regex.Match(display.Trim(), "^(\d{4})\s*/\s*(\d{4})\s+([Gg]anjil|[Gg]enap)$")
+            If m.Success Then
+                Dim tahun1 As String = m.Groups(1).Value
+                Dim tahun2 As String = m.Groups(2).Value
+                Dim periode As String = StrConv(m.Groups(3).Value, VbStrConv.ProperCase)
+                Return tahun1 & "/" & tahun2 & "-" & periode
+            End If
+            Return display
+        End Function
 
         Private Sub flowProfesional_Paint(sender As Object, e As PaintEventArgs) Handles flowProfesional.Paint
 
         End Sub
     End Class
 End Namespace
-

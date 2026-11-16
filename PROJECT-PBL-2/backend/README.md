@@ -151,7 +151,7 @@ Klik **Connect**. Berhasil jika server muncul di panel kiri beserta folder **Dat
 ### Langkah 3: Buat database dengan `db_pbl.sql`
 
 1. Di SSMS, tekan `Ctrl + O` (File > Open > File).
-2. Pilih file `database\db_pbl.sql`. Folder `database` sejajar dengan folder `backend`.
+2. Pilih file `db_pbl.sql` di dalam folder `backend\database\`.
 3. Klik **Execute** (atau tekan `F5`).
 4. Tunggu sampai panel **Messages** selesai, lalu klik kanan **Databases > Refresh**. Database `db_pbl` harus muncul.
 
@@ -160,7 +160,7 @@ Skrip ini membuat database `db_pbl`, tabel, dan data contoh (akun `admin/admin`,
 *Alternatif lewat terminal (jika `sqlcmd` terpasang), dari folder `backend`:*
 
 ```powershell
-sqlcmd -S localhost -E -C -i ..\database\db_pbl.sql
+sqlcmd -S localhost -E -C -i database\db_pbl.sql
 ```
 
 ### Langkah 4: Cek ODBC Driver yang terpasang
