@@ -7,6 +7,7 @@ Public Class FormUtamaAdmin
     Private currentNavButton As Button = Nothing
 
     Private Sub FormUtamaAdmin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Me.WindowState = FormWindowState.Maximized
         lblUserInfo.Text = "👤 " & ModSession.CurrentNama & " | " & ModSession.CurrentSemester
         SetActiveButton(btnDashboard, "Dashboard Utama")
         BukaHalaman(New FormAdminDashboard())

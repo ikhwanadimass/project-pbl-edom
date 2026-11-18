@@ -1,6 +1,9 @@
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
+Imports System.Text.RegularExpressions
 Imports System.Windows.Forms
+Imports Newtonsoft.Json.Linq
+Imports PROJECT_PBL_2.Modules
 
 Namespace Forms.Mahasiswa
     Public Class FormMahasiswaDashboard
@@ -29,8 +32,6 @@ Namespace Forms.Mahasiswa
             AddHandler dgvEdom.CellFormatting, AddressOf DgvEdom_CellFormatting
             AddHandler dgvEdom.CellPainting, AddressOf DgvEdom_CellPainting
             AddHandler dgvEdom.CellContentClick, AddressOf DgvEdom_CellContentClick
-
-            LoadSampleData()
         End Sub
 
         Private Sub cboTahunAkademik_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboTahunAkademik.SelectedIndexChanged
@@ -43,30 +44,56 @@ Namespace Forms.Mahasiswa
                 pnlAlertWarning.Visible = False
                 pnlTableCard.Visible = True
                 lblTanggalPengisian.Text = "Tanggal Pengisian : Senin, 30 November 2026 s/d Rabu, 23 Desember 2026"
+                LoadAssignmentsAsync()
             End If
         End Sub
 
-        Private Sub LoadSampleData()
+        Private Async Sub LoadAssignmentsAsync()
             dgvEdom.Rows.Clear()
+            If cboTahunAkademik.SelectedIndex <= 0 Then Return
 
-            ' Data sesuai sampel dari referensi gambar
-            Dim samples = New Object()() {
-                New Object() {1, "TIK309 - Grafika Komputer (3C)", "ANGGI MARDIYONO", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {2, "TIK308 - Analisis dan Desain Sistem Informasi (3C)", "ANITA HIDAYATI", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {3, "TIK306 - Pemrograman Web Lanjut (3C)", "ASEP TAUFIK MUHARRAM", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {4, "TIK302 - Manajemen Proyek TIK (3C)", "BAMBANG WARSUTA", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {5, "TIK301 - Pemrograman Visual (3C)", "CHAIRUL FIKRI", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {6, "TIK310 - Sistem Terdistribusi (3C)", "DELIANA ARNALDY", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {7, "TIK305 - Metode Numerik (3C)", "FAJAR SEPTIAN", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {8, "TIK303 - Desain UI/UX (3C)", "IWAN SONJAYA", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {9, "TIK307 - Pemrograman Basis Data (3C)", "RISNA SARI", "Belum Terisi", "Isi Kuisioner"},
-                New Object() {10, "TIK304 - Kecerdasan Buatan (3C)", "RIZKI ELISA NALAWATI", "Belum Terisi", "Isi Kuisioner"}
-            }
+            Dim semesterDisplay As String = cboTahunAkademik.SelectedItem.ToString()
+            Dim semesterApi As String = NormalizeSemester(semesterDisplay)
+            Dim nim As String = PROJECT_PBL_2.Modules.ModSession.CurrentNIM
+            If String.IsNullOrWhiteSpace(nim) Then
+                MessageBox.Show("Sesi mahasiswa tidak ditemukan. Silakan login ulang.", "Sesi Tidak Valid", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
 
-            For Each rowData In samples
-                dgvEdom.Rows.Add(rowData)
-            Next
+            Dim endpoint As String = $"/penugasan?nim={Uri.EscapeDataString(nim)}&semester={Uri.EscapeDataString(semesterApi)}"
+            Try
+                Dim json As String = Await ApiService.GetAsync(endpoint)
+                Dim items = JArray.Parse(json)
+                Dim no As Integer = 1
+                For Each item In items
+                    Dim pid As Integer = CInt(item("id"))
+                    Dim matkul As String = If(item("matkul"), "").ToString()
+                    Dim dosen As String = If(item("nama_dosen"), "").ToString()
+                    Dim sudah As Boolean = CBool(If(item("sudah_mengisi"), False))
+                    Dim status As String = If(sudah, "Sudah Terisi", "Belum Terisi")
+                    Dim rowIndex As Integer = dgvEdom.Rows.Add(no, matkul, dosen, status, "Isi Kuisioner")
+                    dgvEdom.Rows(rowIndex).Tag = pid
+                    no += 1
+                Next
+                dgvEdom.Invalidate()
+            Catch ex As ApiService.ApiException
+                MessageBox.Show("Gagal memuat data penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Catch ex As Exception
+                MessageBox.Show("Gagal memuat data penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
         End Sub
+
+        Private Function NormalizeSemester(display As String) As String
+            If String.IsNullOrWhiteSpace(display) Then Return display
+            Dim m As Match = Regex.Match(display.Trim(), "^(\d{4})\s*/\s*(\d{4})\s+([Gg]anjil|[Gg]enap)$")
+            If m.Success Then
+                Dim tahun1 As String = m.Groups(1).Value
+                Dim tahun2 As String = m.Groups(2).Value
+                Dim periode As String = StrConv(m.Groups(3).Value, VbStrConv.ProperCase)
+                Return tahun1 & "/" & tahun2 & "-" & periode
+            End If
+            Return display
+        End Function
 
         Private Sub DgvEdom_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs)
             ' Kolom NO rata tengah
@@ -126,11 +153,18 @@ Namespace Forms.Mahasiswa
                 Dim matkul As String = dgvEdom.Rows(e.RowIndex).Cells(1).Value.ToString()
                 Dim dosen As String = dgvEdom.Rows(e.RowIndex).Cells(2).Value.ToString()
                 Dim status As String = dgvEdom.Rows(e.RowIndex).Cells(3).Value.ToString()
+                Dim rowTag As Object = dgvEdom.Rows(e.RowIndex).Tag
+                Dim pid As Integer
+                If rowTag Is Nothing OrElse Not Integer.TryParse(rowTag.ToString(), pid) Then
+                    MessageBox.Show("ID penugasan tidak tersedia pada baris yang dipilih.", "Data Tidak Valid",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    Return
+                End If
                 Dim semester As String = cboTahunAkademik.SelectedItem?.ToString()
 
                 If status = "Belum Terisi" Then
                     ' Buka Form Kuesioner dalam Mode Isi
-                    Using formKuisioner As New FormIsiKuesioner(dosen, matkul, semester, False)
+                    Using formKuisioner As New FormIsiKuesioner(pid, dosen, matkul, semester, False)
                         If formKuisioner.ShowDialog(Me) = DialogResult.OK Then
                             ' Perbarui status baris menjadi Sudah Terisi
                             dgvEdom.Rows(e.RowIndex).Cells(3).Value = "Sudah Terisi"
@@ -139,7 +173,7 @@ Namespace Forms.Mahasiswa
                     End Using
                 Else
                     ' Buka Form Kuesioner dalam Mode Review (Read-Only)
-                    Using formReview As New FormIsiKuesioner(dosen, matkul, semester, True)
+                    Using formReview As New FormIsiKuesioner(pid, dosen, matkul, semester, True)
                         formReview.ShowDialog(Me)
                     End Using
                 End If
