@@ -183,7 +183,7 @@ Buka `.env`, lalu ganti seluruh isinya sesuai driver Anda.
 
 ```
 DATABASE_URL=mssql+pyodbc://@localhost/db_pbl?driver=ODBC+Driver+18+for+SQL+Server&trusted_connection=yes&TrustServerCertificate=yes
-ADMIN_API_KEY=kunci-lokal-bebas
+ADMIN_API_KEY=dev-admin-key
 DEFAULT_SEMESTER=2026/2027-Ganjil
 ```
 
@@ -191,7 +191,7 @@ DEFAULT_SEMESTER=2026/2027-Ganjil
 
 ```
 DATABASE_URL=mssql+pyodbc://@localhost/db_pbl?driver=ODBC+Driver+17+for+SQL+Server&trusted_connection=yes
-ADMIN_API_KEY=kunci-lokal-bebas
+ADMIN_API_KEY=dev-admin-key
 DEFAULT_SEMESTER=2026/2027-Ganjil
 ```
 

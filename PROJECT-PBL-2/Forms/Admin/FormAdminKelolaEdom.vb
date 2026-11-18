@@ -1,19 +1,40 @@
+Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Modules
 
 Public Class FormAdminKelolaEdom
     Inherits System.Windows.Forms.Form
 
-    Private dtEdom As DataTable
-    Private nextId As Integer = 5
+    Private Const AdminApiKey As String = "dev-admin-key"
+    Private ReadOnly AdminHeaders As New Dictionary(Of String, String) From {{"X-API-Key", AdminApiKey}}
+    Private _isLoading As Boolean = False
 
     Private Sub FormAdminKelolaEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        UpdateStatusAksesLabel()
-        InisialisasiDataEdom()
+        ApiService.SetApiKey(AdminApiKey)
+        LoadStatusAksesAsync()
+        LoadAssignmentsAsync()
         ResetForm()
     End Sub
 
-    Private Sub UpdateStatusAksesLabel()
-        If ModSession.IsKuisionerOpen Then
+    Private Sub FormAdminKelolaEdom_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+        ApiService.SetApiKey(Nothing)
+    End Sub
+
+    Private Async Sub LoadStatusAksesAsync()
+        Try
+            Dim json As String = Await ApiService.GetAsync("/akses")
+            Dim obj = JObject.Parse(json)
+            Dim terbuka As Boolean = CBool(If(obj("terbuka"), False))
+            UpdateStatusAksesLabel(terbuka)
+            ModSession.IsKuisionerOpen = terbuka
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal memuat status akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal memuat status akses: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
+    End Sub
+
+    Private Sub UpdateStatusAksesLabel(terbuka As Boolean)
+        If terbuka Then
             lblStatusAksesInfo.Text = "Status saat ini: Kuisioner TERBUKA"
             lblStatusAksesInfo.ForeColor = ModTheme.ColorSuccess
         Else
@@ -22,29 +43,40 @@ Public Class FormAdminKelolaEdom
         End If
     End Sub
 
-    Private Sub InisialisasiDataEdom()
-        dtEdom = New DataTable()
-        dtEdom.Columns.Add("ID", GetType(Integer))
-        dtEdom.Columns.Add("Kelas", GetType(String))
-        dtEdom.Columns.Add("Dosen", GetType(String))
-        dtEdom.Columns.Add("Matkul", GetType(String))
-        dtEdom.Columns.Add("Semester", GetType(String))
-        dtEdom.Columns.Add("Status", GetType(String))
-
-        ' Sample data paket EDOM
-        dtEdom.Rows.Add(1, "TI-3C", "Dr. Ir. Hendra, M.Kom.", "Pemrograman Visual", "2026/2027 - Ganjil", "Aktif")
-        dtEdom.Rows.Add(2, "TI-3A", "Siti Rahmawati, S.T., M.T.", "Basis Data Lanjut", "2026/2027 - Ganjil", "Aktif")
-        dtEdom.Rows.Add(3, "TMJ-3B", "Agus Setiawan, M.Cs.", "Jaringan Komputer", "2026/2027 - Ganjil", "Aktif")
-        dtEdom.Rows.Add(4, "RKS-3A", "Bambang Supriyadi, M.T.", "Sistem Keamanan Siber", "2026/2027 - Ganjil", "Aktif")
-
-        MuatUlangTabel()
-    End Sub
-
-    Private Sub MuatUlangTabel()
+    Private Async Sub LoadAssignmentsAsync()
+        If _isLoading Then Return
+        _isLoading = True
         dgvEdom.Rows.Clear()
-        For Each row As DataRow In dtEdom.Rows
-            dgvEdom.Rows.Add(row("ID"), row("Kelas"), row("Dosen"), row("Matkul"), row("Semester"), row("Status"))
-        Next
+
+        Try
+            Dim semester As String = ""
+            If cmbSemester.SelectedItem IsNot Nothing Then
+                semester = cmbSemester.SelectedItem.ToString().Replace(" ", "")
+            End If
+
+            Dim endpoint As String = "/admin/penugasan"
+            If Not String.IsNullOrWhiteSpace(semester) Then
+                endpoint &= "?semester=" & Uri.EscapeDataString(semester)
+            End If
+
+            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim items = JArray.Parse(json)
+
+            For Each item In items
+                Dim id As Integer = CInt(item("id"))
+                Dim kelas As String = If(item("kelas"), "").ToString()
+                Dim dosen As String = If(item("nama_dosen"), "").ToString()
+                Dim matkul As String = If(item("matkul"), "").ToString()
+                Dim sem As String = If(item("semester"), "").ToString()
+                dgvEdom.Rows.Add(id, kelas, dosen, matkul, sem, "Aktif")
+            Next
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal memuat penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal memuat penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Finally
+            _isLoading = False
+        End Try
     End Sub
 
     Private Sub ResetForm()
@@ -54,21 +86,34 @@ Public Class FormAdminKelolaEdom
         If cmbSemester.Items.Count > 0 Then cmbSemester.SelectedIndex = 0
     End Sub
 
-    Private Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
+    Private Async Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
         If cmbKelas.Text = "" OrElse cmbDosen.Text = "" OrElse cmbMatkul.Text = "" OrElse cmbSemester.Text = "" Then
             MessageBox.Show("Mohon lengkapi seluruh field data EDOM!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
-        dtEdom.Rows.Add(nextId, cmbKelas.Text, cmbDosen.Text, cmbMatkul.Text, cmbSemester.Text, "Aktif")
-        nextId += 1
-        MuatUlangTabel()
+        Dim payload As New With {
+            Key .kelas = cmbKelas.Text,
+            Key .id_dosen = "-",
+            Key .nama_dosen = cmbDosen.Text,
+            Key .matkul = cmbMatkul.Text,
+            Key .semester = cmbSemester.Text.Replace(" ", ""),
+            Key .total_mhs = 30
+        }
 
-        MessageBox.Show("Paket data EDOM berhasil ditambahkan!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
-        ResetForm()
+        Try
+            Await ApiService.PostAsync("/admin/penugasan", payload)
+            MessageBox.Show("Paket data EDOM berhasil ditambahkan!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            ResetForm()
+            LoadAssignmentsAsync()
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal menyimpan penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal menyimpan penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
-    Private Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
+    Private Async Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
         If dgvEdom.SelectedRows.Count = 0 Then
             MessageBox.Show("Pilih baris data EDOM yang ingin dihapus pada tabel!", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Return
@@ -82,13 +127,15 @@ Public Class FormAdminKelolaEdom
 
         If konfirmasi = DialogResult.Yes Then
             Dim selectedId As Integer = Convert.ToInt32(dgvEdom.SelectedRows(0).Cells(0).Value)
-            For i As Integer = dtEdom.Rows.Count - 1 To 0 Step -1
-                If Convert.ToInt32(dtEdom.Rows(i)("ID")) = selectedId Then
-                    dtEdom.Rows.RemoveAt(i)
-                    Exit For
-                End If
-            Next
-            MuatUlangTabel()
+            Try
+                Await ApiService.DeleteAsync($"/admin/penugasan/{selectedId}")
+                MessageBox.Show("Data EDOM berhasil dihapus.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                LoadAssignmentsAsync()
+            Catch ex As ApiService.ApiException
+                MessageBox.Show("Gagal menghapus penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            Catch ex As Exception
+                MessageBox.Show("Gagal menghapus penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
         End If
     End Sub
 
@@ -96,16 +143,30 @@ Public Class FormAdminKelolaEdom
         ResetForm()
     End Sub
 
-    Private Sub btnBukaAkses_Click(sender As Object, e As EventArgs) Handles btnBukaAkses.Click
-        ModSession.IsKuisionerOpen = True
-        UpdateStatusAksesLabel()
-        MessageBox.Show("Akses pengisian kuisioner EDOM untuk seluruh mahasiswa berhasil DIBUKA.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+    Private Async Sub btnBukaAkses_Click(sender As Object, e As EventArgs) Handles btnBukaAkses.Click
+        Try
+            Await ApiService.PutAsync("/admin/akses", New With {Key .terbuka = True})
+            UpdateStatusAksesLabel(True)
+            ModSession.IsKuisionerOpen = True
+            MessageBox.Show("Akses pengisian kuisioner EDOM untuk seluruh mahasiswa berhasil DIBUKA.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal membuka akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal membuka akses: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
-    Private Sub btnTutupAkses_Click(sender As Object, e As EventArgs) Handles btnTutupAkses.Click
-        ModSession.IsKuisionerOpen = False
-        UpdateStatusAksesLabel()
-        MessageBox.Show("Akses pengisian kuisioner EDOM telah DITUTUP. Mahasiswa tidak dapat mengisi kuisioner lagi.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+    Private Async Sub btnTutupAkses_Click(sender As Object, e As EventArgs) Handles btnTutupAkses.Click
+        Try
+            Await ApiService.PutAsync("/admin/akses", New With {Key .terbuka = False})
+            UpdateStatusAksesLabel(False)
+            ModSession.IsKuisionerOpen = False
+            MessageBox.Show("Akses pengisian kuisioner EDOM telah DITUTUP. Mahasiswa tidak dapat mengisi kuisioner lagi.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal menutup akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal menutup akses: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
 End Class

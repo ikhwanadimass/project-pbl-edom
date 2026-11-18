@@ -79,7 +79,7 @@ class Jawaban(Base):
     __tablename__ = "jawaban"
     __table_args__ = (
         UniqueConstraint("evaluasi_id", "pertanyaan_id"),
-        CheckConstraint("nilai BETWEEN 1 AND 5", name="ck_jawaban_nilai"),
+        CheckConstraint("nilai BETWEEN 1 AND 3", name="ck_jawaban_nilai"),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     evaluasi_id: Mapped[int] = mapped_column(ForeignKey("evaluasi.id"), index=True)
@@ -94,7 +94,7 @@ class Pengaturan(Base):
 
 
 class User(Base):
-    __tablename__ = "users"
+    __tablename__ = "app_users"
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True, index=True)
     hashed_password: Mapped[str] = mapped_column(String(255))

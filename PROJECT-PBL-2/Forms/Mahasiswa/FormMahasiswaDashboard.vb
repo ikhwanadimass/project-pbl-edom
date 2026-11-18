@@ -71,7 +71,8 @@ Namespace Forms.Mahasiswa
                     Dim dosen As String = If(item("nama_dosen"), "").ToString()
                     Dim sudah As Boolean = CBool(If(item("sudah_mengisi"), False))
                     Dim status As String = If(sudah, "Sudah Terisi", "Belum Terisi")
-                    dgvEdom.Rows.Add(no, matkul, dosen, status, pid)
+                    Dim rowIndex As Integer = dgvEdom.Rows.Add(no, matkul, dosen, status, "Isi Kuisioner")
+                    dgvEdom.Rows(rowIndex).Tag = pid
                     no += 1
                 Next
                 dgvEdom.Invalidate()
@@ -152,7 +153,13 @@ Namespace Forms.Mahasiswa
                 Dim matkul As String = dgvEdom.Rows(e.RowIndex).Cells(1).Value.ToString()
                 Dim dosen As String = dgvEdom.Rows(e.RowIndex).Cells(2).Value.ToString()
                 Dim status As String = dgvEdom.Rows(e.RowIndex).Cells(3).Value.ToString()
-                Dim pid As Integer = CInt(dgvEdom.Rows(e.RowIndex).Cells(4).Value)
+                Dim rowTag As Object = dgvEdom.Rows(e.RowIndex).Tag
+                Dim pid As Integer
+                If rowTag Is Nothing OrElse Not Integer.TryParse(rowTag.ToString(), pid) Then
+                    MessageBox.Show("ID penugasan tidak tersedia pada baris yang dipilih.", "Data Tidak Valid",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    Return
+                End If
                 Dim semester As String = cboTahunAkademik.SelectedItem?.ToString()
 
                 If status = "Belum Terisi" Then

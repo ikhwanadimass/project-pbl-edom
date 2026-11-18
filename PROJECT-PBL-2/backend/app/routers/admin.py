@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends, HTTPException
+from typing import Annotated
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Evaluasi, Kompetensi, Kuesioner, Penugasan, Pertanyaan
-from ..schemas import AksesIn, KuesionerCreate, PenugasanIn, PertanyaanIn, PertanyaanUpdate
+from ..schemas import AksesIn, KuesionerCreate, PenugasanIn, PertanyaanIn, PertanyaanUpdate, Semester
 from ..security import require_admin
 from ..services import (
     kompetensi_kosong,
@@ -169,6 +170,17 @@ def hapus_pertanyaan(pid: int, db: Session = Depends(get_db)):
 
 
 # ---------- penugasan (paket EDOM) ----------
+@router.get("/penugasan", summary="Daftar penugasan (paket EDOM)")
+def daftar_penugasan_admin(
+    semester: Annotated[Semester | None, Query(description="contoh 2026/2027-Ganjil")] = None,
+    db: Session = Depends(get_db),
+):
+    stmt = select(Penugasan).order_by(Penugasan.semester.desc(), Penugasan.matkul)
+    if semester:
+        stmt = stmt.where(Penugasan.semester == semester)
+    return [penugasan_out(p) for p in db.scalars(stmt)]
+
+
 @router.post("/penugasan", status_code=201)
 def buat_penugasan(body: PenugasanIn, db: Session = Depends(get_db)):
     ada = db.scalar(

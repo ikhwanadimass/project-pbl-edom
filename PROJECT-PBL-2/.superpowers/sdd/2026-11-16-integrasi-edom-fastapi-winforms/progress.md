@@ -19,7 +19,12 @@
 - Notes: Created ApiService.vb, ModSession.vb, and refactored FormLogin.vb.
 
 ## Task 3: Integrasi Kuesioner Mahasiswa (Dynamic)
+- Status: complete (review clean)
+- Notes: Dynamic student dashboard and questionnaire rendering/submission via FastAPI REST endpoints.
+
+## Task 4: Integrasi Hasil Dosen & Admin
 - Status: in progress
+
 
 
 

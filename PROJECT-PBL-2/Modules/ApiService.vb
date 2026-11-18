@@ -20,6 +20,19 @@ Namespace Modules
             End If
         End Sub
 
+        Public Sub SetApiKey(apiKey As String)
+            If String.IsNullOrWhiteSpace(apiKey) Then
+                If Client.DefaultRequestHeaders.Contains("X-API-Key") Then
+                    Client.DefaultRequestHeaders.Remove("X-API-Key")
+                End If
+            Else
+                If Client.DefaultRequestHeaders.Contains("X-API-Key") Then
+                    Client.DefaultRequestHeaders.Remove("X-API-Key")
+                End If
+                Client.DefaultRequestHeaders.Add("X-API-Key", apiKey)
+            End If
+        End Sub
+
         Public Class ApiException
             Inherits HttpRequestException
 
@@ -67,6 +80,29 @@ Namespace Modules
                 End If
                 Return Await response.Content.ReadAsStringAsync()
             End Using
+        End Function
+
+        Public Async Function PutAsync(endpoint As String, payload As Object) As Task(Of String)
+            Dim json As String = JsonConvert.SerializeObject(payload)
+            Using content As New StringContent(json, Encoding.UTF8, "application/json")
+                Dim response = Await Client.PutAsync(endpoint, content)
+                If Not response.IsSuccessStatusCode Then
+                    Dim responseContent = Await response.Content.ReadAsStringAsync()
+                    Dim msg As String = "Request gagal dengan status " & Convert.ToString(CInt(response.StatusCode)) & "."
+                    Throw New ApiException(msg, CInt(response.StatusCode), ExtractDetail(responseContent), Nothing)
+                End If
+                Return Await response.Content.ReadAsStringAsync()
+            End Using
+        End Function
+
+        Public Async Function DeleteAsync(endpoint As String) As Task(Of String)
+            Dim response = Await Client.DeleteAsync(endpoint)
+            If Not response.IsSuccessStatusCode Then
+                Dim responseContent = Await response.Content.ReadAsStringAsync()
+                Dim msg As String = "Request gagal dengan status " & Convert.ToString(CInt(response.StatusCode)) & "."
+                Throw New ApiException(msg, CInt(response.StatusCode), ExtractDetail(responseContent), Nothing)
+            End If
+            Return Await response.Content.ReadAsStringAsync()
         End Function
     End Module
 End Namespace

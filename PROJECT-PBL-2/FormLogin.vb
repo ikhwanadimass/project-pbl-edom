@@ -73,7 +73,7 @@ Public Class FormLogin
             ' Arahkan ke dashboard sesuai role
             Select Case role.ToLowerInvariant()
                 Case "admin"
-                    Dim formAdmin As New FormAdminDashboard()
+                    Dim formAdmin As New FormUtamaAdmin()
                     formAdmin.Show()
                     Me.Hide()
 

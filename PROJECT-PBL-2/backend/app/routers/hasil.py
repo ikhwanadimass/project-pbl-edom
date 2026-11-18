@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Penugasan
 from ..schemas import Semester
-from ..security import require_admin
+from ..security import require_admin, require_roles
 from ..services import kumpulkan, penugasan_out, ringkas
 
 router = APIRouter(prefix="/hasil", tags=["hasil"])
@@ -25,21 +25,40 @@ def _baris(p: Penugasan, per_eval: dict) -> dict:
 
 
 @router.get("/penugasan/{pid}", summary="Hasil satu mata kuliah + kelas")
-def hasil_penugasan(pid: int, db: Session = Depends(get_db)):
+def hasil_penugasan(
+    pid: int,
+    db: Session = Depends(get_db),
+    user: dict[str, str] = Depends(require_roles("admin", "dosen")),
+):
     p = db.get(Penugasan, pid)
     if not p:
         raise HTTPException(404, "Penugasan tidak ditemukan")
+    if user["role"] == "dosen" and p.id_dosen != user["username"]:
+        raise HTTPException(403, "Dosen hanya dapat melihat penugasan miliknya")
     return _baris(p, kumpulkan(db, [pid])[pid])
 
 
 @router.get("/dosen/{id_dosen}/semester", summary="Daftar semester yang punya data untuk dosen ini")
-def semester_dosen(id_dosen: str, db: Session = Depends(get_db)):
+def semester_dosen(
+    id_dosen: str,
+    db: Session = Depends(get_db),
+    user: dict[str, str] = Depends(require_roles("admin", "dosen")),
+):
+    if user["role"] == "dosen" and id_dosen != user["username"]:
+        raise HTTPException(403, "Dosen hanya dapat melihat data sendiri")
     rows = db.scalars(select(Penugasan.semester).where(Penugasan.id_dosen == id_dosen).distinct())
     return sorted(rows, reverse=True)
 
 
 @router.get("/dosen/{id_dosen}", summary="Rekap dosen: skor per kompetensi, klaster fuzzy, rincian per matkul")
-def hasil_dosen(id_dosen: str, semester: SemesterQ, db: Session = Depends(get_db)):
+def hasil_dosen(
+    id_dosen: str,
+    semester: SemesterQ,
+    db: Session = Depends(get_db),
+    user: dict[str, str] = Depends(require_roles("admin", "dosen")),
+):
+    if user["role"] == "dosen" and id_dosen != user["username"]:
+        raise HTTPException(403, "Dosen hanya dapat melihat data sendiri")
     daftar = list(
         db.scalars(
             select(Penugasan)

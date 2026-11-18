@@ -14,13 +14,11 @@ Namespace Forms.Mahasiswa
         Public Property SemesterInfo As String = "2026/2027 Ganjil"
         Public Property IsReadOnlyMode As Boolean = False
 
-        ' 5 Skala Penilaian Bersih
+        ' 3 Skala Penilaian Bersih
         Public Shared ReadOnly SkalaPenilaian As String() = {
-            "Sangat Kurang",
             "Kurang",
             "Cukup",
-            "Baik",
-            "Sangat Baik"
+            "Baik"
         }
 
         ' Struktur data butir pertanyaan
@@ -206,8 +204,8 @@ Namespace Forms.Mahasiswa
             }
             pnlMatrixHeader.Controls.Add(lblTitleCol)
 
-            Dim colPositions = {480, 580, 670, 760, 850}
-            Dim colWidths = {95, 85, 85, 85, 100}
+            Dim colPositions = {560, 680, 800}
+            Dim colWidths = {110, 110, 110}
 
             For i As Integer = 0 To SkalaPenilaian.Length - 1
                 Dim lblSkala As New Label With {
@@ -243,10 +241,10 @@ Namespace Forms.Mahasiswa
             }
             pnlItem.Controls.Add(lblTeks)
 
-            Dim colPositions = {480, 580, 670, 760, 850}
-            Dim colWidths = {95, 85, 85, 85, 100}
+            Dim colPositions = {560, 680, 800}
+            Dim colWidths = {110, 110, 110}
 
-            For scoreIndex As Integer = 1 To 5
+            For scoreIndex As Integer = 1 To 3
                 Dim scaleName As String = SkalaPenilaian(scoreIndex - 1)
                 Dim rb As New RadioButton With {
                     .Text = scaleName,

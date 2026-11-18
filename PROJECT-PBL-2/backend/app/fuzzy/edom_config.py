@@ -10,23 +10,20 @@ import numpy as np
 
 from .mamdani import FuzzySet, MamdaniEngine, Rule
 
-# Variabel input = rata-rata skor tiap kompetensi (skala 1-5)
+# Variabel input = rata-rata skor tiap kompetensi (skala 1-3)
 KOMPETENSI = ("pedagogik", "profesional", "kepribadian", "sosial")
 
 LABELS = ("Kurang", "Cukup", "Baik")  # urut rendah -> tinggi
 KLASTER_KODE = {"Kurang": 1, "Cukup": 3, "Baik": 4}
 
-# Himpunan trapesium (a, b, c, d) di universe 1..5. Input dan output memakai bentuk sama.
-#   Kurang : penuh di <=2, hilang di 3
-#   Cukup  : segitiga 2-3-4
-#   Baik   : mulai naik di 3, penuh di >=4
+# Himpunan trapesium (a, b, c, d) di universe 1..3.
 HIMPUNAN = {
-    "Kurang": (1.0, 1.0, 2.0, 3.0),
-    "Cukup": (2.0, 3.0, 3.0, 4.0),
-    "Baik": (3.0, 4.0, 5.0, 5.0),
+    "Kurang": (1.0, 1.0, 1.0, 2.0),
+    "Cukup": (1.0, 2.0, 2.0, 3.0),
+    "Baik": (2.0, 3.0, 3.0, 3.0),
 }
 
-UNIVERSE_MIN, UNIVERSE_MAX, UNIVERSE_POINTS = 1.0, 5.0, 401
+UNIVERSE_MIN, UNIVERSE_MAX, UNIVERSE_POINTS = 1.0, 3.0, 201
 
 _LEVEL = {"Kurang": 1, "Cukup": 2, "Baik": 3}
 
@@ -66,7 +63,7 @@ def get_engine() -> MamdaniEngine:
 
 
 def hitung_fuzzy(skor: dict[str, float], detail: bool = False) -> dict:
-    """skor: {'pedagogik': 4.1, 'profesional': 3.8, 'kepribadian': 4.5, 'sosial': 4.0}"""
+    """skor: {'pedagogik': 2.7, 'profesional': 2.5, 'kepribadian': 2.8, 'sosial': 2.6}"""
     res = get_engine().infer(skor)
     out = {
         "skor_fuzzy": round(res.crisp, 3),

@@ -9,11 +9,9 @@ from .models import Evaluasi, Jawaban, Kompetensi, Kuesioner, Pengaturan, Penuga
 
 AKSES_KEY = "kuisioner_open"
 SKALA = [
-    {"nilai": 1, "label": "Sangat Kurang"},
-    {"nilai": 2, "label": "Kurang"},
-    {"nilai": 3, "label": "Cukup"},
-    {"nilai": 4, "label": "Baik"},
-    {"nilai": 5, "label": "Sangat Baik"},
+    {"nilai": 1, "label": "Kurang"},
+    {"nilai": 2, "label": "Cukup"},
+    {"nilai": 3, "label": "Baik"},
 ]
 
 

@@ -1,179 +1,144 @@
-Imports System.Data.SqlClient
+Imports Newtonsoft.Json.Linq
+Imports PROJECT_PBL_2.Modules
 
 Public Class HalamanDosen
-    Private ReadOnly connString As String = PROJECT_PBL_2.Modules.ModKoneksi.ConnString
 
     Public Property IdDosen As String   ' diisi dari FormLogin
 
     Private Sub HalamanDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        ' Tampilkan nama dosen
-        If Not String.IsNullOrEmpty(IdDosen) Then
-            LoadNamaDosen()
-        Else
-            lblNamaDosen.Text = "Dosen: Dr. Budi Santoso, M.Kom"
+        If String.IsNullOrWhiteSpace(IdDosen) Then
+            IdDosen = ModSession.UserId
         End If
-
-        LoadSemester()
+        lblNamaDosen.Text = "Dosen: " & ModSession.CurrentNama
+        LoadSemesterAsync()
     End Sub
 
-    Private Sub LoadNamaDosen()
-        Try
-            Using conn As New SqlConnection(connString)
-                conn.Open()
-                Dim query As String = "SELECT nama FROM users WHERE nim = @idDosen"
-                Using cmd As New SqlCommand(query, conn)
-                    cmd.Parameters.AddWithValue("@idDosen", IdDosen)
-                    Dim result = cmd.ExecuteScalar()
-                    If result IsNot Nothing AndAlso Not IsDBNull(result) Then
-                        lblNamaDosen.Text = "Dosen: " & result.ToString()
-                    Else
-                        lblNamaDosen.Text = "Dosen: Dr. Budi Santoso, M.Kom"
-                    End If
-                End Using
-            End Using
-        Catch ex As Exception
-            ' Fallback jika DB belum terhubung / kolom berbeda
-            lblNamaDosen.Text = "Dosen: Dr. Budi Santoso, M.Kom"
-        End Try
-    End Sub
-
-    Private Sub LoadSemester()
+    Private Async Sub LoadSemesterAsync()
         cmbSemester.Items.Clear()
-        Dim loadedFromDb As Boolean = False
+
+        Dim id As String = If(IdDosen, ModSession.UserId)
+        If String.IsNullOrWhiteSpace(id) Then
+            TambahSemesterDefault()
+            Return
+        End If
 
         Try
-            Using conn As New SqlConnection(connString)
-                conn.Open()
-                ' Coba cari semester dari database jika tabel edom/semester tersedia
-                Dim query As String = "SELECT DISTINCT semester FROM edom WHERE id_dosen = @idDosen ORDER BY semester DESC"
-                Using cmd As New SqlCommand(query, conn)
-                    cmd.Parameters.AddWithValue("@idDosen", If(IdDosen, ""))
-                    Using reader As SqlDataReader = cmd.ExecuteReader()
-                        While reader.Read()
-                            cmbSemester.Items.Add(reader("semester").ToString())
-                            loadedFromDb = True
-                        End While
-                    End Using
-                End Using
-            End Using
+            Dim endpoint As String = $"/hasil/dosen/{Uri.EscapeDataString(id)}/semester"
+            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim items = JArray.Parse(json)
+            If items.Count = 0 Then
+                TambahSemesterDefault()
+            Else
+                For Each item In items
+                    cmbSemester.Items.Add(item.ToString())
+                Next
+                cmbSemester.SelectedIndex = 0
+            End If
+        Catch ex As ApiService.ApiException
+            If ex.StatusCode = 404 Then
+                TambahSemesterDefault()
+            Else
+                MessageBox.Show("Gagal memuat semester: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End If
         Catch ex As Exception
-            ' Abaikan error DB dan gunakan data dummy
-            loadedFromDb = False
+            MessageBox.Show("Gagal memuat semester: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
+    End Sub
 
-        ' Fallback data dummy jika DB tidak memiliki data atau belum terhubung
-        If Not loadedFromDb OrElse cmbSemester.Items.Count = 0 Then
-            cmbSemester.Items.Add("2025/2026 - Ganjil")
-            cmbSemester.Items.Add("2024/2025 - Genap")
-            cmbSemester.Items.Add("2024/2025 - Ganjil")
-        End If
-
-        If cmbSemester.Items.Count > 0 Then
-            cmbSemester.SelectedIndex = 0
-        End If
+    Private Sub TambahSemesterDefault()
+        cmbSemester.Items.Add("2026/2027-Ganjil")
+        cmbSemester.Items.Add("2025/2026-Genap")
+        cmbSemester.Items.Add("2025/2026-Ganjil")
+        cmbSemester.SelectedIndex = 0
     End Sub
 
     Private Sub cmbSemester_SelectedIndexChanged(sender As Object, e As EventArgs) _
             Handles cmbSemester.SelectedIndexChanged
-        LoadHasil()
+        LoadHasilAsync()
     End Sub
 
-    Private Sub LoadHasil()
-        Dim loadedFromDb As Boolean = False
+    Private Async Sub LoadHasilAsync()
         Dim semesterAktif As String = If(cmbSemester.SelectedItem IsNot Nothing, cmbSemester.SelectedItem.ToString(), "")
+        If String.IsNullOrWhiteSpace(semesterAktif) Then Return
 
-        ' 1. Coba isi dgvHasil dari database
+        Dim id As String = If(IdDosen, ModSession.UserId)
+        If String.IsNullOrWhiteSpace(id) Then Return
+
+        Dim endpoint As String = $"/hasil/dosen/{Uri.EscapeDataString(id)}?semester={Uri.EscapeDataString(semesterAktif)}"
+
         Try
-            Using conn As New SqlConnection(connString)
-                conn.Open()
-                Dim queryGrid As String =
-                    "SELECT matkul, kelas, " &
-                    "CONCAT(COUNT(DISTINCT nim), '/', MAX(total_mhs)) AS responden, " &
-                    "AVG(CAST(nilai AS FLOAT)) AS rata_rata " &
-                    "FROM edom " &
-                    "WHERE id_dosen = @idDosen AND semester = @semester " &
-                    "GROUP BY matkul, kelas"
+            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim obj = JObject.Parse(json)
 
-                Using cmd As New SqlCommand(queryGrid, conn)
-                    cmd.Parameters.AddWithValue("@idDosen", If(IdDosen, ""))
-                    cmd.Parameters.AddWithValue("@semester", semesterAktif)
+            ' Nama dosen dari API (fallback ke session)
+            Dim namaApi As String = If(obj("nama_dosen"), ModSession.CurrentNama)?.ToString()
+            If Not String.IsNullOrWhiteSpace(namaApi) Then
+                lblNamaDosen.Text = "Dosen: " & namaApi
+            End If
 
-                    Using reader As SqlDataReader = cmd.ExecuteReader()
-                        dgvHasil.Rows.Clear()
-                        Dim no As Integer = 1
-                        While reader.Read()
-                            Dim matkul As String = reader("matkul").ToString()
-                            Dim kelas As String = reader("kelas").ToString()
-                            Dim responden As String = reader("responden").ToString()
-                            Dim rata As Double = Convert.ToDouble(reader("rata_rata"))
-
-                            dgvHasil.Rows.Add(no.ToString(), matkul, kelas, responden, rata.ToString("0.00"))
-                            no += 1
-                            loadedFromDb = True
-                        End While
-                    End Using
-                End Using
-
-                ' 2. Coba isi 4 Bar Indikator dari database
-                If loadedFromDb Then
-                    Dim queryKomp As String =
-                        "SELECT kategori_kompetensi, AVG(CAST(nilai AS FLOAT)) AS rata " &
-                        "FROM edom " &
-                        "WHERE id_dosen = @idDosen AND semester = @semester " &
-                        "GROUP BY kategori_kompetensi"
-
-                    Using cmdKomp As New SqlCommand(queryKomp, conn)
-                        cmdKomp.Parameters.AddWithValue("@idDosen", If(IdDosen, ""))
-                        cmdKomp.Parameters.AddWithValue("@semester", semesterAktif)
-
-                        Using readerKomp As SqlDataReader = cmdKomp.ExecuteReader()
-                            Dim totalNilai As Double = 0
-                            Dim jmlKomp As Integer = 0
-
-                            While readerKomp.Read()
-                                Dim kategori As String = readerKomp("kategori_kompetensi").ToString().ToLower()
-                                Dim rata As Double = Convert.ToDouble(readerKomp("rata"))
-                                totalNilai += rata
-                                jmlKomp += 1
-
-                                If kategori.Contains("profesional") Then
-                                    SetKompetensiScore(pnlTrackProfesional, pnlFillProfesional, lblValProfesional, rata)
-                                ElseIf kategori.Contains("pedagogik") Then
-                                    SetKompetensiScore(pnlTrackPedagogik, pnlFillPedagogik, lblValPedagogik, rata)
-                                ElseIf kategori.Contains("kepribadian") Then
-                                    SetKompetensiScore(pnlTrackKepribadian, pnlFillKepribadian, lblValKepribadian, rata)
-                                ElseIf kategori.Contains("sosial") Then
-                                    SetKompetensiScore(pnlTrackSosial, pnlFillSosial, lblValSosial, rata)
-                                End If
-                            End While
-
-                            If jmlKomp > 0 Then
-                                lblRataTotal.Text = (totalNilai / jmlKomp).ToString("0.00")
-                            End If
-                        End Using
-                    End Using
-                End If
-            End Using
-        Catch ex As Exception
-            loadedFromDb = False
-        End Try
-
-        ' Fallback data dummy sesuai desain / tampilan gambar bila DB belum tersedia
-        If Not loadedFromDb Then
+            ' Rincian per mata kuliah
             dgvHasil.Rows.Clear()
-            dgvHasil.Rows.Add("1", "Pemrograman Visual", "TI-3C", "34/36", "4.42")
-            dgvHasil.Rows.Add("2", "Basis Data Lanjut", "TI-3C", "33/36", "4.31")
-            dgvHasil.Rows.Add("3", "Basis Data Lanjut", "TI-3B", "30/35", "4.18")
-            dgvHasil.Rows.Add("4", "Rekayasa Perangkat Lunak", "TMJ-3A", "28/32", "4.50")
+            Dim perMatkul = obj("per_matkul")
+            If perMatkul IsNot Nothing Then
+                Dim no As Integer = 1
+                For Each item In perMatkul
+                    Dim matkul As String = If(item("matkul"), "").ToString()
+                    Dim kelas As String = If(item("kelas"), "").ToString()
+                    Dim responden As String = If(item("responden"), "0/0").ToString()
+                    Dim rata As Double = Val(item("rata_total"))
+                    dgvHasil.Rows.Add(no.ToString(), matkul, kelas, responden, rata.ToString("0.00"))
+                    no += 1
+                Next
+            End If
 
-            ' Isi Bar Indikator & Label kompetensi dummy (tampilan flat modern tanpa animasi shimmer)
-            SetKompetensiScore(pnlTrackProfesional, pnlFillProfesional, lblValProfesional, 4.38)
-            SetKompetensiScore(pnlTrackPedagogik, pnlFillPedagogik, lblValPedagogik, 4.45)
-            SetKompetensiScore(pnlTrackKepribadian, pnlFillKepribadian, lblValKepribadian, 4.52)
-            SetKompetensiScore(pnlTrackSosial, pnlFillSosial, lblValSosial, 4.29)
-            ' Rata-rata keseluruhan
-            lblRataTotal.Text = "4.41"
-        End If
+            ' Ringkasan kompetensi & fuzzy
+            Dim ringkasan = obj("ringkasan")
+            If ringkasan IsNot Nothing Then
+                Dim rataKomp = ringkasan("rata_kompetensi")
+                If rataKomp IsNot Nothing Then
+                    For Each prop As JProperty In rataKomp
+                        Dim kategori As String = prop.Name.ToLower()
+                        Dim rata As Double = Val(prop.Value)
+                        Select Case kategori
+                            Case "profesional"
+                                SetKompetensiScore(pnlTrackProfesional, pnlFillProfesional, lblValProfesional, rata)
+                            Case "pedagogik"
+                                SetKompetensiScore(pnlTrackPedagogik, pnlFillPedagogik, lblValPedagogik, rata)
+                            Case "kepribadian"
+                                SetKompetensiScore(pnlTrackKepribadian, pnlFillKepribadian, lblValKepribadian, rata)
+                            Case "sosial"
+                                SetKompetensiScore(pnlTrackSosial, pnlFillSosial, lblValSosial, rata)
+                        End Select
+                    Next
+                End If
+
+                Dim rataTotal As Double = Val(ringkasan("rata_total"))
+                lblRataTotal.Text = rataTotal.ToString("0.00")
+
+                ' Tampilkan hasil fuzzy (label, skor fuzzy, derajat tertinggi)
+                Dim fuzzy = ringkasan("fuzzy")
+                If fuzzy IsNot Nothing Then
+                    Dim label As String = If(fuzzy("label"), "-")?.ToString()
+                    Dim skorFuzzy As Double = Val(fuzzy("skor_fuzzy"))
+                    Dim derajat = fuzzy("derajat")
+                    Dim derajatMax As Double = 0.0
+                    If derajat IsNot Nothing Then
+                        For Each prop As JProperty In derajat
+                            Dim d As Double = Val(prop.Value)
+                            If d > derajatMax Then derajatMax = d
+                        Next
+                    End If
+                    lblSkalaTotal.Text = $"{label} ({skorFuzzy.ToString("0.000")}, μ={derajatMax.ToString("0.000")})"
+                Else
+                    lblSkalaTotal.Text = "/ 3.00"
+                End If
+            End If
+
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal memuat hasil: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal memuat hasil: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
     ''' <summary>
@@ -181,8 +146,8 @@ Public Class HalamanDosen
     ''' </summary>
     Private Sub SetKompetensiScore(trackPanel As Panel, fillPanel As Panel, lblVal As Label, score As Double)
         lblVal.Text = score.ToString("0.00")
-        Dim clampedScore As Double = Math.Max(0.0, Math.Min(5.0, score))
-        fillPanel.Width = CInt((clampedScore / 5.0) * trackPanel.Width)
+        Dim clampedScore As Double = Math.Max(1.0, Math.Min(3.0, score))
+        fillPanel.Width = CInt(((clampedScore - 1.0) / 2.0) * trackPanel.Width)
         fillPanel.BackColor = Color.FromArgb(37, 99, 235) ' Royal Blue seragam untuk semua bar
     End Sub
 
@@ -199,7 +164,7 @@ Public Class HalamanDosen
                 "• Mata Kuliah : " & matkul & vbCrLf &
                 "• Kelas       : " & kelas & vbCrLf &
                 "• Responden   : " & responden & vbCrLf &
-                "• Skor Rata-rata: " & rata & " / 5.00",
+                "• Skor Rata-rata: " & rata & " / 3.00",
                 "Detail Mata Kuliah", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Else
             MessageBox.Show("Silakan pilih salah satu mata kuliah terlebih dahulu.", "Pemberitahuan",

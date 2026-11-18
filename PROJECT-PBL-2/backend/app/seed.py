@@ -1,4 +1,4 @@
-from sqlalchemy import func, select
+from sqlalchemy import func, inspect, select, text
 from sqlalchemy.orm import Session
 
 from .config import get_settings
@@ -74,7 +74,26 @@ def seed_all(db: Session) -> None:
         db.commit()
 
     if not db.scalar(select(func.count(User.id))):
-        db.add(User(username="admin", hashed_password=hash_password("password123"), role="admin", nim_nip="ADMIN01"))
-        db.add(User(username="dosen1", hashed_password=hash_password("password123"), role="dosen", nim_nip="19800101"))
-        db.add(User(username="mhs1", hashed_password=hash_password("password123"), role="mahasiswa", nim_nip="2023001"))
+        # Sinkronkan akun lama db_pbl/users ke app_users tanpa mengubah tabel legacy.
+        if inspect(db.bind).has_table("users"):
+            legacy = db.execute(text("SELECT nim, password FROM users")).all()
+            for row in legacy:
+                username = str(row.nim)
+                role = "admin" if username.lower() == "admin" else (
+                    "dosen" if inspect(db.bind).has_table("penugasan") and db.execute(
+                        text("SELECT 1 FROM penugasan WHERE id_dosen = :nim"),
+                        {"nim": username},
+                    ).first() else "mahasiswa"
+                )
+                db.add(User(
+                    username=username,
+                    hashed_password=hash_password(str(row.password)),
+                    role=role,
+                    nim_nip=username,
+                ))
+        else:
+            db.add(User(username="admin", hashed_password=hash_password("password123"), role="admin", nim_nip="ADMIN01"))
+            db.add(User(username="dosen1", hashed_password=hash_password("password123"), role="dosen", nim_nip="19800101"))
+            db.add(User(username="mhs1", hashed_password=hash_password("password123"), role="mahasiswa", nim_nip="2023001"))
+        db.commit()
         db.commit()

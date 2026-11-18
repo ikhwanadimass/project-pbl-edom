@@ -276,7 +276,7 @@ Partial Class HalamanDosen
         Me.lblValKepribadian.Location = New System.Drawing.Point(340, 252)
         Me.lblValKepribadian.Size = New System.Drawing.Size(130, 26)
         Me.lblValKepribadian.TabIndex = 7
-        Me.lblValKepribadian.Text = "4.52"
+        Me.lblValKepribadian.Text = "2.52"
         Me.lblValKepribadian.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblKepribadian
@@ -401,7 +401,7 @@ Partial Class HalamanDosen
         Me.lblSkalaTotal.Name = "lblSkalaTotal"
         Me.lblSkalaTotal.Size = New System.Drawing.Size(55, 22)
         Me.lblSkalaTotal.TabIndex = 8
-        Me.lblSkalaTotal.Text = "/ 5.00"
+        Me.lblSkalaTotal.Text = "/ 3.00"
         '
         'btnDetail
         '

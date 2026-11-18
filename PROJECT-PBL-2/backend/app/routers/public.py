@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Evaluasi, Jawaban, Penugasan
 from ..schemas import EvaluasiIn, Semester
+from ..security import require_roles
 from ..services import (
     SKALA,
     akses_terbuka,
@@ -69,7 +70,12 @@ def kuesioner_untuk_diisi(pid: int, db: Session = Depends(get_db)):
 
 
 @router.post("/penugasan/{pid}/evaluasi", status_code=201, summary="Kirim hasil pengisian satu mahasiswa")
-def kirim_evaluasi(pid: int, body: EvaluasiIn, db: Session = Depends(get_db)):
+def kirim_evaluasi(
+    pid: int,
+    body: EvaluasiIn,
+    db: Session = Depends(get_db),
+    user: dict[str, str] = Depends(require_roles("mahasiswa")),
+):
     p = _get_penugasan(db, pid)
     if not akses_terbuka(db):
         raise HTTPException(403, "Pengisian kuisioner sedang ditutup oleh admin")
@@ -113,7 +119,12 @@ def kirim_evaluasi(pid: int, body: EvaluasiIn, db: Session = Depends(get_db)):
 
 
 @router.get("/penugasan/{pid}/evaluasi/{nim}", summary="Lihat kembali jawaban sendiri (Lihat Review)")
-def lihat_review(pid: int, nim: str, db: Session = Depends(get_db)):
+def lihat_review(
+    pid: int,
+    nim: str,
+    db: Session = Depends(get_db),
+    user: dict[str, str] = Depends(require_roles("mahasiswa")),
+):
     _get_penugasan(db, pid)
     ev = db.scalar(select(Evaluasi).where(Evaluasi.penugasan_id == pid, Evaluasi.nim == nim))
     if not ev:
