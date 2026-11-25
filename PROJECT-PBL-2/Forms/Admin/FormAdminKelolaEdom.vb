@@ -9,10 +9,49 @@ Public Class FormAdminKelolaEdom
     Private _isLoading As Boolean = False
 
     Private Sub FormAdminKelolaEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        TerapkanTemaFigma()
         ApiService.SetApiKey(AdminApiKey)
         LoadStatusAksesAsync()
         LoadAssignmentsAsync()
         ResetForm()
+    End Sub
+
+    Private Sub TerapkanTemaFigma()
+        Me.BackColor = ModTheme.ColorContentBg
+
+        panelInputCard.BackColor = ModTheme.ColorCardBg
+        panelTabelCard.BackColor = ModTheme.ColorCardBg
+        ModTheme.AttachCardBorder(panelInputCard, ModTheme.ColorBorder)
+        ModTheme.AttachCardBorder(panelTabelCard, ModTheme.ColorBorder)
+
+        lblInputTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblAksesSectionTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblTabelEdomTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblStatusAksesInfo.ForeColor = ModTheme.ColorTextSecondary
+
+        For Each lbl In New Label() {lblKelas, lblDosen, lblMatkul, lblSemester}
+            lbl.ForeColor = ModTheme.ColorTextBody
+        Next
+
+        For Each cmb In New ComboBox() {cmbKelas, cmbDosen, cmbMatkul, cmbSemester}
+            cmb.ForeColor = ModTheme.ColorTextPrimary
+            cmb.BackColor = ModTheme.ColorCardBg
+        Next
+
+        ModTheme.StyleButtonPrimary(btnSimpan)
+        ModTheme.StyleButtonDangerSoft(btnHapus)
+        ModTheme.StyleButtonSecondary(btnReset)
+        ModTheme.StyleButtonSuccess(btnBukaAkses)
+        ModTheme.StyleButtonDanger(btnTutupAkses)
+
+        ModTheme.StyleDataGridView(dgvEdom)
+        colId.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
+        colId.DefaultCellStyle.ForeColor = ModTheme.ColorTextSecondary
+        colStatusEdom.DefaultCellStyle.ForeColor = ModTheme.ColorSuccess
+        colStatusEdom.DefaultCellStyle.BackColor = ModTheme.ColorSuccessSoft
+        colStatusEdom.DefaultCellStyle.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
+
+        ModTheme.ApplyFormThemeFonts(Me)
     End Sub
 
     Private Sub FormAdminKelolaEdom_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed

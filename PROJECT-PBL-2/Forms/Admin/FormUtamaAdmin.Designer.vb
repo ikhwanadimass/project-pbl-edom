@@ -40,7 +40,7 @@ Partial Class FormUtamaAdmin
         '
         'panelSidebar
         '
-        Me.panelSidebar.BackColor = System.Drawing.Color.FromArgb(CType(CType(30, Byte), Integer), CType(CType(41, Byte), Integer), CType(CType(59, Byte), Integer))
+        Me.panelSidebar.BackColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
         Me.panelSidebar.Controls.Add(Me.panelNavMenu)
         Me.panelSidebar.Controls.Add(Me.panelNavBottom)
         Me.panelSidebar.Controls.Add(Me.panelBrand)
@@ -75,7 +75,7 @@ Partial Class FormUtamaAdmin
         '
         Me.lblBrandSubtitle.AutoSize = True
         Me.lblBrandSubtitle.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblBrandSubtitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(148, Byte), Integer), CType(CType(163, Byte), Integer), CType(CType(184, Byte), Integer))
+        Me.lblBrandSubtitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(184, Byte), Integer), CType(CType(225, Byte), Integer), CType(CType(238, Byte), Integer))
         Me.lblBrandSubtitle.Location = New System.Drawing.Point(21, 46)
         Me.lblBrandSubtitle.Name = "lblBrandSubtitle"
         Me.lblBrandSubtitle.Size = New System.Drawing.Size(130, 15)
@@ -96,7 +96,7 @@ Partial Class FormUtamaAdmin
         '
         'btnDashboard
         '
-        Me.btnDashboard.BackColor = System.Drawing.Color.FromArgb(CType(CType(37, Byte), Integer), CType(CType(99, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.btnDashboard.BackColor = System.Drawing.Color.FromArgb(CType(CType(55, Byte), Integer), CType(CType(148, Byte), Integer), CType(CType(175, Byte), Integer))
         Me.btnDashboard.Cursor = System.Windows.Forms.Cursors.Hand
         Me.btnDashboard.Dock = System.Windows.Forms.DockStyle.Top
         Me.btnDashboard.FlatAppearance.BorderSize = 0
@@ -120,7 +120,7 @@ Partial Class FormUtamaAdmin
         Me.btnKelolaEdom.FlatAppearance.BorderSize = 0
         Me.btnKelolaEdom.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnKelolaEdom.Font = New System.Drawing.Font("Segoe UI Semibold", 9.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.btnKelolaEdom.ForeColor = System.Drawing.Color.FromArgb(CType(CType(248, Byte), Integer), CType(CType(250, Byte), Integer), CType(CType(252, Byte), Integer))
+        Me.btnKelolaEdom.ForeColor = System.Drawing.Color.FromArgb(CType(CType(230, Byte), Integer), CType(CType(244, Byte), Integer), CType(CType(248, Byte), Integer))
         Me.btnKelolaEdom.Location = New System.Drawing.Point(10, 67)
         Me.btnKelolaEdom.Margin = New System.Windows.Forms.Padding(0, 8, 0, 8)
         Me.btnKelolaEdom.Name = "btnKelolaEdom"
@@ -138,7 +138,7 @@ Partial Class FormUtamaAdmin
         Me.btnRiwayat.FlatAppearance.BorderSize = 0
         Me.btnRiwayat.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnRiwayat.Font = New System.Drawing.Font("Segoe UI Semibold", 9.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.btnRiwayat.ForeColor = System.Drawing.Color.FromArgb(CType(CType(248, Byte), Integer), CType(CType(250, Byte), Integer), CType(CType(252, Byte), Integer))
+        Me.btnRiwayat.ForeColor = System.Drawing.Color.FromArgb(CType(CType(230, Byte), Integer), CType(CType(244, Byte), Integer), CType(CType(248, Byte), Integer))
         Me.btnRiwayat.Location = New System.Drawing.Point(10, 119)
         Me.btnRiwayat.Margin = New System.Windows.Forms.Padding(0, 8, 0, 8)
         Me.btnRiwayat.Name = "btnRiwayat"
@@ -150,6 +150,7 @@ Partial Class FormUtamaAdmin
         '
         'panelNavBottom
         '
+        Me.panelNavBottom.BackColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(99, Byte), Integer), CType(CType(126, Byte), Integer))
         Me.panelNavBottom.Controls.Add(Me.btnLogout)
         Me.panelNavBottom.Dock = System.Windows.Forms.DockStyle.Bottom
         Me.panelNavBottom.Location = New System.Drawing.Point(0, 640)
@@ -160,7 +161,7 @@ Partial Class FormUtamaAdmin
         '
         'btnLogout
         '
-        Me.btnLogout.BackColor = System.Drawing.Color.FromArgb(CType(CType(239, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(68, Byte), Integer))
+        Me.btnLogout.BackColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(99, Byte), Integer), CType(CType(126, Byte), Integer))
         Me.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand
         Me.btnLogout.Dock = System.Windows.Forms.DockStyle.Fill
         Me.btnLogout.FlatAppearance.BorderSize = 0
@@ -189,7 +190,7 @@ Partial Class FormUtamaAdmin
         '
         Me.lblPageTitle.AutoSize = True
         Me.lblPageTitle.Font = New System.Drawing.Font("Segoe UI", 15.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblPageTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblPageTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblPageTitle.Location = New System.Drawing.Point(20, 20)
         Me.lblPageTitle.Name = "lblPageTitle"
         Me.lblPageTitle.Size = New System.Drawing.Size(119, 30)
@@ -201,7 +202,7 @@ Partial Class FormUtamaAdmin
         Me.lblUserInfo.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.lblUserInfo.AutoSize = True
         Me.lblUserInfo.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblUserInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblUserInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblUserInfo.Location = New System.Drawing.Point(680, 26)
         Me.lblUserInfo.Name = "lblUserInfo"
         Me.lblUserInfo.Size = New System.Drawing.Size(265, 17)
@@ -211,7 +212,7 @@ Partial Class FormUtamaAdmin
         '
         'panelKonten
         '
-        Me.panelKonten.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+        Me.panelKonten.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.panelKonten.Dock = System.Windows.Forms.DockStyle.Fill
         Me.panelKonten.Location = New System.Drawing.Point(230, 70)
         Me.panelKonten.Name = "panelKonten"

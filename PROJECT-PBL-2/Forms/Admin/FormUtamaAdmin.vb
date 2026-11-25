@@ -8,9 +8,49 @@ Public Class FormUtamaAdmin
 
     Private Sub FormUtamaAdmin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.WindowState = FormWindowState.Maximized
+        TerapkanTemaFigma()
         lblUserInfo.Text = "👤 " & ModSession.CurrentNama & " | " & ModSession.CurrentSemester
         SetActiveButton(btnDashboard, "Dashboard Utama")
         BukaHalaman(New FormAdminDashboard())
+    End Sub
+
+    Private Sub TerapkanTemaFigma()
+        panelSidebar.BackColor = ModTheme.ColorSidebar
+        panelNavBottom.BackColor = ModTheme.ColorSidebarFooter
+        panelHeader.BackColor = ModTheme.ColorHeader
+        panelKonten.BackColor = ModTheme.ColorContentBg
+
+        lblBrandTitle.ForeColor = Color.White
+        lblBrandSubtitle.ForeColor = ModTheme.ColorSidebarMuted
+        lblPageTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblUserInfo.ForeColor = ModTheme.ColorTextSecondary
+
+        ModTheme.AttachBottomBorder(panelBrand, ModTheme.ColorSidebarDivider, 1)
+        ModTheme.AttachTopBorder(panelNavBottom, ModTheme.ColorSidebarDivider, 1)
+        ModTheme.AttachBottomBorder(panelHeader, ModTheme.ColorBorder, 1)
+
+        For Each navBtn In New Button() {btnDashboard, btnKelolaEdom, btnRiwayat}
+            navBtn.FlatAppearance.MouseOverBackColor = ModTheme.ColorSidebarHover
+            navBtn.FlatAppearance.MouseDownBackColor = ModTheme.ColorSidebarActive
+            AddHandler navBtn.Paint, AddressOf NavButton_Paint
+        Next
+
+        btnLogout.BackColor = ModTheme.ColorSidebarFooter
+        btnLogout.ForeColor = Color.White
+        btnLogout.FlatAppearance.MouseOverBackColor = ModTheme.ColorDangerHover
+        btnLogout.FlatAppearance.MouseDownBackColor = ModTheme.ColorDangerHover
+
+        ModTheme.ApplyFormThemeFonts(Me)
+    End Sub
+
+    Private Sub NavButton_Paint(sender As Object, e As PaintEventArgs)
+        Dim btn As Button = DirectCast(sender, Button)
+        If btn Is currentNavButton Then
+            ' Garis aksen kuning emas (#FFCC00) di bawah item aktif sesuai sidebar Figma
+            Using goldBrush As New SolidBrush(ModTheme.ColorBrandGold)
+                e.Graphics.FillRectangle(goldBrush, 0, btn.Height - 3, btn.Width, 3)
+            End Using
+        End If
     End Sub
 
     ' Prosedur untuk memuat child form ke dalam panelKonten
@@ -44,6 +84,10 @@ Public Class FormUtamaAdmin
         currentNavButton = btn
         currentNavButton.BackColor = ModTheme.ColorSidebarActive
         currentNavButton.ForeColor = Color.White
+
+        btnDashboard.Invalidate()
+        btnKelolaEdom.Invalidate()
+        btnRiwayat.Invalidate()
 
         lblPageTitle.Text = pageTitle
     End Sub

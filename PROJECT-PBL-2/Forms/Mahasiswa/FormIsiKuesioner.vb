@@ -31,7 +31,6 @@ Namespace Forms.Mahasiswa
         End Class
 
         Private ReadOnly listPertanyaan As New List(Of ButirPertanyaan)
-        Private ReadOnly colorBrandGreen As Color = Color.FromArgb(13, 92, 58)
         Private ReadOnly toolTipHelper As New ToolTip()
 
         Public Sub New()
@@ -48,6 +47,8 @@ Namespace Forms.Mahasiswa
         End Sub
 
         Private Async Sub FormIsiKuesioner_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+            TerapkanTemaFigma()
+
             ' Setup header info
             lblDosenInfo.Text = "Dosen Pengampu: " & DosenName
             lblMatkulInfo.Text = "Mata Kuliah: " & MataKuliah & " | Semester: " & SemesterInfo
@@ -73,6 +74,30 @@ Namespace Forms.Mahasiswa
                 MessageBox.Show("Gagal memuat kuesioner dari server: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 Me.Close()
             End Try
+        End Sub
+
+        Private Sub TerapkanTemaFigma()
+            Me.BackColor = ModTheme.ColorContentBg
+
+            pnlHeader.BackColor = ModTheme.ColorHeader
+            pnlBottomBar.BackColor = ModTheme.ColorHeader
+            pnlSaranCard.BackColor = ModTheme.ColorCardBg
+
+            ModTheme.AttachBottomBorder(pnlHeader, ModTheme.ColorBorder, 1)
+            ModTheme.AttachTopBorder(pnlBottomBar, ModTheme.ColorBorder, 1)
+            ModTheme.AttachCardBorder(pnlSaranCard, ModTheme.ColorBorder)
+
+            lblTitle.ForeColor = ModTheme.ColorTextPrimary
+            lblDosenInfo.ForeColor = ModTheme.ColorPrimary
+            lblMatkulInfo.ForeColor = ModTheme.ColorTextSecondary
+            lblSaranTitle.ForeColor = ModTheme.ColorTextBody
+            txtSaran.ForeColor = ModTheme.ColorTextPrimary
+            txtSaran.BorderStyle = BorderStyle.FixedSingle
+
+            ModTheme.StyleButtonPrimary(btnSimpan)
+            ModTheme.StyleButtonSecondary(btnBatal)
+
+            ModTheme.ApplyFormThemeFonts(Me)
         End Sub
 
         Private Async Function LoadKuesionerDataAsync() As Task
@@ -189,15 +214,16 @@ Namespace Forms.Mahasiswa
             Dim pnlMatrixHeader As New Panel With {
                 .Width = 970,
                 .Height = 36,
-                .BackColor = Color.FromArgb(241, 245, 249),
+                .BackColor = ModTheme.ColorSurfaceSubtle,
                 .Margin = New Padding(0, 0, 0, 8),
                 .Padding = New Padding(12, 0, 12, 0)
             }
+            ModTheme.AttachBottomBorder(pnlMatrixHeader, ModTheme.ColorBorder, 1)
 
             Dim lblTitleCol As New Label With {
                 .Text = "BUTIR PERTANYAAN",
-                .Font = New Font("Segoe UI", 8.25!, FontStyle.Bold),
-                .ForeColor = Color.FromArgb(71, 85, 105),
+                .Font = ModTheme.GetUiFont(8.25!, FontStyle.Bold),
+                .ForeColor = ModTheme.ColorTextSecondary,
                 .Location = New Point(12, 9),
                 .Size = New Size(450, 20),
                 .TextAlign = ContentAlignment.MiddleLeft
@@ -209,9 +235,9 @@ Namespace Forms.Mahasiswa
 
             For i As Integer = 0 To SkalaPenilaian.Length - 1
                 Dim lblSkala As New Label With {
-                    .Text = SkalaPenilaian(i),
-                    .Font = New Font("Segoe UI", 8.25!, FontStyle.Bold),
-                    .ForeColor = Color.FromArgb(51, 65, 85),
+                    .Text = SkalaPenilaian(i).ToUpperInvariant(),
+                    .Font = ModTheme.GetUiFont(8.25!, FontStyle.Bold),
+                    .ForeColor = ModTheme.ColorTextSecondary,
                     .Location = New Point(colPositions(i), 8),
                     .Size = New Size(colWidths(i), 20),
                     .TextAlign = ContentAlignment.MiddleCenter
@@ -226,15 +252,16 @@ Namespace Forms.Mahasiswa
             Dim pnlItem As New Panel With {
                 .Width = 970,
                 .Height = 62,
-                .BackColor = Color.White,
+                .BackColor = ModTheme.ColorCardBg,
                 .Margin = New Padding(0, 0, 0, 6),
                 .Padding = New Padding(12, 8, 12, 8)
             }
+            ModTheme.AttachBottomBorder(pnlItem, ModTheme.ColorRowBorder, 1)
 
             Dim lblTeks As New Label With {
                 .Text = displayNo.ToString() & ". " & item.Teks,
-                .Font = New Font("Segoe UI", 9.0!, FontStyle.Regular),
-                .ForeColor = Color.FromArgb(30, 41, 59),
+                .Font = ModTheme.GetUiFont(9.0!, FontStyle.Regular),
+                .ForeColor = ModTheme.ColorTextPrimary,
                 .Location = New Point(12, 8),
                 .Size = New Size(455, 46),
                 .TextAlign = ContentAlignment.MiddleLeft
@@ -249,8 +276,8 @@ Namespace Forms.Mahasiswa
                 Dim rb As New RadioButton With {
                     .Text = scaleName,
                     .Tag = scoreIndex,
-                    .Font = New Font("Segoe UI", 8.0!, FontStyle.Regular),
-                    .ForeColor = Color.FromArgb(100, 116, 139),
+                    .Font = ModTheme.GetUiFont(8.5!, FontStyle.Regular),
+                    .ForeColor = ModTheme.ColorTextSecondary,
                     .Location = New Point(colPositions(scoreIndex - 1), 19),
                     .Size = New Size(colWidths(scoreIndex - 1), 24),
                     .Cursor = If(IsReadOnlyMode, Cursors.Default, Cursors.Hand),
@@ -262,30 +289,30 @@ Namespace Forms.Mahasiswa
                 If IsReadOnlyMode Then
                     If item.SelectedScore = scoreIndex Then
                         rb.Checked = True
-                        rb.Font = New Font("Segoe UI", 8.0!, FontStyle.Bold)
-                        rb.ForeColor = colorBrandGreen
+                        rb.Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
+                        rb.ForeColor = ModTheme.ColorPrimary
                     Else
                         rb.Enabled = False
                     End If
                 Else
                     If item.SelectedScore = scoreIndex Then
                         rb.Checked = True
-                        rb.Font = New Font("Segoe UI", 8.0!, FontStyle.Bold)
-                        rb.ForeColor = colorBrandGreen
-                        pnlItem.BackColor = Color.FromArgb(248, 250, 252)
+                        rb.Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
+                        rb.ForeColor = ModTheme.ColorPrimary
+                        pnlItem.BackColor = ModTheme.ColorPrimarySoft
                     End If
 
                     AddHandler rb.CheckedChanged, Sub(s, ev)
                                                       Dim currentRb = DirectCast(s, RadioButton)
                                                       If currentRb.Checked Then
                                                           item.SelectedScore = CInt(currentRb.Tag)
-                                                          currentRb.Font = New Font("Segoe UI", 8.0!, FontStyle.Bold)
-                                                          currentRb.ForeColor = colorBrandGreen
-                                                          pnlItem.BackColor = Color.FromArgb(248, 250, 252)
+                                                          currentRb.Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
+                                                          currentRb.ForeColor = ModTheme.ColorPrimary
+                                                          pnlItem.BackColor = ModTheme.ColorPrimarySoft
                                                           UpdateProgressCounter()
                                                       Else
-                                                          currentRb.Font = New Font("Segoe UI", 8.0!, FontStyle.Regular)
-                                                          currentRb.ForeColor = Color.FromArgb(100, 116, 139)
+                                                          currentRb.Font = ModTheme.GetUiFont(8.5!, FontStyle.Regular)
+                                                          currentRb.ForeColor = ModTheme.ColorTextSecondary
                                                       End If
                                                   End Sub
                 End If
@@ -302,10 +329,10 @@ Namespace Forms.Mahasiswa
             lblProgressCounter.Text = "Total Terisi: " & terisiCount.ToString() & " dari " & listPertanyaan.Count.ToString() & " Pertanyaan"
 
             If terisiCount = listPertanyaan.Count Then
-                lblProgressCounter.ForeColor = colorBrandGreen
+                lblProgressCounter.ForeColor = ModTheme.ColorSuccess
                 btnSimpan.Enabled = True
             Else
-                lblProgressCounter.ForeColor = Color.FromArgb(220, 38, 38)
+                lblProgressCounter.ForeColor = ModTheme.ColorDangerText
             End If
         End Sub
 

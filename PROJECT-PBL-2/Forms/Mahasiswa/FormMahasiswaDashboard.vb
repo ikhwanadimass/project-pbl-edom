@@ -8,13 +8,11 @@ Imports PROJECT_PBL_2.Modules
 Namespace Forms.Mahasiswa
     Public Class FormMahasiswaDashboard
 
-        Private ReadOnly colorBrandGreen As Color = Color.FromArgb(13, 92, 58)       ' #0D5C3A Sesuai header & tombol referensi
-        Private ReadOnly colorBrandGreenHover As Color = Color.FromArgb(9, 70, 43)
-        Private ReadOnly colorBelumTerisiRed As Color = Color.FromArgb(220, 38, 38)   ' Merah status
-        Private ReadOnly colorSudahTerisiGreen As Color = Color.FromArgb(22, 163, 74) ' Hijau status
-        Private ReadOnly buttonFont As New Font("Segoe UI Semibold", 8.5!, FontStyle.Bold)
+        Private ReadOnly buttonFont As Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
 
         Private Sub FormMahasiswaDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+            TerapkanTemaFigma()
+
             ' Set tanggal hari ini
             lblInfoHariIni.Text = "👤 " & PROJECT_PBL_2.Modules.ModSession.CurrentNama & " (" & PROJECT_PBL_2.Modules.ModSession.CurrentNIM & ") | " & DateTime.Now.ToString("dd/MM/yyyy")
 
@@ -32,6 +30,35 @@ Namespace Forms.Mahasiswa
             AddHandler dgvEdom.CellFormatting, AddressOf DgvEdom_CellFormatting
             AddHandler dgvEdom.CellPainting, AddressOf DgvEdom_CellPainting
             AddHandler dgvEdom.CellContentClick, AddressOf DgvEdom_CellContentClick
+        End Sub
+
+        Private Sub TerapkanTemaFigma()
+            Me.BackColor = ModTheme.ColorContentBg
+
+            For Each card In New Panel() {pnlTopHeader, pnlFilterCard, pnlTableCard}
+                card.BackColor = ModTheme.ColorCardBg
+                ModTheme.AttachCardBorder(card, ModTheme.ColorBorder)
+            Next
+
+            pnlAlertWarning.BackColor = ModTheme.ColorWarningBannerBg
+            lblAlertText.ForeColor = ModTheme.ColorWarning
+            ModTheme.AttachCardBorder(pnlAlertWarning, ModTheme.ColorWarningBorder)
+
+            pnlPeriodeInfo.BackColor = ModTheme.ColorSurfaceSubtle
+            lblTanggalPengisian.ForeColor = ModTheme.ColorTextBody
+            ModTheme.AttachBottomBorder(pnlPeriodeInfo, ModTheme.ColorBorder, 1)
+
+            lblTitleHeader.ForeColor = ModTheme.ColorTextPrimary
+            lblSubHeader.ForeColor = ModTheme.ColorTextSecondary
+            lblInfoHariIni.ForeColor = ModTheme.ColorTextBody
+            lblLabelTahunAkademik.ForeColor = ModTheme.ColorTextSecondary
+            cboTahunAkademik.ForeColor = ModTheme.ColorTextPrimary
+
+            ModTheme.StyleButtonDanger(btnLogout)
+            ModTheme.StyleDataGridView(dgvEdom)
+            dgvEdom.RowTemplate.Height = 44
+
+            ModTheme.ApplyFormThemeFonts(Me)
         End Sub
 
         Private Sub cboTahunAkademik_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboTahunAkademik.SelectedIndexChanged
@@ -96,45 +123,48 @@ Namespace Forms.Mahasiswa
         End Function
 
         Private Sub DgvEdom_CellFormatting(sender As Object, e As DataGridViewCellFormattingEventArgs)
-            ' Kolom NO rata tengah
+            ' Kolom NO rata tengah dengan font mono sesuai gaya Figma
             If e.ColumnIndex = 0 Then
                 e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-                e.CellStyle.ForeColor = Color.FromArgb(100, 116, 139)
+                e.CellStyle.ForeColor = ModTheme.ColorTextSecondary
+                e.CellStyle.Font = ModTheme.GetMonoFont(8.75!, FontStyle.Regular)
             End If
 
-            ' Kolom STATUS: Warna merah jika Belum Terisi, Hijau jika Sudah Terisi
+            ' Kolom STATUS: Warna soft pill sesuai badge Figma
             If e.ColumnIndex = 3 AndAlso e.Value IsNot Nothing Then
                 Dim statusText As String = e.Value.ToString()
                 e.CellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-                e.CellStyle.Font = New Font("Segoe UI", 9.0!, FontStyle.Bold)
+                e.CellStyle.Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
 
                 If statusText.Equals("Belum Terisi", StringComparison.OrdinalIgnoreCase) Then
-                    e.CellStyle.ForeColor = colorBelumTerisiRed
+                    e.CellStyle.ForeColor = ModTheme.ColorDangerText
+                    e.CellStyle.BackColor = ModTheme.ColorDangerSoft
                 Else
-                    e.CellStyle.ForeColor = colorSudahTerisiGreen
+                    e.CellStyle.ForeColor = ModTheme.ColorSuccess
+                    e.CellStyle.BackColor = ModTheme.ColorSuccessSoft
                 End If
             End If
         End Sub
 
         Private Sub DgvEdom_CellPainting(sender As Object, e As DataGridViewCellPaintingEventArgs)
-            ' Custom render untuk Kolom AKSI (Tombol Hijau Berdesain Elegan dengan Icon Edit)
+            ' Custom render untuk Kolom AKSI (Tombol Teal Brand Figma #0C7D9E / Secondary Surface)
             If e.RowIndex >= 0 AndAlso e.ColumnIndex = 4 Then
                 e.PaintBackground(e.CellBounds, True)
 
                 Dim buttonRect As New Rectangle(e.CellBounds.X + 10, e.CellBounds.Y + 6, e.CellBounds.Width - 20, e.CellBounds.Height - 12)
                 Dim isBelumTerisi As Boolean = dgvEdom.Rows(e.RowIndex).Cells(3).Value?.ToString() = "Belum Terisi"
 
-                Dim btnColor As Color = If(isBelumTerisi, colorBrandGreen, Color.FromArgb(241, 245, 249))
-                Dim textColor As Color = If(isBelumTerisi, Color.White, Color.FromArgb(51, 65, 85))
+                Dim btnColor As Color = If(isBelumTerisi, ModTheme.ColorPrimary, ModTheme.ColorSurfaceSubtle)
+                Dim textColor As Color = If(isBelumTerisi, Color.White, ModTheme.ColorTextBody)
                 Dim btnText As String = If(isBelumTerisi, "✎  Isi Kuisioner", "👁  Lihat Review")
 
                 Using brush As New SolidBrush(btnColor)
-                    Using path As GraphicsPath = GetRoundedPath(buttonRect, 6)
+                    Using path As GraphicsPath = GetRoundedPath(buttonRect, 4)
                         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
                         e.Graphics.FillPath(brush, path)
 
                         If Not isBelumTerisi Then
-                            Using borderPen As New Pen(Color.FromArgb(203, 213, 225), 1)
+                            Using borderPen As New Pen(ModTheme.ColorBorder, 1)
                                 e.Graphics.DrawPath(borderPen, path)
                             End Using
                         End If

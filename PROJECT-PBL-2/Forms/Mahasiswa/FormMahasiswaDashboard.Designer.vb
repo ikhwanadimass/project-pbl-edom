@@ -90,7 +90,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblInfoHariIni.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.lblInfoHariIni.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblInfoHariIni.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
+            Me.lblInfoHariIni.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
             Me.lblInfoHariIni.Location = New System.Drawing.Point(490, 24)
             Me.lblInfoHariIni.Name = "lblInfoHariIni"
             Me.lblInfoHariIni.Size = New System.Drawing.Size(445, 23)
@@ -101,7 +101,7 @@ Namespace Forms.Mahasiswa
             'btnLogout
             '
             Me.btnLogout.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-            Me.btnLogout.BackColor = System.Drawing.Color.FromArgb(CType(CType(239, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(68, Byte), Integer))
+            Me.btnLogout.BackColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(62, Byte), Integer), CType(CType(62, Byte), Integer))
             Me.btnLogout.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnLogout.FlatAppearance.BorderSize = 0
             Me.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat
@@ -118,7 +118,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblSubHeader.AutoSize = True
             Me.lblSubHeader.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblSubHeader.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+            Me.lblSubHeader.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
             Me.lblSubHeader.Location = New System.Drawing.Point(18, 42)
             Me.lblSubHeader.Name = "lblSubHeader"
             Me.lblSubHeader.Size = New System.Drawing.Size(273, 13)
@@ -129,7 +129,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblTitleHeader.AutoSize = True
             Me.lblTitleHeader.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblTitleHeader.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+            Me.lblTitleHeader.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
             Me.lblTitleHeader.Location = New System.Drawing.Point(17, 16)
             Me.lblTitleHeader.Name = "lblTitleHeader"
             Me.lblTitleHeader.Size = New System.Drawing.Size(395, 21)
@@ -140,7 +140,7 @@ Namespace Forms.Mahasiswa
             '
             Me.pnlAlertWarning.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
                 Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-            Me.pnlAlertWarning.BackColor = System.Drawing.Color.FromArgb(CType(CType(250, Byte), Integer), CType(CType(204, Byte), Integer), CType(CType(21, Byte), Integer))
+            Me.pnlAlertWarning.BackColor = System.Drawing.Color.FromArgb(CType(CType(255, Byte), Integer), CType(CType(247, Byte), Integer), CType(CType(237, Byte), Integer))
             Me.pnlAlertWarning.Controls.Add(Me.lblAlertText)
             Me.pnlAlertWarning.Location = New System.Drawing.Point(24, 102)
             Me.pnlAlertWarning.Name = "pnlAlertWarning"
@@ -153,7 +153,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblAlertText.AutoSize = True
             Me.lblAlertText.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblAlertText.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+            Me.lblAlertText.ForeColor = System.Drawing.Color.FromArgb(CType(CType(194, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(12, Byte), Integer))
             Me.lblAlertText.Location = New System.Drawing.Point(16, 14)
             Me.lblAlertText.Name = "lblAlertText"
             Me.lblAlertText.Size = New System.Drawing.Size(534, 17)
@@ -188,7 +188,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblLabelTahunAkademik.AutoSize = True
             Me.lblLabelTahunAkademik.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblLabelTahunAkademik.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+            Me.lblLabelTahunAkademik.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
             Me.lblLabelTahunAkademik.Location = New System.Drawing.Point(20, 18)
             Me.lblLabelTahunAkademik.Name = "lblLabelTahunAkademik"
             Me.lblLabelTahunAkademik.Size = New System.Drawing.Size(109, 13)
@@ -218,12 +218,12 @@ Namespace Forms.Mahasiswa
             Me.dgvEdom.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.SingleHorizontal
             Me.dgvEdom.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.None
             dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(CType(CType(13, Byte), Integer), CType(CType(92, Byte), Integer), CType(CType(58, Byte), Integer))
-            dataGridViewCellStyle1.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(250, Byte), Integer))
+            dataGridViewCellStyle1.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
             dataGridViewCellStyle1.Padding = New System.Windows.Forms.Padding(8, 0, 8, 0)
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(13, Byte), Integer), CType(CType(92, Byte), Integer), CType(CType(58, Byte), Integer))
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.White
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(250, Byte), Integer))
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
             dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
             Me.dgvEdom.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1
             Me.dgvEdom.ColumnHeadersHeight = 44
@@ -232,15 +232,15 @@ Namespace Forms.Mahasiswa
             dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
             dataGridViewCellStyle2.BackColor = System.Drawing.Color.White
             dataGridViewCellStyle2.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(CType(CType(30, Byte), Integer), CType(CType(41, Byte), Integer), CType(CType(59, Byte), Integer))
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
             dataGridViewCellStyle2.Padding = New System.Windows.Forms.Padding(8, 0, 8, 0)
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(230, Byte), Integer), CType(CType(244, Byte), Integer), CType(CType(248, Byte), Integer))
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
             dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
             Me.dgvEdom.DefaultCellStyle = dataGridViewCellStyle2
             Me.dgvEdom.Dock = System.Windows.Forms.DockStyle.Fill
             Me.dgvEdom.EnableHeadersVisualStyles = False
-            Me.dgvEdom.GridColor = System.Drawing.Color.FromArgb(CType(CType(226, Byte), Integer), CType(CType(232, Byte), Integer), CType(CType(240, Byte), Integer))
+            Me.dgvEdom.GridColor = System.Drawing.Color.FromArgb(CType(CType(232, Byte), Integer), CType(CType(236, Byte), Integer), CType(CType(242, Byte), Integer))
             Me.dgvEdom.Location = New System.Drawing.Point(0, 44)
             Me.dgvEdom.MultiSelect = False
             Me.dgvEdom.Name = "dgvEdom"
@@ -295,7 +295,7 @@ Namespace Forms.Mahasiswa
             '
             'pnlPeriodeInfo
             '
-            Me.pnlPeriodeInfo.BackColor = System.Drawing.Color.FromArgb(CType(CType(248, Byte), Integer), CType(CType(250, Byte), Integer), CType(CType(252, Byte), Integer))
+            Me.pnlPeriodeInfo.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(250, Byte), Integer))
             Me.pnlPeriodeInfo.Controls.Add(Me.lblTanggalPengisian)
             Me.pnlPeriodeInfo.Dock = System.Windows.Forms.DockStyle.Top
             Me.pnlPeriodeInfo.Location = New System.Drawing.Point(0, 0)
@@ -308,7 +308,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblTanggalPengisian.AutoSize = True
             Me.lblTanggalPengisian.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblTanggalPengisian.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
+            Me.lblTanggalPengisian.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
             Me.lblTanggalPengisian.Location = New System.Drawing.Point(14, 14)
             Me.lblTanggalPengisian.Name = "lblTanggalPengisian"
             Me.lblTanggalPengisian.Size = New System.Drawing.Size(378, 15)
@@ -319,7 +319,7 @@ Namespace Forms.Mahasiswa
             '
             Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
             Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-            Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+            Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
             Me.ClientSize = New System.Drawing.Size(1120, 660)
             Me.Controls.Add(Me.pnlTableCard)
             Me.Controls.Add(Me.pnlFilterCard)

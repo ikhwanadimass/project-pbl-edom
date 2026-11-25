@@ -105,7 +105,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblAksesVal.AutoSize = True
         Me.lblAksesVal.Font = New System.Drawing.Font("Segoe UI", 16.0!, System.Drawing.FontStyle.Bold)
-        Me.lblAksesVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(16, Byte), Integer), CType(CType(185, Byte), Integer), CType(CType(129, Byte), Integer))
+        Me.lblAksesVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(21, Byte), Integer), CType(CType(128, Byte), Integer), CType(CType(61, Byte), Integer))
         Me.lblAksesVal.Location = New System.Drawing.Point(10, 32)
         Me.lblAksesVal.Name = "lblAksesVal"
         Me.lblAksesVal.Size = New System.Drawing.Size(139, 37)
@@ -116,7 +116,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblAksesTitle.AutoSize = True
         Me.lblAksesTitle.Font = New System.Drawing.Font("Segoe UI", 8.5!)
-        Me.lblAksesTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblAksesTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblAksesTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblAksesTitle.Name = "lblAksesTitle"
         Me.lblAksesTitle.Size = New System.Drawing.Size(155, 20)
@@ -138,7 +138,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblBelumVal.AutoSize = True
         Me.lblBelumVal.Font = New System.Drawing.Font("Segoe UI", 18.0!, System.Drawing.FontStyle.Bold)
-        Me.lblBelumVal.ForeColor = System.Drawing.Color.Black
+        Me.lblBelumVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblBelumVal.Location = New System.Drawing.Point(10, 30)
         Me.lblBelumVal.Name = "lblBelumVal"
         Me.lblBelumVal.Size = New System.Drawing.Size(120, 41)
@@ -149,7 +149,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblBelumTitle.AutoSize = True
         Me.lblBelumTitle.Font = New System.Drawing.Font("Segoe UI", 8.5!)
-        Me.lblBelumTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblBelumTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblBelumTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblBelumTitle.Name = "lblBelumTitle"
         Me.lblBelumTitle.Size = New System.Drawing.Size(154, 20)
@@ -171,7 +171,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblSudahVal.AutoSize = True
         Me.lblSudahVal.Font = New System.Drawing.Font("Segoe UI", 18.0!, System.Drawing.FontStyle.Bold)
-        Me.lblSudahVal.ForeColor = System.Drawing.Color.Black
+        Me.lblSudahVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblSudahVal.Location = New System.Drawing.Point(10, 30)
         Me.lblSudahVal.Name = "lblSudahVal"
         Me.lblSudahVal.Size = New System.Drawing.Size(137, 41)
@@ -182,7 +182,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblSudahTitle.AutoSize = True
         Me.lblSudahTitle.Font = New System.Drawing.Font("Segoe UI", 8.5!)
-        Me.lblSudahTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblSudahTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblSudahTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblSudahTitle.Name = "lblSudahTitle"
         Me.lblSudahTitle.Size = New System.Drawing.Size(153, 20)
@@ -204,7 +204,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblTotalMhsVal.AutoSize = True
         Me.lblTotalMhsVal.Font = New System.Drawing.Font("Segoe UI", 18.0!, System.Drawing.FontStyle.Bold)
-        Me.lblTotalMhsVal.ForeColor = System.Drawing.Color.Black
+        Me.lblTotalMhsVal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblTotalMhsVal.Location = New System.Drawing.Point(10, 30)
         Me.lblTotalMhsVal.Name = "lblTotalMhsVal"
         Me.lblTotalMhsVal.Size = New System.Drawing.Size(137, 41)
@@ -215,7 +215,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblTotalMhsTitle.AutoSize = True
         Me.lblTotalMhsTitle.Font = New System.Drawing.Font("Segoe UI", 8.5!)
-        Me.lblTotalMhsTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblTotalMhsTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblTotalMhsTitle.Location = New System.Drawing.Point(11, 12)
         Me.lblTotalMhsTitle.Name = "lblTotalMhsTitle"
         Me.lblTotalMhsTitle.Size = New System.Drawing.Size(118, 20)
@@ -367,11 +367,11 @@ Partial Class FormAdminDashboard
         Me.dgvBelumIsi.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgvBelumIsi.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.colNIM, Me.colNama, Me.colProdi, Me.colKelas, Me.colStatus})
         DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Window
+        DataGridViewCellStyle1.BackColor = System.Drawing.Color.White
         DataGridViewCellStyle1.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        DataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.ControlText
-        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(219, Byte), Integer), CType(CType(234, Byte), Integer), CType(CType(254, Byte), Integer))
-        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(30, Byte), Integer), CType(CType(41, Byte), Integer), CType(CType(59, Byte), Integer))
+        DataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
+        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(230, Byte), Integer), CType(CType(244, Byte), Integer), CType(CType(248, Byte), Integer))
+        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         DataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
         Me.dgvBelumIsi.DefaultCellStyle = DataGridViewCellStyle1
         Me.dgvBelumIsi.Dock = System.Windows.Forms.DockStyle.Fill
@@ -449,7 +449,7 @@ Partial Class FormAdminDashboard
         Me.lblCari.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.lblCari.AutoSize = True
         Me.lblCari.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        Me.lblCari.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblCari.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblCari.Location = New System.Drawing.Point(634, 14)
         Me.lblCari.Name = "lblCari"
         Me.lblCari.Size = New System.Drawing.Size(74, 20)
@@ -460,7 +460,7 @@ Partial Class FormAdminDashboard
         '
         Me.lblTabelTitle.AutoSize = True
         Me.lblTabelTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 11.0!, System.Drawing.FontStyle.Bold)
-        Me.lblTabelTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblTabelTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblTabelTitle.Location = New System.Drawing.Point(3, 11)
         Me.lblTabelTitle.Name = "lblTabelTitle"
         Me.lblTabelTitle.Size = New System.Drawing.Size(386, 25)
@@ -471,7 +471,7 @@ Partial Class FormAdminDashboard
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(8.0!, 20.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.ClientSize = New System.Drawing.Size(970, 600)
         Me.Controls.Add(Me.panelTabelContainer)
         Me.Controls.Add(Me.panelCharts)

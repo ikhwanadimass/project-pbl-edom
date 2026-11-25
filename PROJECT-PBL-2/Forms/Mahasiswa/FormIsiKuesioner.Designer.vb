@@ -86,7 +86,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblMatkulInfo.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.lblMatkulInfo.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblMatkulInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(71, Byte), Integer), CType(CType(85, Byte), Integer), CType(CType(105, Byte), Integer))
+            Me.lblMatkulInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
             Me.lblMatkulInfo.Location = New System.Drawing.Point(520, 42)
             Me.lblMatkulInfo.Name = "lblMatkulInfo"
             Me.lblMatkulInfo.Size = New System.Drawing.Size(536, 22)
@@ -98,7 +98,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblDosenInfo.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.lblDosenInfo.Font = New System.Drawing.Font("Segoe UI", 10.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblDosenInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(13, Byte), Integer), CType(CType(92, Byte), Integer), CType(CType(58, Byte), Integer))
+            Me.lblDosenInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
             Me.lblDosenInfo.Location = New System.Drawing.Point(520, 16)
             Me.lblDosenInfo.Name = "lblDosenInfo"
             Me.lblDosenInfo.Size = New System.Drawing.Size(536, 24)
@@ -110,7 +110,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblTitle.AutoSize = True
             Me.lblTitle.Font = New System.Drawing.Font("Segoe UI", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+            Me.lblTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
             Me.lblTitle.Location = New System.Drawing.Point(24, 26)
             Me.lblTitle.Name = "lblTitle"
             Me.lblTitle.Size = New System.Drawing.Size(503, 32)
@@ -253,7 +253,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblSaranTitle.AutoSize = True
             Me.lblSaranTitle.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblSaranTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
+            Me.lblSaranTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
             Me.lblSaranTitle.Location = New System.Drawing.Point(14, 10)
             Me.lblSaranTitle.Name = "lblSaranTitle"
             Me.lblSaranTitle.Size = New System.Drawing.Size(430, 23)
@@ -277,7 +277,7 @@ Namespace Forms.Mahasiswa
             '
             Me.lblProgressCounter.AutoSize = True
             Me.lblProgressCounter.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblProgressCounter.ForeColor = System.Drawing.Color.FromArgb(CType(CType(13, Byte), Integer), CType(CType(92, Byte), Integer), CType(CType(58, Byte), Integer))
+            Me.lblProgressCounter.ForeColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
             Me.lblProgressCounter.Location = New System.Drawing.Point(24, 21)
             Me.lblProgressCounter.Name = "lblProgressCounter"
             Me.lblProgressCounter.Size = New System.Drawing.Size(288, 25)
@@ -287,7 +287,7 @@ Namespace Forms.Mahasiswa
             'btnSimpan
             '
             Me.btnSimpan.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-            Me.btnSimpan.BackColor = System.Drawing.Color.FromArgb(CType(CType(13, Byte), Integer), CType(CType(92, Byte), Integer), CType(CType(58, Byte), Integer))
+            Me.btnSimpan.BackColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
             Me.btnSimpan.FlatAppearance.BorderSize = 0
             Me.btnSimpan.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnSimpan.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
@@ -302,11 +302,11 @@ Namespace Forms.Mahasiswa
             'btnBatal
             '
             Me.btnBatal.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-            Me.btnBatal.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
-            Me.btnBatal.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(203, Byte), Integer), CType(CType(213, Byte), Integer), CType(CType(225, Byte), Integer))
+            Me.btnBatal.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(250, Byte), Integer))
+            Me.btnBatal.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(221, Byte), Integer), CType(CType(227, Byte), Integer), CType(CType(236, Byte), Integer))
             Me.btnBatal.FlatStyle = System.Windows.Forms.FlatStyle.Flat
             Me.btnBatal.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.btnBatal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(71, Byte), Integer), CType(CType(85, Byte), Integer), CType(CType(105, Byte), Integer))
+            Me.btnBatal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
             Me.btnBatal.Location = New System.Drawing.Point(800, 12)
             Me.btnBatal.Name = "btnBatal"
             Me.btnBatal.Size = New System.Drawing.Size(120, 36)
@@ -318,7 +318,7 @@ Namespace Forms.Mahasiswa
             '
             Me.AutoScaleDimensions = New System.Drawing.SizeF(10.0!, 25.0!)
             Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-            Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+            Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
             Me.ClientSize = New System.Drawing.Size(1080, 720)
             Me.Controls.Add(Me.pnlBottomBar)
             Me.Controls.Add(Me.pnlSaranCard)

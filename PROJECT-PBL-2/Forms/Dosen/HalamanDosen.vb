@@ -6,11 +6,54 @@ Public Class HalamanDosen
     Public Property IdDosen As String   ' diisi dari FormLogin
 
     Private Sub HalamanDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        TerapkanTemaFigma()
         If String.IsNullOrWhiteSpace(IdDosen) Then
             IdDosen = ModSession.UserId
         End If
         lblNamaDosen.Text = "Dosen: " & ModSession.CurrentNama
         LoadSemesterAsync()
+    End Sub
+
+    Private Sub TerapkanTemaFigma()
+        Me.BackColor = ModTheme.ColorContentBg
+
+        lblJudul.ForeColor = ModTheme.ColorTextPrimary
+        lblNamaDosen.ForeColor = ModTheme.ColorTextSecondary
+        lblSemester.ForeColor = ModTheme.ColorTextBody
+        lblKetTotal.ForeColor = ModTheme.ColorTextBody
+        lblRataTotal.ForeColor = ModTheme.ColorPrimary
+        lblSkalaTotal.ForeColor = ModTheme.ColorTextSecondary
+
+        grpMatkul.BackColor = ModTheme.ColorCardBg
+        grpMatkul.ForeColor = ModTheme.ColorTextPrimary
+        grpKompetensi.BackColor = ModTheme.ColorCardBg
+        grpKompetensi.ForeColor = ModTheme.ColorTextPrimary
+
+        For Each track In New Panel() {pnlTrackProfesional, pnlTrackPedagogik, pnlTrackKepribadian, pnlTrackSosial}
+            track.BackColor = ModTheme.ColorRowBorder
+        Next
+        For Each fill In New Panel() {pnlFillProfesional, pnlFillPedagogik, pnlFillKepribadian, pnlFillSosial}
+            fill.BackColor = ModTheme.ColorPrimary
+        Next
+
+        For Each lbl In New Label() {lblProfesional, lblPedagogik, lblKepribadian, lblSosial}
+            lbl.ForeColor = ModTheme.ColorTextBody
+        Next
+
+        ModTheme.StyleDataGridView(dgvHasil)
+        colRata.DefaultCellStyle.Font = ModTheme.GetMonoFont(9.0F, FontStyle.Bold)
+        colRata.DefaultCellStyle.ForeColor = ModTheme.ColorPrimaryDeep
+
+        ModTheme.StyleButtonPrimary(btnDetail)
+        ModTheme.StyleButtonSecondary(btnCetak)
+        ModTheme.StyleButtonDanger(btnKeluar)
+
+        ModTheme.ApplyFormThemeFonts(Me)
+
+        For Each lblVal In New Label() {lblValProfesional, lblValPedagogik, lblValKepribadian, lblValSosial}
+            lblVal.ForeColor = ModTheme.ColorTextPrimary
+            lblVal.Font = ModTheme.GetMonoFont(9.5F, FontStyle.Bold)
+        Next
     End Sub
 
     Private Async Sub LoadSemesterAsync()
@@ -148,7 +191,7 @@ Public Class HalamanDosen
         lblVal.Text = score.ToString("0.00")
         Dim clampedScore As Double = Math.Max(1.0, Math.Min(3.0, score))
         fillPanel.Width = CInt(((clampedScore - 1.0) / 2.0) * trackPanel.Width)
-        fillPanel.BackColor = Color.FromArgb(37, 99, 235) ' Royal Blue seragam untuk semua bar
+        fillPanel.BackColor = ModTheme.ColorPrimary ' Brand Teal Figma (#0C7D9E) seragam untuk semua bar
     End Sub
 
     Private Sub btnDetail_Click(sender As Object, e As EventArgs) Handles btnDetail.Click

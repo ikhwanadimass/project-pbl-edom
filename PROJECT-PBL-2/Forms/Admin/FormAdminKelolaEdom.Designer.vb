@@ -79,7 +79,7 @@ Partial Class FormAdminKelolaEdom
         '
         'btnTutupAkses
         '
-        Me.btnTutupAkses.BackColor = System.Drawing.Color.FromArgb(CType(CType(239, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(68, Byte), Integer))
+        Me.btnTutupAkses.BackColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(62, Byte), Integer), CType(CType(62, Byte), Integer))
         Me.btnTutupAkses.Cursor = System.Windows.Forms.Cursors.Hand
         Me.btnTutupAkses.FlatAppearance.BorderSize = 0
         Me.btnTutupAkses.FlatStyle = System.Windows.Forms.FlatStyle.Flat
@@ -94,7 +94,7 @@ Partial Class FormAdminKelolaEdom
         '
         'btnBukaAkses
         '
-        Me.btnBukaAkses.BackColor = System.Drawing.Color.FromArgb(CType(CType(16, Byte), Integer), CType(CType(185, Byte), Integer), CType(CType(129, Byte), Integer))
+        Me.btnBukaAkses.BackColor = System.Drawing.Color.FromArgb(CType(CType(21, Byte), Integer), CType(CType(128, Byte), Integer), CType(CType(61, Byte), Integer))
         Me.btnBukaAkses.Cursor = System.Windows.Forms.Cursors.Hand
         Me.btnBukaAkses.FlatAppearance.BorderSize = 0
         Me.btnBukaAkses.FlatStyle = System.Windows.Forms.FlatStyle.Flat
@@ -111,7 +111,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblStatusAksesInfo.AutoSize = True
         Me.lblStatusAksesInfo.Font = New System.Drawing.Font("Segoe UI", 8.5!)
-        Me.lblStatusAksesInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblStatusAksesInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblStatusAksesInfo.Location = New System.Drawing.Point(15, 467)
         Me.lblStatusAksesInfo.Name = "lblStatusAksesInfo"
         Me.lblStatusAksesInfo.Size = New System.Drawing.Size(200, 15)
@@ -122,7 +122,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblAksesSectionTitle.AutoSize = True
         Me.lblAksesSectionTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold)
-        Me.lblAksesSectionTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblAksesSectionTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblAksesSectionTitle.Location = New System.Drawing.Point(14, 442)
         Me.lblAksesSectionTitle.Name = "lblAksesSectionTitle"
         Me.lblAksesSectionTitle.Size = New System.Drawing.Size(193, 17)
@@ -131,12 +131,12 @@ Partial Class FormAdminKelolaEdom
         '
         'btnReset
         '
-        Me.btnReset.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+        Me.btnReset.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.btnReset.Cursor = System.Windows.Forms.Cursors.Hand
         Me.btnReset.FlatAppearance.BorderSize = 0
         Me.btnReset.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnReset.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.btnReset.ForeColor = System.Drawing.Color.FromArgb(CType(CType(71, Byte), Integer), CType(CType(85, Byte), Integer), CType(CType(105, Byte), Integer))
+        Me.btnReset.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.btnReset.Location = New System.Drawing.Point(215, 375)
         Me.btnReset.Name = "btnReset"
         Me.btnReset.Size = New System.Drawing.Size(95, 34)
@@ -146,12 +146,12 @@ Partial Class FormAdminKelolaEdom
         '
         'btnHapus
         '
-        Me.btnHapus.BackColor = System.Drawing.Color.FromArgb(CType(CType(254, Byte), Integer), CType(CType(242, Byte), Integer), CType(CType(242, Byte), Integer))
+        Me.btnHapus.BackColor = System.Drawing.Color.FromArgb(CType(CType(254, Byte), Integer), CType(CType(226, Byte), Integer), CType(CType(226, Byte), Integer))
         Me.btnHapus.Cursor = System.Windows.Forms.Cursors.Hand
         Me.btnHapus.FlatAppearance.BorderSize = 0
         Me.btnHapus.FlatStyle = System.Windows.Forms.FlatStyle.Flat
         Me.btnHapus.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.btnHapus.ForeColor = System.Drawing.Color.FromArgb(CType(CType(239, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(68, Byte), Integer))
+        Me.btnHapus.ForeColor = System.Drawing.Color.FromArgb(CType(CType(186, Byte), Integer), CType(CType(26, Byte), Integer), CType(CType(26, Byte), Integer))
         Me.btnHapus.Location = New System.Drawing.Point(115, 375)
         Me.btnHapus.Name = "btnHapus"
         Me.btnHapus.Size = New System.Drawing.Size(94, 34)
@@ -161,7 +161,7 @@ Partial Class FormAdminKelolaEdom
         '
         'btnSimpan
         '
-        Me.btnSimpan.BackColor = System.Drawing.Color.FromArgb(CType(CType(37, Byte), Integer), CType(CType(99, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.btnSimpan.BackColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
         Me.btnSimpan.Cursor = System.Windows.Forms.Cursors.Hand
         Me.btnSimpan.FlatAppearance.BorderSize = 0
         Me.btnSimpan.FlatStyle = System.Windows.Forms.FlatStyle.Flat
@@ -189,7 +189,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblSemester.AutoSize = True
         Me.lblSemester.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.lblSemester.ForeColor = System.Drawing.Color.FromArgb(CType(CType(71, Byte), Integer), CType(CType(85, Byte), Integer), CType(CType(105, Byte), Integer))
+        Me.lblSemester.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblSemester.Location = New System.Drawing.Point(15, 290)
         Me.lblSemester.Name = "lblSemester"
         Me.lblSemester.Size = New System.Drawing.Size(129, 15)
@@ -211,7 +211,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblMatkul.AutoSize = True
         Me.lblMatkul.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.lblMatkul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(71, Byte), Integer), CType(CType(85, Byte), Integer), CType(CType(105, Byte), Integer))
+        Me.lblMatkul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblMatkul.Location = New System.Drawing.Point(15, 215)
         Me.lblMatkul.Name = "lblMatkul"
         Me.lblMatkul.Size = New System.Drawing.Size(72, 15)
@@ -233,7 +233,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblDosen.AutoSize = True
         Me.lblDosen.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.lblDosen.ForeColor = System.Drawing.Color.FromArgb(CType(CType(71, Byte), Integer), CType(CType(85, Byte), Integer), CType(CType(105, Byte), Integer))
+        Me.lblDosen.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblDosen.Location = New System.Drawing.Point(15, 140)
         Me.lblDosen.Name = "lblDosen"
         Me.lblDosen.Size = New System.Drawing.Size(76, 15)
@@ -255,7 +255,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblKelas.AutoSize = True
         Me.lblKelas.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-        Me.lblKelas.ForeColor = System.Drawing.Color.FromArgb(CType(CType(71, Byte), Integer), CType(CType(85, Byte), Integer), CType(CType(105, Byte), Integer))
+        Me.lblKelas.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblKelas.Location = New System.Drawing.Point(15, 65)
         Me.lblKelas.Name = "lblKelas"
         Me.lblKelas.Size = New System.Drawing.Size(35, 15)
@@ -266,7 +266,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblInputTitle.AutoSize = True
         Me.lblInputTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 11.5!, System.Drawing.FontStyle.Bold)
-        Me.lblInputTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblInputTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblInputTitle.Location = New System.Drawing.Point(14, 15)
         Me.lblInputTitle.Name = "lblInputTitle"
         Me.lblInputTitle.Size = New System.Drawing.Size(182, 21)
@@ -295,11 +295,11 @@ Partial Class FormAdminKelolaEdom
         Me.dgvEdom.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgvEdom.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.colId, Me.colKelasEdom, Me.colDosenEdom, Me.colMatkulEdom, Me.colSemesterEdom, Me.colStatusEdom})
         DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Window
+        DataGridViewCellStyle1.BackColor = System.Drawing.Color.White
         DataGridViewCellStyle1.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        DataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.ControlText
-        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(219, Byte), Integer), CType(CType(234, Byte), Integer), CType(CType(254, Byte), Integer))
-        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(30, Byte), Integer), CType(CType(41, Byte), Integer), CType(CType(59, Byte), Integer))
+        DataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
+        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(230, Byte), Integer), CType(CType(244, Byte), Integer), CType(CType(248, Byte), Integer))
+        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         DataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
         Me.dgvEdom.DefaultCellStyle = DataGridViewCellStyle1
         Me.dgvEdom.Dock = System.Windows.Forms.DockStyle.Fill
@@ -366,7 +366,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.lblTabelEdomTitle.AutoSize = True
         Me.lblTabelEdomTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 11.5!, System.Drawing.FontStyle.Bold)
-        Me.lblTabelEdomTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblTabelEdomTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblTabelEdomTitle.Location = New System.Drawing.Point(3, 11)
         Me.lblTabelEdomTitle.Name = "lblTabelEdomTitle"
         Me.lblTabelEdomTitle.Size = New System.Drawing.Size(225, 21)
@@ -377,7 +377,7 @@ Partial Class FormAdminKelolaEdom
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.ClientSize = New System.Drawing.Size(970, 600)
         Me.Controls.Add(Me.panelTabelCard)
         Me.Controls.Add(Me.panelInputCard)

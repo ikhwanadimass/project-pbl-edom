@@ -66,7 +66,8 @@ Partial Class HalamanDosen
         'lblJudul
         '
         Me.lblJudul.AutoSize = True
-        Me.lblJudul.Font = New System.Drawing.Font("Microsoft Sans Serif", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblJudul.Font = New System.Drawing.Font("Segoe UI", 14.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblJudul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblJudul.Location = New System.Drawing.Point(30, 25)
         Me.lblJudul.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblJudul.Name = "lblJudul"
@@ -77,7 +78,8 @@ Partial Class HalamanDosen
         'lblNamaDosen
         '
         Me.lblNamaDosen.AutoSize = True
-        Me.lblNamaDosen.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblNamaDosen.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblNamaDosen.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblNamaDosen.Location = New System.Drawing.Point(32, 65)
         Me.lblNamaDosen.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblNamaDosen.Name = "lblNamaDosen"
@@ -88,7 +90,8 @@ Partial Class HalamanDosen
         'lblSemester
         '
         Me.lblSemester.AutoSize = True
-        Me.lblSemester.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblSemester.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblSemester.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblSemester.Location = New System.Drawing.Point(788, 31)
         Me.lblSemester.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblSemester.Name = "lblSemester"
@@ -99,7 +102,8 @@ Partial Class HalamanDosen
         'cmbSemester
         '
         Me.cmbSemester.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cmbSemester.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbSemester.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbSemester.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.cmbSemester.FormattingEnabled = True
         Me.cmbSemester.Location = New System.Drawing.Point(892, 26)
         Me.cmbSemester.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
@@ -109,8 +113,10 @@ Partial Class HalamanDosen
         '
         'grpMatkul
         '
+        Me.grpMatkul.BackColor = System.Drawing.Color.White
         Me.grpMatkul.Controls.Add(Me.dgvHasil)
-        Me.grpMatkul.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpMatkul.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpMatkul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.grpMatkul.Location = New System.Drawing.Point(36, 115)
         Me.grpMatkul.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.grpMatkul.Name = "grpMatkul"
@@ -125,8 +131,8 @@ Partial Class HalamanDosen
         Me.dgvHasil.AllowUserToAddRows = False
         Me.dgvHasil.AllowUserToDeleteRows = False
         Me.dgvHasil.AllowUserToResizeRows = False
-        Me.dgvHasil.BackgroundColor = System.Drawing.SystemColors.Window
-        Me.dgvHasil.BorderStyle = System.Windows.Forms.BorderStyle.Fixed3D
+        Me.dgvHasil.BackgroundColor = System.Drawing.Color.White
+        Me.dgvHasil.BorderStyle = System.Windows.Forms.BorderStyle.None
         Me.dgvHasil.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgvHasil.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.colNo, Me.colMatkul, Me.colKelas, Me.colResponden, Me.colRata})
         Me.dgvHasil.Location = New System.Drawing.Point(18, 38)
@@ -187,6 +193,7 @@ Partial Class HalamanDosen
         '
         'grpKompetensi
         '
+        Me.grpKompetensi.BackColor = System.Drawing.Color.White
         Me.grpKompetensi.Controls.Add(Me.pnlTrackSosial)
         Me.grpKompetensi.Controls.Add(Me.lblValSosial)
         Me.grpKompetensi.Controls.Add(Me.lblSosial)
@@ -199,7 +206,8 @@ Partial Class HalamanDosen
         Me.grpKompetensi.Controls.Add(Me.pnlTrackProfesional)
         Me.grpKompetensi.Controls.Add(Me.lblValProfesional)
         Me.grpKompetensi.Controls.Add(Me.lblProfesional)
-        Me.grpKompetensi.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpKompetensi.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.grpKompetensi.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.grpKompetensi.Location = New System.Drawing.Point(788, 115)
         Me.grpKompetensi.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.grpKompetensi.Name = "grpKompetensi"
@@ -212,7 +220,7 @@ Partial Class HalamanDosen
         '
         'pnlTrackSosial
         '
-        Me.pnlTrackSosial.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackSosial.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
         Me.pnlTrackSosial.Controls.Add(Me.pnlFillSosial)
         Me.pnlTrackSosial.Location = New System.Drawing.Point(26, 381)
         Me.pnlTrackSosial.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
@@ -222,7 +230,7 @@ Partial Class HalamanDosen
         '
         'pnlFillSosial
         '
-        Me.pnlFillSosial.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
+        Me.pnlFillSosial.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
         Me.pnlFillSosial.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillSosial.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillSosial.Name = "pnlFillSosial"
@@ -230,7 +238,8 @@ Partial Class HalamanDosen
         Me.pnlFillSosial.TabIndex = 0
         'lblValSosial
         '
-        Me.lblValSosial.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValSosial.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValSosial.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblValSosial.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValSosial.Name = "lblValSosial"
         Me.lblValSosial.Location = New System.Drawing.Point(340, 345)
@@ -242,6 +251,8 @@ Partial Class HalamanDosen
         'lblSosial
         '
         Me.lblSosial.AutoSize = True
+        Me.lblSosial.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblSosial.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblSosial.Location = New System.Drawing.Point(21, 345)
         Me.lblSosial.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblSosial.Name = "lblSosial"
@@ -252,7 +263,7 @@ Partial Class HalamanDosen
         '
         'pnlTrackKepribadian
         '
-        Me.pnlTrackKepribadian.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackKepribadian.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
         Me.pnlTrackKepribadian.Controls.Add(Me.pnlFillKepribadian)
         Me.pnlTrackKepribadian.Location = New System.Drawing.Point(26, 289)
         Me.pnlTrackKepribadian.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
@@ -262,7 +273,7 @@ Partial Class HalamanDosen
         '
         'pnlFillKepribadian
         '
-        Me.pnlFillKepribadian.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
+        Me.pnlFillKepribadian.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
         Me.pnlFillKepribadian.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillKepribadian.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillKepribadian.Name = "pnlFillKepribadian"
@@ -270,7 +281,8 @@ Partial Class HalamanDosen
         Me.pnlFillKepribadian.TabIndex = 0
         'lblValKepribadian
         '
-        Me.lblValKepribadian.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValKepribadian.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValKepribadian.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblValKepribadian.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValKepribadian.Name = "lblValKepribadian"
         Me.lblValKepribadian.Location = New System.Drawing.Point(340, 252)
@@ -282,6 +294,8 @@ Partial Class HalamanDosen
         'lblKepribadian
         '
         Me.lblKepribadian.AutoSize = True
+        Me.lblKepribadian.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblKepribadian.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblKepribadian.Location = New System.Drawing.Point(21, 252)
         Me.lblKepribadian.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblKepribadian.Name = "lblKepribadian"
@@ -292,7 +306,7 @@ Partial Class HalamanDosen
         '
         'pnlTrackPedagogik
         '
-        Me.pnlTrackPedagogik.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackPedagogik.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
         Me.pnlTrackPedagogik.Controls.Add(Me.pnlFillPedagogik)
         Me.pnlTrackPedagogik.Location = New System.Drawing.Point(26, 196)
         Me.pnlTrackPedagogik.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
@@ -302,7 +316,7 @@ Partial Class HalamanDosen
         '
         'pnlFillPedagogik
         '
-        Me.pnlFillPedagogik.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
+        Me.pnlFillPedagogik.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
         Me.pnlFillPedagogik.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillPedagogik.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillPedagogik.Name = "pnlFillPedagogik"
@@ -310,7 +324,8 @@ Partial Class HalamanDosen
         Me.pnlFillPedagogik.TabIndex = 0
         'lblValPedagogik
         '
-        Me.lblValPedagogik.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValPedagogik.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValPedagogik.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblValPedagogik.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValPedagogik.Name = "lblValPedagogik"
         Me.lblValPedagogik.Location = New System.Drawing.Point(340, 160)
@@ -322,6 +337,8 @@ Partial Class HalamanDosen
         'lblPedagogik
         '
         Me.lblPedagogik.AutoSize = True
+        Me.lblPedagogik.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblPedagogik.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblPedagogik.Location = New System.Drawing.Point(21, 160)
         Me.lblPedagogik.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblPedagogik.Name = "lblPedagogik"
@@ -332,7 +349,7 @@ Partial Class HalamanDosen
         '
         'pnlTrackProfesional
         '
-        Me.pnlTrackProfesional.BackColor = System.Drawing.Color.FromArgb(226, 232, 240)
+        Me.pnlTrackProfesional.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
         Me.pnlTrackProfesional.Controls.Add(Me.pnlFillProfesional)
         Me.pnlTrackProfesional.Location = New System.Drawing.Point(26, 104)
         Me.pnlTrackProfesional.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
@@ -342,7 +359,7 @@ Partial Class HalamanDosen
         '
         'pnlFillProfesional
         '
-        Me.pnlFillProfesional.BackColor = System.Drawing.Color.FromArgb(37, 99, 235)
+        Me.pnlFillProfesional.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
         Me.pnlFillProfesional.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillProfesional.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillProfesional.Name = "pnlFillProfesional"
@@ -350,7 +367,8 @@ Partial Class HalamanDosen
         Me.pnlFillProfesional.TabIndex = 0
         'lblValProfesional
         '
-        Me.lblValProfesional.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValProfesional.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblValProfesional.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblValProfesional.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblValProfesional.Name = "lblValProfesional"
         Me.lblValProfesional.Location = New System.Drawing.Point(340, 68)
@@ -362,6 +380,8 @@ Partial Class HalamanDosen
         'lblProfesional
         '
         Me.lblProfesional.AutoSize = True
+        Me.lblProfesional.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblProfesional.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblProfesional.Location = New System.Drawing.Point(21, 68)
         Me.lblProfesional.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblProfesional.Name = "lblProfesional"
@@ -372,7 +392,8 @@ Partial Class HalamanDosen
         'lblKetTotal
         '
         Me.lblKetTotal.AutoSize = True
-        Me.lblKetTotal.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblKetTotal.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblKetTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.lblKetTotal.Location = New System.Drawing.Point(33, 646)
         Me.lblKetTotal.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblKetTotal.Name = "lblKetTotal"
@@ -383,7 +404,8 @@ Partial Class HalamanDosen
         'lblRataTotal
         '
         Me.lblRataTotal.AutoSize = True
-        Me.lblRataTotal.Font = New System.Drawing.Font("Microsoft Sans Serif", 14.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblRataTotal.Font = New System.Drawing.Font("Segoe UI", 14.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblRataTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
         Me.lblRataTotal.Location = New System.Drawing.Point(232, 637)
         Me.lblRataTotal.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblRataTotal.Name = "lblRataTotal"
@@ -394,8 +416,8 @@ Partial Class HalamanDosen
         'lblSkalaTotal
         '
         Me.lblSkalaTotal.AutoSize = True
-        Me.lblSkalaTotal.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblSkalaTotal.ForeColor = System.Drawing.SystemColors.GrayText
+        Me.lblSkalaTotal.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblSkalaTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblSkalaTotal.Location = New System.Drawing.Point(312, 646)
         Me.lblSkalaTotal.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
         Me.lblSkalaTotal.Name = "lblSkalaTotal"
@@ -405,42 +427,59 @@ Partial Class HalamanDosen
         '
         'btnDetail
         '
-        Me.btnDetail.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnDetail.BackColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
+        Me.btnDetail.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnDetail.FlatAppearance.BorderSize = 0
+        Me.btnDetail.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnDetail.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnDetail.ForeColor = System.Drawing.Color.White
         Me.btnDetail.Location = New System.Drawing.Point(818, 634)
         Me.btnDetail.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnDetail.Name = "btnDetail"
         Me.btnDetail.Size = New System.Drawing.Size(142, 49)
         Me.btnDetail.TabIndex = 9
         Me.btnDetail.Text = "Lihat detail"
-        Me.btnDetail.UseVisualStyleBackColor = True
+        Me.btnDetail.UseVisualStyleBackColor = False
         '
         'btnCetak
         '
-        Me.btnCetak.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnCetak.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(250, Byte), Integer))
+        Me.btnCetak.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnCetak.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(221, Byte), Integer), CType(CType(227, Byte), Integer), CType(CType(236, Byte), Integer))
+        Me.btnCetak.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnCetak.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnCetak.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
         Me.btnCetak.Location = New System.Drawing.Point(975, 634)
         Me.btnCetak.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnCetak.Name = "btnCetak"
         Me.btnCetak.Size = New System.Drawing.Size(142, 49)
         Me.btnCetak.TabIndex = 10
         Me.btnCetak.Text = "Cetak"
-        Me.btnCetak.UseVisualStyleBackColor = True
+        Me.btnCetak.UseVisualStyleBackColor = False
         '
         'btnKeluar
         '
-        Me.btnKeluar.Font = New System.Drawing.Font("Microsoft Sans Serif", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnKeluar.BackColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(62, Byte), Integer), CType(CType(62, Byte), Integer))
+        Me.btnKeluar.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnKeluar.FlatAppearance.BorderSize = 0
+        Me.btnKeluar.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnKeluar.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnKeluar.ForeColor = System.Drawing.Color.White
         Me.btnKeluar.Location = New System.Drawing.Point(1132, 634)
         Me.btnKeluar.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnKeluar.Name = "btnKeluar"
         Me.btnKeluar.Size = New System.Drawing.Size(150, 49)
         Me.btnKeluar.TabIndex = 11
         Me.btnKeluar.Text = "Keluar"
-        Me.btnKeluar.UseVisualStyleBackColor = True
+        Me.btnKeluar.UseVisualStyleBackColor = False
         '
         'HalamanDosen
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(9.0!, 20.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
+        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.ClientSize = New System.Drawing.Size(1326, 725)
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Controls.Add(Me.btnKeluar)
         Me.Controls.Add(Me.btnCetak)
         Me.Controls.Add(Me.btnDetail)

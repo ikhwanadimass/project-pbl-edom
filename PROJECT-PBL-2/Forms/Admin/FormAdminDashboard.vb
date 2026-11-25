@@ -7,9 +7,54 @@ Public Class FormAdminDashboard
     Private dataTableMhs As DataTable
 
     Private Sub FormAdminDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        TerapkanTemaFigma()
         InisialisasiCards()
         InisialisasiPieCharts()
         InisialisasiDataMahasiswaBelumIsi()
+    End Sub
+
+    Private Sub TerapkanTemaFigma()
+        Me.BackColor = ModTheme.ColorContentBg
+
+        For Each card In New Panel() {cardTotalMhs, cardSudah, cardBelum, cardAkses, panelTabelContainer}
+            card.BackColor = ModTheme.ColorCardBg
+            ModTheme.AttachCardBorder(card, ModTheme.ColorBorder)
+        Next
+
+        For Each lblTitle In New Label() {lblTotalMhsTitle, lblSudahTitle, lblBelumTitle, lblAksesTitle, lblCari}
+            lblTitle.ForeColor = ModTheme.ColorTextSecondary
+        Next
+
+        For Each lblVal In New Label() {lblTotalMhsVal, lblSudahVal, lblBelumVal, lblTabelTitle}
+            lblVal.ForeColor = ModTheme.ColorTextPrimary
+        Next
+
+        txtCari.ForeColor = ModTheme.ColorTextPrimary
+        txtCari.BorderStyle = BorderStyle.FixedSingle
+
+        ModTheme.StyleDataGridView(dgvBelumIsi)
+        colNIM.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
+        colNIM.DefaultCellStyle.ForeColor = ModTheme.ColorTextSecondary
+        colStatus.DefaultCellStyle.ForeColor = ModTheme.ColorDangerText
+        colStatus.DefaultCellStyle.BackColor = ModTheme.ColorDangerSoft
+        colStatus.DefaultCellStyle.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
+
+        For Each ch In New Chart() {chartTI, chartTMJ, chartTMD, chartRKS}
+            ch.BackColor = ModTheme.ColorCardBg
+            ch.BorderlineColor = ModTheme.ColorBorder
+            ch.BorderlineDashStyle = ChartDashStyle.Solid
+            ch.BorderlineWidth = 1
+            If ch.Titles.Count > 0 Then
+                ch.Titles(0).ForeColor = ModTheme.ColorTextPrimary
+                ch.Titles(0).Font = ModTheme.GetUiFont(9.5F, FontStyle.Bold)
+            End If
+            If ch.Legends.Count > 0 Then
+                ch.Legends(0).ForeColor = ModTheme.ColorTextSecondary
+                ch.Legends(0).Font = ModTheme.GetUiFont(7.75F, FontStyle.Regular)
+            End If
+        Next
+
+        ModTheme.ApplyFormThemeFonts(Me)
     End Sub
 
     Private Sub InisialisasiCards()
@@ -18,7 +63,7 @@ Public Class FormAdminDashboard
             lblAksesVal.ForeColor = ModTheme.ColorSuccess
         Else
             lblAksesVal.Text = "DITUTUP"
-            lblAksesVal.ForeColor = ModTheme.ColorDanger
+            lblAksesVal.ForeColor = ModTheme.ColorDangerText
         End If
     End Sub
 
@@ -27,11 +72,13 @@ Public Class FormAdminDashboard
         Dim series As New Series("Series_" & prodiName)
         series.ChartType = SeriesChartType.Pie
         series.IsValueShownAsLabel = True
+        series.Font = ModTheme.GetUiFont(8.0F, FontStyle.Bold)
+        series.LabelForeColor = Color.White
 
         Dim pointSudah As DataPoint = series.Points.Add(sudah)
         pointSudah.LegendText = "Sudah (" & sudah.ToString() & ")"
         pointSudah.Label = Math.Round((sudah / (sudah + belum)) * 100).ToString() & "%"
-        pointSudah.Color = ModTheme.ColorSuccess
+        pointSudah.Color = ModTheme.ColorPrimary
 
         Dim pointBelum As DataPoint = series.Points.Add(belum)
         pointBelum.LegendText = "Belum (" & belum.ToString() & ")"

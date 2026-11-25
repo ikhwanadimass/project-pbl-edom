@@ -103,7 +103,7 @@ Partial Class FormAdminRiwayatEdom
         '
         Me.lblSemesterFilter.AutoSize = True
         Me.lblSemesterFilter.Font = New System.Drawing.Font("Segoe UI Semibold", 8.5!, System.Drawing.FontStyle.Bold)
-        Me.lblSemesterFilter.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblSemesterFilter.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblSemesterFilter.Location = New System.Drawing.Point(3, 33)
         Me.lblSemesterFilter.Name = "lblSemesterFilter"
         Me.lblSemesterFilter.Size = New System.Drawing.Size(86, 15)
@@ -114,7 +114,7 @@ Partial Class FormAdminRiwayatEdom
         '
         Me.lblTreeTitle.AutoSize = True
         Me.lblTreeTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 11.0!, System.Drawing.FontStyle.Bold)
-        Me.lblTreeTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblTreeTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblTreeTitle.Location = New System.Drawing.Point(3, 7)
         Me.lblTreeTitle.Name = "lblTreeTitle"
         Me.lblTreeTitle.Size = New System.Drawing.Size(188, 20)
@@ -143,11 +143,11 @@ Partial Class FormAdminRiwayatEdom
         Me.dgvRiwayat.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgvRiwayat.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.colNIM, Me.colNamaMhs, Me.colProdi, Me.colKelas, Me.colStatus})
         DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle1.BackColor = System.Drawing.SystemColors.Window
+        DataGridViewCellStyle1.BackColor = System.Drawing.Color.White
         DataGridViewCellStyle1.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        DataGridViewCellStyle1.ForeColor = System.Drawing.SystemColors.ControlText
-        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(219, Byte), Integer), CType(CType(234, Byte), Integer), CType(CType(254, Byte), Integer))
-        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(30, Byte), Integer), CType(CType(41, Byte), Integer), CType(CType(59, Byte), Integer))
+        DataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
+        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.FromArgb(CType(CType(230, Byte), Integer), CType(CType(244, Byte), Integer), CType(CType(248, Byte), Integer))
+        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         DataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
         Me.dgvRiwayat.DefaultCellStyle = DataGridViewCellStyle1
         Me.dgvRiwayat.Dock = System.Windows.Forms.DockStyle.Fill
@@ -220,7 +220,7 @@ Partial Class FormAdminRiwayatEdom
         Me.lblCariRiwayat.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.lblCariRiwayat.AutoSize = True
         Me.lblCariRiwayat.Font = New System.Drawing.Font("Segoe UI", 9.0!)
-        Me.lblCariRiwayat.ForeColor = System.Drawing.Color.FromArgb(CType(CType(100, Byte), Integer), CType(CType(116, Byte), Integer), CType(CType(139, Byte), Integer))
+        Me.lblCariRiwayat.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblCariRiwayat.Location = New System.Drawing.Point(313, 21)
         Me.lblCariRiwayat.Name = "lblCariRiwayat"
         Me.lblCariRiwayat.Size = New System.Drawing.Size(89, 15)
@@ -231,7 +231,7 @@ Partial Class FormAdminRiwayatEdom
         '
         Me.lblStatusTerpilih.AutoSize = True
         Me.lblStatusTerpilih.Font = New System.Drawing.Font("Segoe UI", 8.5!)
-        Me.lblStatusTerpilih.ForeColor = System.Drawing.Color.FromArgb(CType(CType(37, Byte), Integer), CType(CType(99, Byte), Integer), CType(CType(235, Byte), Integer))
+        Me.lblStatusTerpilih.ForeColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
         Me.lblStatusTerpilih.Location = New System.Drawing.Point(4, 32)
         Me.lblStatusTerpilih.Name = "lblStatusTerpilih"
         Me.lblStatusTerpilih.Size = New System.Drawing.Size(188, 15)
@@ -242,7 +242,7 @@ Partial Class FormAdminRiwayatEdom
         '
         Me.lblDetailTitle.AutoSize = True
         Me.lblDetailTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 11.5!, System.Drawing.FontStyle.Bold)
-        Me.lblDetailTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(15, Byte), Integer), CType(CType(23, Byte), Integer), CType(CType(42, Byte), Integer))
+        Me.lblDetailTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.lblDetailTitle.Location = New System.Drawing.Point(3, 8)
         Me.lblDetailTitle.Name = "lblDetailTitle"
         Me.lblDetailTitle.Size = New System.Drawing.Size(235, 21)
@@ -253,7 +253,7 @@ Partial Class FormAdminRiwayatEdom
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(249, Byte), Integer))
+        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.ClientSize = New System.Drawing.Size(970, 600)
         Me.Controls.Add(Me.panelDetailCard)
         Me.Controls.Add(Me.panelFilterTree)

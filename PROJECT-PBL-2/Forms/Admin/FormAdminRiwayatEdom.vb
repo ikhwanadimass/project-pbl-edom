@@ -7,10 +7,37 @@ Public Class FormAdminRiwayatEdom
     Private currentSelectedFilter As String = "TI-3C"
 
     Private Sub FormAdminRiwayatEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        TerapkanTemaFigma()
         InisialisasiDataRiwayat()
         If cmbSemesterFilter.Items.Count > 0 Then
             cmbSemesterFilter.SelectedIndex = 0 ' Default: 2026/2027 - Ganjil (Sem 1, 3, 5, 7)
         End If
+    End Sub
+
+    Private Sub TerapkanTemaFigma()
+        Me.BackColor = ModTheme.ColorContentBg
+
+        panelFilterTree.BackColor = ModTheme.ColorCardBg
+        panelDetailCard.BackColor = ModTheme.ColorCardBg
+        ModTheme.AttachCardBorder(panelFilterTree, ModTheme.ColorBorder)
+        ModTheme.AttachCardBorder(panelDetailCard, ModTheme.ColorBorder)
+
+        lblTreeTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblDetailTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblSemesterFilter.ForeColor = ModTheme.ColorTextSecondary
+        lblCariRiwayat.ForeColor = ModTheme.ColorTextSecondary
+        lblStatusTerpilih.ForeColor = ModTheme.ColorPrimary
+
+        treeKategori.ForeColor = ModTheme.ColorTextPrimary
+        treeKategori.BackColor = ModTheme.ColorCardBg
+        txtCariRiwayat.ForeColor = ModTheme.ColorTextPrimary
+        txtCariRiwayat.BorderStyle = BorderStyle.FixedSingle
+
+        ModTheme.StyleDataGridView(dgvRiwayat)
+        colNIM.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
+        colNIM.DefaultCellStyle.ForeColor = ModTheme.ColorTextSecondary
+
+        ModTheme.ApplyFormThemeFonts(Me)
     End Sub
 
     ' Event saat pengguna mengganti filter Semester (Ganjil / Genap)
@@ -254,13 +281,15 @@ Public Class FormAdminRiwayatEdom
                 row("Status")
             )
 
-            ' Beri warna status: Hijau untuk "Sudah Mengisi", Merah untuk "Belum Mengisi"
+            ' Beri warna status sesuai badge Figma: Hijau lembut untuk "Sudah Mengisi", Merah lembut untuk "Belum Mengisi"
             If row("Status").ToString() = "Sudah Mengisi" Then
                 dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.ForeColor = ModTheme.ColorSuccess
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.Font = New Font(dgvRiwayat.Font, FontStyle.Bold)
+                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.BackColor = ModTheme.ColorSuccessSoft
+                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
             Else
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.ForeColor = ModTheme.ColorDanger
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.Font = New Font(dgvRiwayat.Font, FontStyle.Bold)
+                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.ForeColor = ModTheme.ColorDangerText
+                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.BackColor = ModTheme.ColorDangerSoft
+                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
             End If
         Next
     End Sub

@@ -7,21 +7,32 @@ Imports PROJECT_PBL_2.Modules
 
 Public Class FormLogin
 
-    Private ReadOnly colorPrimary As Color = Color.FromArgb(37, 99, 235)       ' #2563EB
-    Private ReadOnly colorPrimaryHover As Color = Color.FromArgb(29, 78, 216)  ' #1D4ED8
-    Private ReadOnly colorBorder As Color = Color.FromArgb(226, 232, 240)       ' #E2E8F0
-
     Private Sub FormLogin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         Me.StartPosition = FormStartPosition.CenterScreen
         Me.AcceptButton = btnLogin
+        Me.BackColor = ModTheme.ColorContentBg
+        pnlCard.BackColor = ModTheme.ColorCardBg
+        lblJudul.ForeColor = ModTheme.ColorPrimary
+        lblSubjudul.ForeColor = ModTheme.ColorTextSecondary
+        pnlDivider.BackColor = ModTheme.ColorBorder
+        lblIdentifier.ForeColor = ModTheme.ColorTextBody
+        lblPassword.ForeColor = ModTheme.ColorTextBody
+        txtIdentifier.ForeColor = ModTheme.ColorTextPrimary
+        txtPassword.ForeColor = ModTheme.ColorTextPrimary
+        chkShowPassword.ForeColor = ModTheme.ColorTextSecondary
+        ModTheme.StyleButtonPrimary(btnLogin)
+        ModTheme.ApplyFormThemeFonts(Me)
         txtPassword.UseSystemPasswordChar = True
         txtIdentifier.Focus()
     End Sub
 
     Private Sub pnlCard_Paint(sender As Object, e As PaintEventArgs) Handles pnlCard.Paint
-        ' Gambar border tipis halus 1px mengelilingi kartu login
-        Using pen As New Pen(colorBorder, 1)
+        ' Gambar border tipis halus 1px + aksen atas brand teal (#0C7D9E) sesuai tema Figma
+        Using pen As New Pen(ModTheme.ColorBorder, 1)
             e.Graphics.DrawRectangle(pen, 0, 0, pnlCard.Width - 1, pnlCard.Height - 1)
+        End Using
+        Using accentBrush As New SolidBrush(ModTheme.ColorPrimary)
+            e.Graphics.FillRectangle(accentBrush, 0, 0, pnlCard.Width, 4)
         End Using
     End Sub
 
@@ -30,11 +41,11 @@ Public Class FormLogin
     End Sub
 
     Private Sub btnLogin_MouseEnter(sender As Object, e As EventArgs) Handles btnLogin.MouseEnter
-        btnLogin.BackColor = colorPrimaryHover
+        btnLogin.BackColor = ModTheme.ColorPrimaryHover
     End Sub
 
     Private Sub btnLogin_MouseLeave(sender As Object, e As EventArgs) Handles btnLogin.MouseLeave
-        btnLogin.BackColor = colorPrimary
+        btnLogin.BackColor = ModTheme.ColorPrimary
     End Sub
 
     Private Async Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
