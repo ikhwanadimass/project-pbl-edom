@@ -346,6 +346,9 @@ def dashboard_admin(
 @router.get("/riwayat", summary="Riwayat progres pengisian EDOM mahasiswa per semester")
 def riwayat_admin(
     semester: Annotated[Semester | None, Query(description="Kosong = semester aktif")] = None,
+    prodi: str | None = Query(default=None, description="Filter kode Prodi (mis. TI, TMJ)"),
+    kelas: str | None = Query(default=None, description="Filter kode Kelas (mis. TI-3C)"),
+    q: str | None = Query(default=None, description="Pencarian NIM atau nama mahasiswa"),
     db: Session = Depends(get_db),
 ):
-    return riwayat_edom_admin(db, semester)
+    return riwayat_edom_admin(db, semester=semester, prodi=prodi, kelas=kelas, q=q)

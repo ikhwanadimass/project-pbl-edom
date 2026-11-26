@@ -280,12 +280,29 @@ def ringkasan_dashboard_admin(db: Session, semester: str | None = None) -> dict:
     }
 
 
-def riwayat_edom_admin(db: Session, semester: str | None = None) -> dict:
+def riwayat_edom_admin(
+    db: Session,
+    semester: str | None = None,
+    prodi: str | None = None,
+    kelas: str | None = None,
+    q: str | None = None,
+) -> dict:
     """Daftar progres pengisian EDOM seluruh mahasiswa untuk satu semester."""
     target_semester, penugasan_per_kelas, eval_per_nim, mhs_rows = _kumpulkan_progres_mahasiswa(db, semester)
 
+    prodi_filter = prodi.strip().upper() if prodi and prodi.strip() else None
+    kelas_filter = kelas.strip().upper() if kelas and kelas.strip() else None
+    keyword = q.strip().lower() if q and q.strip() else None
+
     mahasiswa: list[dict] = []
     for nim, nama, kelas_kode, semester_ke, prodi_kode, prodi_nama, prodi_jenjang in mhs_rows:
+        if prodi_filter and prodi_kode.upper() != prodi_filter:
+            continue
+        if kelas_filter and kelas_kode.upper() != kelas_filter:
+            continue
+        if keyword and keyword not in nim.lower() and keyword not in nama.lower():
+            continue
+
         kelas_pids = penugasan_per_kelas.get(kelas_kode, set())
         total_penugasan = len(kelas_pids)
         terisi = len(eval_per_nim.get(nim, set()) & kelas_pids) if total_penugasan else 0

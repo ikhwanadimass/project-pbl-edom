@@ -1,37 +1,11 @@
-import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
-from sqlalchemy.orm import sessionmaker
 
-from app.database import get_db, make_engine
-from app.main import app
-from app.models import Base, Mahasiswa, Penugasan
+from app.models import Mahasiswa, Penugasan
 from app.security import create_access_token
-from app.seed import seed_all
 
 ADMIN = {"X-API-Key": "dev-admin-key"}
 SEM = "2026/2027-Ganjil"
-
-
-@pytest.fixture()
-def env():
-    engine = make_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    with Session() as s:
-        seed_all(s)
-
-    def override():
-        db = Session()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app), Session
-    app.dependency_overrides.clear()
-    engine.dispose()
 
 
 def _submit_evaluasi(client: TestClient, pid: int, nim: str, nilai: int = 3) -> None:
@@ -132,3 +106,48 @@ def test_riwayat_transisi_belum_sebagian_lengkap(env):
     assert by_nim_genap["2507411056"]["terisi"] == 0
     assert by_nim_genap["2507411056"]["total_penugasan"] == 0
     assert by_nim_genap["2507411056"]["status"] == "Belum (0/0)"
+
+
+def test_riwayat_filter_server_side_prodi_kelas_dan_q(env):
+    client, _ = env
+
+    # Filter prodi (case-insensitive)
+    res_prodi = client.get("/admin/riwayat", headers=ADMIN, params={"semester": SEM, "prodi": "tmj"})
+    assert res_prodi.status_code == 200
+    mhs_prodi = res_prodi.json()["mahasiswa"]
+    assert len(mhs_prodi) > 0
+    assert all(m["prodi_kode"] == "TMJ" for m in mhs_prodi)
+
+    # Filter kelas (case-insensitive)
+    res_kelas = client.get("/admin/riwayat", headers=ADMIN, params={"semester": SEM, "kelas": "ti-3c"})
+    assert res_kelas.status_code == 200
+    mhs_kelas = res_kelas.json()["mahasiswa"]
+    assert len(mhs_kelas) > 0
+    assert all(m["kelas"] == "TI-3C" for m in mhs_kelas)
+
+    # Filter q berdasarkan nama (case-insensitive substring)
+    res_q_nama = client.get("/admin/riwayat", headers=ADMIN, params={"semester": SEM, "q": "danar"})
+    assert res_q_nama.status_code == 200
+    mhs_q_nama = res_q_nama.json()["mahasiswa"]
+    assert len(mhs_q_nama) == 1
+    assert mhs_q_nama[0]["nim"] == "2507411056"
+
+    # Filter q berdasarkan NIM + kombinasi kelas
+    res_q_nim = client.get(
+        "/admin/riwayat",
+        headers=ADMIN,
+        params={"semester": SEM, "kelas": "TI-3C", "q": "2507411056"},
+    )
+    assert res_q_nim.status_code == 200
+    mhs_q_nim = res_q_nim.json()["mahasiswa"]
+    assert len(mhs_q_nim) == 1
+    assert mhs_q_nim[0]["nim"] == "2507411056"
+
+    # Kombinasi yang tidak cocok mengembalikan daftar kosong
+    res_empty = client.get(
+        "/admin/riwayat",
+        headers=ADMIN,
+        params={"semester": SEM, "prodi": "RKS", "q": "Danar"},
+    )
+    assert res_empty.status_code == 200
+    assert res_empty.json()["mahasiswa"] == []

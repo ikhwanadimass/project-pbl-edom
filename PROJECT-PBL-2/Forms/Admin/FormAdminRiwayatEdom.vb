@@ -4,17 +4,28 @@ Imports PROJECT_PBL_2.Modules
 Public Class FormAdminRiwayatEdom
     Inherits System.Windows.Forms.Form
 
-    Private Const AdminApiKey As String = "dev-admin-key"
     Private dtRiwayat As DataTable
-    Private currentFilter As New TreeFilter("ALL", "")
+    Private currentFilter As New TreeFilter(TreeFilterKind.All, "")
     Private currentSelectedLabel As String = "Teknik Informatika dan Komputer"
     Private _isInitializing As Boolean = False
 
+    Private Enum TreeFilterKind
+        All
+        Prodi
+        Kelas
+    End Enum
+
+    Private Enum StatusKategoriKind
+        Lengkap
+        Sebagian
+        Belum
+    End Enum
+
     Private Class TreeFilter
-        Public ReadOnly Property Kind As String
+        Public ReadOnly Property Kind As TreeFilterKind
         Public ReadOnly Property Value As String
 
-        Public Sub New(kind As String, value As String)
+        Public Sub New(kind As TreeFilterKind, value As String)
             Me.Kind = kind
             Me.Value = value
         End Sub
@@ -33,13 +44,13 @@ Public Class FormAdminRiwayatEdom
     Private Async Sub FormAdminRiwayatEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TerapkanTemaFigma()
         InisialisasiTabelRiwayat()
-        ApiService.SetApiKey(AdminApiKey)
+        AdminApiHelper.AktifkanApiKey()
         Await MuatMasterDataAsync()
         Await MuatRiwayatAsync()
     End Sub
 
     Private Sub FormAdminRiwayatEdom_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
-        ApiService.SetApiKey(Nothing)
+        AdminApiHelper.NonaktifkanApiKey()
     End Sub
 
     Private Sub TerapkanTemaFigma()
@@ -75,10 +86,18 @@ Public Class FormAdminRiwayatEdom
         dtRiwayat.Columns.Add("Prodi", GetType(String))
         dtRiwayat.Columns.Add("ProdiKode", GetType(String))
         dtRiwayat.Columns.Add("Kelas", GetType(String))
-        dtRiwayat.Columns.Add("StatusKategori", GetType(String))
+        dtRiwayat.Columns.Add("StatusKategori", GetType(StatusKategoriKind))
         dtRiwayat.Columns.Add("Status", GetType(String))
         dgvRiwayat.Rows.Clear()
     End Sub
+
+    Private Shared Function ParseStatusKategori(raw As String) As StatusKategoriKind
+        Dim parsed As StatusKategoriKind
+        If [Enum].TryParse(raw, ignoreCase:=True, result:=parsed) Then
+            Return parsed
+        End If
+        Return StatusKategoriKind.Belum
+    End Function
 
     Private Async Function MuatMasterDataAsync() As Task
         _isInitializing = True
@@ -109,7 +128,7 @@ Public Class FormAdminRiwayatEdom
 
             MuatPohonDinamis(TryCast(root("prodi"), JArray), TryCast(root("kelas"), JArray))
         Catch ex As Exception
-            TampilkanErrorApi("memuat data master", ex)
+            AdminApiHelper.TampilkanError("Gagal memuat data master", ex)
         Finally
             _isInitializing = False
         End Try
@@ -119,20 +138,11 @@ Public Class FormAdminRiwayatEdom
         Return If(String.IsNullOrWhiteSpace(jenjang), nama, nama & " " & jenjang)
     End Function
 
-    Private Shared Sub TampilkanErrorApi(konteks As String, ex As Exception)
-        Dim apiEx = TryCast(ex, ApiService.ApiException)
-        If apiEx IsNot Nothing Then
-            MessageBox.Show("Gagal " & konteks & ": " & apiEx.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        Else
-            MessageBox.Show("Gagal " & konteks & ": " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
-        End If
-    End Sub
-
     Private Sub MuatPohonDinamis(prodiArr As JArray, kelasArr As JArray)
         treeKategori.Nodes.Clear()
 
         Dim rootNode As TreeNode = treeKategori.Nodes.Add("Teknik Informatika dan Komputer")
-        rootNode.Tag = New TreeFilter("ALL", "")
+        rootNode.Tag = New TreeFilter(TreeFilterKind.All, "")
 
         Dim kelasByProdi As New Dictionary(Of String, List(Of String))(StringComparer.OrdinalIgnoreCase)
         If kelasArr IsNot Nothing Then
@@ -159,12 +169,12 @@ Public Class FormAdminRiwayatEdom
                 Dim displayProdi As String = FormatProdiDisplay(prodiNama, jenjang)
 
                 Dim nodeProdi As TreeNode = rootNode.Nodes.Add(displayProdi)
-                nodeProdi.Tag = New TreeFilter("PRODI", prodiKode)
+                nodeProdi.Tag = New TreeFilter(TreeFilterKind.Prodi, prodiKode)
 
                 If kelasByProdi.ContainsKey(prodiKode) Then
                     For Each kelasKode In kelasByProdi(prodiKode)
                         Dim nodeKelas As TreeNode = nodeProdi.Nodes.Add(kelasKode)
-                        nodeKelas.Tag = New TreeFilter("KELAS", kelasKode)
+                        nodeKelas.Tag = New TreeFilter(TreeFilterKind.Kelas, kelasKode)
 
                         If String.Equals(kelasKode, "TI-3C", StringComparison.OrdinalIgnoreCase) Then
                             defaultSelectNode = nodeKelas
@@ -179,7 +189,7 @@ Public Class FormAdminRiwayatEdom
 
         treeKategori.ExpandAll()
         treeKategori.SelectedNode = defaultSelectNode
-        currentFilter = If(TryCast(defaultSelectNode.Tag, TreeFilter), New TreeFilter("ALL", ""))
+        currentFilter = If(TryCast(defaultSelectNode.Tag, TreeFilter), New TreeFilter(TreeFilterKind.All, ""))
         currentSelectedLabel = defaultSelectNode.Text
         PerbaruiLabelStatusTerpilih()
     End Sub
@@ -205,6 +215,7 @@ Public Class FormAdminRiwayatEdom
                     Dim prodiNama As String = If(item("prodi_nama")?.ToString(), "")
                     Dim prodiJenjang As String = If(item("prodi_jenjang")?.ToString(), "")
                     Dim prodiDisplay As String = FormatProdiDisplay(prodiNama, prodiJenjang)
+                    Dim statusKategori As StatusKategoriKind = ParseStatusKategori(If(item("status_kategori")?.ToString(), ""))
 
                     dtRiwayat.Rows.Add(
                         If(item("nim")?.ToString(), ""),
@@ -212,7 +223,7 @@ Public Class FormAdminRiwayatEdom
                         prodiDisplay,
                         If(item("prodi_kode")?.ToString(), ""),
                         If(item("kelas")?.ToString(), ""),
-                        If(item("status_kategori")?.ToString(), "Belum"),
+                        statusKategori,
                         If(item("status")?.ToString(), "Belum (0/0)")
                     )
                 Next
@@ -221,7 +232,7 @@ Public Class FormAdminRiwayatEdom
             PerbaruiLabelStatusTerpilih()
             TampilkanData()
         Catch ex As Exception
-            TampilkanErrorApi("memuat riwayat EDOM", ex)
+            AdminApiHelper.TampilkanError("Gagal memuat riwayat EDOM", ex)
         End Try
     End Function
 
@@ -237,7 +248,7 @@ Public Class FormAdminRiwayatEdom
 
     Private Sub treeKategori_AfterSelect(sender As Object, e As TreeViewEventArgs) Handles treeKategori.AfterSelect
         If e.Node IsNot Nothing Then
-            currentFilter = If(TryCast(e.Node.Tag, TreeFilter), New TreeFilter("ALL", ""))
+            currentFilter = If(TryCast(e.Node.Tag, TreeFilter), New TreeFilter(TreeFilterKind.All, ""))
             currentSelectedLabel = e.Node.Text
             PerbaruiLabelStatusTerpilih()
             TampilkanData()
@@ -257,13 +268,14 @@ Public Class FormAdminRiwayatEdom
 
         For Each row As DataRow In dtRiwayat.Rows
             Dim lolosTreeNode As Boolean = False
-            If currentFilter.Kind = "ALL" Then
-                lolosTreeNode = True
-            ElseIf currentFilter.Kind = "PRODI" Then
-                lolosTreeNode = String.Equals(row("ProdiKode").ToString(), currentFilter.Value, StringComparison.OrdinalIgnoreCase)
-            ElseIf currentFilter.Kind = "KELAS" Then
-                lolosTreeNode = String.Equals(row("Kelas").ToString(), currentFilter.Value, StringComparison.OrdinalIgnoreCase)
-            End If
+            Select Case currentFilter.Kind
+                Case TreeFilterKind.All
+                    lolosTreeNode = True
+                Case TreeFilterKind.Prodi
+                    lolosTreeNode = String.Equals(row("ProdiKode").ToString(), currentFilter.Value, StringComparison.OrdinalIgnoreCase)
+                Case TreeFilterKind.Kelas
+                    lolosTreeNode = String.Equals(row("Kelas").ToString(), currentFilter.Value, StringComparison.OrdinalIgnoreCase)
+            End Select
 
             If Not lolosTreeNode Then Continue For
 
@@ -276,7 +288,7 @@ Public Class FormAdminRiwayatEdom
             End If
 
             Dim statusText As String = row("Status").ToString()
-            Dim statusKategori As String = row("StatusKategori").ToString()
+            Dim statusKategori As StatusKategoriKind = DirectCast(row("StatusKategori"), StatusKategoriKind)
 
             Dim rowIndex As Integer = dgvRiwayat.Rows.Add(
                 row("NIM"),
@@ -289,16 +301,17 @@ Public Class FormAdminRiwayatEdom
             Dim statusCell = dgvRiwayat.Rows(rowIndex).Cells("colStatus")
             statusCell.Style.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
 
-            If String.Equals(statusKategori, "Lengkap", StringComparison.OrdinalIgnoreCase) Then
-                statusCell.Style.ForeColor = ModTheme.ColorSuccess
-                statusCell.Style.BackColor = ModTheme.ColorSuccessSoft
-            ElseIf String.Equals(statusKategori, "Sebagian", StringComparison.OrdinalIgnoreCase) Then
-                statusCell.Style.ForeColor = ModTheme.ColorWarningText
-                statusCell.Style.BackColor = ModTheme.ColorWarningSoft
-            Else
-                statusCell.Style.ForeColor = ModTheme.ColorDangerText
-                statusCell.Style.BackColor = ModTheme.ColorDangerSoft
-            End If
+            Select Case statusKategori
+                Case StatusKategoriKind.Lengkap
+                    statusCell.Style.ForeColor = ModTheme.ColorSuccess
+                    statusCell.Style.BackColor = ModTheme.ColorSuccessSoft
+                Case StatusKategoriKind.Sebagian
+                    statusCell.Style.ForeColor = ModTheme.ColorWarningText
+                    statusCell.Style.BackColor = ModTheme.ColorWarningSoft
+                Case Else
+                    statusCell.Style.ForeColor = ModTheme.ColorDangerText
+                    statusCell.Style.BackColor = ModTheme.ColorDangerSoft
+            End Select
         Next
     End Sub
 
