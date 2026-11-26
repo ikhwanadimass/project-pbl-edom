@@ -25,9 +25,6 @@ Namespace Forms.Mahasiswa
         Friend WithEvents tabPedagogik As System.Windows.Forms.TabPage
         Friend WithEvents tabKepribadian As System.Windows.Forms.TabPage
         Friend WithEvents tabSosial As System.Windows.Forms.TabPage
-        Friend WithEvents pnlSaranCard As System.Windows.Forms.Panel
-        Friend WithEvents lblSaranTitle As System.Windows.Forms.Label
-        Friend WithEvents txtSaran As System.Windows.Forms.TextBox
         Friend WithEvents pnlBottomBar As System.Windows.Forms.Panel
         Friend WithEvents btnBatal As System.Windows.Forms.Button
         Friend WithEvents btnSimpan As System.Windows.Forms.Button
@@ -52,9 +49,6 @@ Namespace Forms.Mahasiswa
             Me.flowKepribadian = New System.Windows.Forms.FlowLayoutPanel()
             Me.tabSosial = New System.Windows.Forms.TabPage()
             Me.flowSosial = New System.Windows.Forms.FlowLayoutPanel()
-            Me.pnlSaranCard = New System.Windows.Forms.Panel()
-            Me.txtSaran = New System.Windows.Forms.TextBox()
-            Me.lblSaranTitle = New System.Windows.Forms.Label()
             Me.pnlBottomBar = New System.Windows.Forms.Panel()
             Me.lblProgressCounter = New System.Windows.Forms.Label()
             Me.btnSimpan = New System.Windows.Forms.Button()
@@ -65,7 +59,6 @@ Namespace Forms.Mahasiswa
             Me.tabPedagogik.SuspendLayout()
             Me.tabKepribadian.SuspendLayout()
             Me.tabSosial.SuspendLayout()
-            Me.pnlSaranCard.SuspendLayout()
             Me.pnlBottomBar.SuspendLayout()
             Me.SuspendLayout()
             '
@@ -131,7 +124,7 @@ Namespace Forms.Mahasiswa
             Me.tabKompetensi.Location = New System.Drawing.Point(24, 92)
             Me.tabKompetensi.Name = "tabKompetensi"
             Me.tabKompetensi.SelectedIndex = 0
-            Me.tabKompetensi.Size = New System.Drawing.Size(1032, 464)
+            Me.tabKompetensi.Size = New System.Drawing.Size(1032, 552)
             Me.tabKompetensi.SizeMode = System.Windows.Forms.TabSizeMode.Fixed
             Me.tabKompetensi.TabIndex = 1
             '
@@ -142,7 +135,7 @@ Namespace Forms.Mahasiswa
             Me.tabProfesional.Location = New System.Drawing.Point(4, 40)
             Me.tabProfesional.Name = "tabProfesional"
             Me.tabProfesional.Padding = New System.Windows.Forms.Padding(12)
-            Me.tabProfesional.Size = New System.Drawing.Size(1024, 420)
+            Me.tabProfesional.Size = New System.Drawing.Size(1024, 508)
             Me.tabProfesional.TabIndex = 0
             Me.tabProfesional.Text = "1. Professional"
             '
@@ -153,7 +146,7 @@ Namespace Forms.Mahasiswa
             Me.flowProfesional.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
             Me.flowProfesional.Location = New System.Drawing.Point(12, 12)
             Me.flowProfesional.Name = "flowProfesional"
-            Me.flowProfesional.Size = New System.Drawing.Size(1000, 396)
+            Me.flowProfesional.Size = New System.Drawing.Size(1000, 484)
             Me.flowProfesional.TabIndex = 0
             Me.flowProfesional.WrapContents = False
             '
@@ -164,7 +157,7 @@ Namespace Forms.Mahasiswa
             Me.tabPedagogik.Location = New System.Drawing.Point(4, 40)
             Me.tabPedagogik.Name = "tabPedagogik"
             Me.tabPedagogik.Padding = New System.Windows.Forms.Padding(12)
-            Me.tabPedagogik.Size = New System.Drawing.Size(1024, 420)
+            Me.tabPedagogik.Size = New System.Drawing.Size(1024, 508)
             Me.tabPedagogik.TabIndex = 1
             Me.tabPedagogik.Text = "2. Pedagogik"
             '
@@ -175,7 +168,7 @@ Namespace Forms.Mahasiswa
             Me.flowPedagogik.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
             Me.flowPedagogik.Location = New System.Drawing.Point(12, 12)
             Me.flowPedagogik.Name = "flowPedagogik"
-            Me.flowPedagogik.Size = New System.Drawing.Size(1000, 396)
+            Me.flowPedagogik.Size = New System.Drawing.Size(1000, 484)
             Me.flowPedagogik.TabIndex = 1
             Me.flowPedagogik.WrapContents = False
             '
@@ -186,7 +179,7 @@ Namespace Forms.Mahasiswa
             Me.tabKepribadian.Location = New System.Drawing.Point(4, 40)
             Me.tabKepribadian.Name = "tabKepribadian"
             Me.tabKepribadian.Padding = New System.Windows.Forms.Padding(12)
-            Me.tabKepribadian.Size = New System.Drawing.Size(1024, 420)
+            Me.tabKepribadian.Size = New System.Drawing.Size(1024, 508)
             Me.tabKepribadian.TabIndex = 2
             Me.tabKepribadian.Text = "3. Kepribadian"
             '
@@ -197,7 +190,7 @@ Namespace Forms.Mahasiswa
             Me.flowKepribadian.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
             Me.flowKepribadian.Location = New System.Drawing.Point(12, 12)
             Me.flowKepribadian.Name = "flowKepribadian"
-            Me.flowKepribadian.Size = New System.Drawing.Size(1000, 396)
+            Me.flowKepribadian.Size = New System.Drawing.Size(1000, 484)
             Me.flowKepribadian.TabIndex = 1
             Me.flowKepribadian.WrapContents = False
             '
@@ -208,7 +201,7 @@ Namespace Forms.Mahasiswa
             Me.tabSosial.Location = New System.Drawing.Point(4, 40)
             Me.tabSosial.Name = "tabSosial"
             Me.tabSosial.Padding = New System.Windows.Forms.Padding(12)
-            Me.tabSosial.Size = New System.Drawing.Size(1024, 420)
+            Me.tabSosial.Size = New System.Drawing.Size(1024, 508)
             Me.tabSosial.TabIndex = 3
             Me.tabSosial.Text = "4. Sosial"
             '
@@ -219,46 +212,9 @@ Namespace Forms.Mahasiswa
             Me.flowSosial.FlowDirection = System.Windows.Forms.FlowDirection.TopDown
             Me.flowSosial.Location = New System.Drawing.Point(12, 12)
             Me.flowSosial.Name = "flowSosial"
-            Me.flowSosial.Size = New System.Drawing.Size(1000, 396)
+            Me.flowSosial.Size = New System.Drawing.Size(1000, 484)
             Me.flowSosial.TabIndex = 1
             Me.flowSosial.WrapContents = False
-            '
-            'pnlSaranCard
-            '
-            Me.pnlSaranCard.Anchor = CType(((System.Windows.Forms.AnchorStyles.Bottom Or System.Windows.Forms.AnchorStyles.Left) _
-            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-            Me.pnlSaranCard.BackColor = System.Drawing.Color.White
-            Me.pnlSaranCard.Controls.Add(Me.txtSaran)
-            Me.pnlSaranCard.Controls.Add(Me.lblSaranTitle)
-            Me.pnlSaranCard.Location = New System.Drawing.Point(24, 566)
-            Me.pnlSaranCard.Name = "pnlSaranCard"
-            Me.pnlSaranCard.Padding = New System.Windows.Forms.Padding(16, 10, 16, 10)
-            Me.pnlSaranCard.Size = New System.Drawing.Size(1032, 85)
-            Me.pnlSaranCard.TabIndex = 2
-            '
-            'txtSaran
-            '
-            Me.txtSaran.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) _
-            Or System.Windows.Forms.AnchorStyles.Left) _
-            Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
-            Me.txtSaran.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.txtSaran.Location = New System.Drawing.Point(16, 30)
-            Me.txtSaran.Multiline = True
-            Me.txtSaran.Name = "txtSaran"
-            Me.txtSaran.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
-            Me.txtSaran.Size = New System.Drawing.Size(1000, 45)
-            Me.txtSaran.TabIndex = 1
-            '
-            'lblSaranTitle
-            '
-            Me.lblSaranTitle.AutoSize = True
-            Me.lblSaranTitle.Font = New System.Drawing.Font("Segoe UI", 8.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-            Me.lblSaranTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-            Me.lblSaranTitle.Location = New System.Drawing.Point(14, 10)
-            Me.lblSaranTitle.Name = "lblSaranTitle"
-            Me.lblSaranTitle.Size = New System.Drawing.Size(430, 23)
-            Me.lblSaranTitle.TabIndex = 0
-            Me.lblSaranTitle.Text = "Kritik, Saran, atau Masukan untuk Dosen (Opsional):"
             '
             'pnlBottomBar
             '
@@ -271,7 +227,7 @@ Namespace Forms.Mahasiswa
             Me.pnlBottomBar.Name = "pnlBottomBar"
             Me.pnlBottomBar.Padding = New System.Windows.Forms.Padding(24, 12, 24, 12)
             Me.pnlBottomBar.Size = New System.Drawing.Size(1080, 60)
-            Me.pnlBottomBar.TabIndex = 3
+            Me.pnlBottomBar.TabIndex = 2
             '
             'lblProgressCounter
             '
@@ -321,7 +277,6 @@ Namespace Forms.Mahasiswa
             Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
             Me.ClientSize = New System.Drawing.Size(1080, 720)
             Me.Controls.Add(Me.pnlBottomBar)
-            Me.Controls.Add(Me.pnlSaranCard)
             Me.Controls.Add(Me.tabKompetensi)
             Me.Controls.Add(Me.pnlHeader)
             Me.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
@@ -336,8 +291,6 @@ Namespace Forms.Mahasiswa
             Me.tabPedagogik.ResumeLayout(False)
             Me.tabKepribadian.ResumeLayout(False)
             Me.tabSosial.ResumeLayout(False)
-            Me.pnlSaranCard.ResumeLayout(False)
-            Me.pnlSaranCard.PerformLayout()
             Me.pnlBottomBar.ResumeLayout(False)
             Me.pnlBottomBar.PerformLayout()
             Me.ResumeLayout(False)

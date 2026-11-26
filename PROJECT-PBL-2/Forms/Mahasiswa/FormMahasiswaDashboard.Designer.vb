@@ -59,7 +59,6 @@ Namespace Forms.Mahasiswa
             Me.colDosen = New System.Windows.Forms.DataGridViewTextBoxColumn()
             Me.colStatus = New System.Windows.Forms.DataGridViewTextBoxColumn()
             Me.colAksi = New System.Windows.Forms.DataGridViewButtonColumn()
-            Me.btnLogout = New System.Windows.Forms.Button()
             Me.pnlPeriodeInfo = New System.Windows.Forms.Panel()
             Me.lblTanggalPengisian = New System.Windows.Forms.Label()
             Me.pnlTopHeader.SuspendLayout()
@@ -75,7 +74,6 @@ Namespace Forms.Mahasiswa
             Me.pnlTopHeader.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) _
                 Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.pnlTopHeader.BackColor = System.Drawing.Color.White
-            Me.pnlTopHeader.Controls.Add(Me.btnLogout)
             Me.pnlTopHeader.Controls.Add(Me.btnLogout)
             Me.pnlTopHeader.Controls.Add(Me.lblInfoHariIni)
             Me.pnlTopHeader.Controls.Add(Me.lblSubHeader)

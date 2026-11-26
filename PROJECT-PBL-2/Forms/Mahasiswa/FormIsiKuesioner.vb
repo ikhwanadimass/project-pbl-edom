@@ -61,7 +61,6 @@ Namespace Forms.Mahasiswa
                 lblTitle.Text = "Riwayat / Review Evaluasi Dosen (Read-Only)"
                 btnSimpan.Visible = False
                 btnBatal.Text = "Tutup"
-                txtSaran.ReadOnly = True
             End If
 
             Try
@@ -84,18 +83,13 @@ Namespace Forms.Mahasiswa
 
             pnlHeader.BackColor = ModTheme.ColorHeader
             pnlBottomBar.BackColor = ModTheme.ColorHeader
-            pnlSaranCard.BackColor = ModTheme.ColorCardBg
 
             ModTheme.AttachBottomBorder(pnlHeader, ModTheme.ColorBorder, 1)
             ModTheme.AttachTopBorder(pnlBottomBar, ModTheme.ColorBorder, 1)
-            ModTheme.AttachCardBorder(pnlSaranCard, ModTheme.ColorBorder)
 
             lblTitle.ForeColor = ModTheme.ColorTextPrimary
             lblDosenInfo.ForeColor = ModTheme.ColorPrimary
             lblMatkulInfo.ForeColor = ModTheme.ColorTextSecondary
-            lblSaranTitle.ForeColor = ModTheme.ColorTextBody
-            txtSaran.ForeColor = ModTheme.ColorTextPrimary
-            txtSaran.BorderStyle = BorderStyle.FixedSingle
 
             ModTheme.StyleButtonPrimary(btnSimpan)
             ModTheme.StyleButtonSecondary(btnBatal)
@@ -169,8 +163,6 @@ Namespace Forms.Mahasiswa
             Dim obj = JObject.Parse(json)
 
             ParseSkalaFromApi(obj("skala"))
-            txtSaran.Text = If(obj("saran"), "").ToString()
-
             listPertanyaan.Clear()
             Dim jawabanArr = obj("jawaban")
             For Each j In jawabanArr
@@ -411,7 +403,6 @@ Namespace Forms.Mahasiswa
 
                 Dim payload As New JObject(
                     New JProperty("nim", nim),
-                    New JProperty("saran", txtSaran.Text.Trim()),
                     New JProperty("jawaban", jawabanList)
                 )
 
