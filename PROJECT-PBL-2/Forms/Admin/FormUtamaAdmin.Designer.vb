@@ -22,6 +22,7 @@ Partial Class FormUtamaAdmin
         Me.btnLogout = New System.Windows.Forms.Button()
         Me.panelNavMenu = New System.Windows.Forms.Panel()
         Me.btnRiwayat = New System.Windows.Forms.Button()
+        Me.btnKelolaPertanyaan = New System.Windows.Forms.Button()
         Me.btnKelolaEdom = New System.Windows.Forms.Button()
         Me.btnDashboard = New System.Windows.Forms.Button()
         Me.panelBrand = New System.Windows.Forms.Panel()
@@ -85,6 +86,7 @@ Partial Class FormUtamaAdmin
         'panelNavMenu
         '
         Me.panelNavMenu.Controls.Add(Me.btnRiwayat)
+        Me.panelNavMenu.Controls.Add(Me.btnKelolaPertanyaan)
         Me.panelNavMenu.Controls.Add(Me.btnKelolaEdom)
         Me.panelNavMenu.Controls.Add(Me.btnDashboard)
         Me.panelNavMenu.Dock = System.Windows.Forms.DockStyle.Fill
@@ -129,6 +131,24 @@ Partial Class FormUtamaAdmin
         Me.btnKelolaEdom.Text = "  📝   Kelola EDOM"
         Me.btnKelolaEdom.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
         Me.btnKelolaEdom.UseVisualStyleBackColor = False
+        '
+        'btnKelolaPertanyaan
+        '
+        Me.btnKelolaPertanyaan.BackColor = System.Drawing.Color.Transparent
+        Me.btnKelolaPertanyaan.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnKelolaPertanyaan.Dock = System.Windows.Forms.DockStyle.Top
+        Me.btnKelolaPertanyaan.FlatAppearance.BorderSize = 0
+        Me.btnKelolaPertanyaan.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.btnKelolaPertanyaan.Font = New System.Drawing.Font("Segoe UI Semibold", 9.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.btnKelolaPertanyaan.ForeColor = System.Drawing.Color.FromArgb(CType(CType(230, Byte), Integer), CType(CType(244, Byte), Integer), CType(CType(248, Byte), Integer))
+        Me.btnKelolaPertanyaan.Location = New System.Drawing.Point(10, 111)
+        Me.btnKelolaPertanyaan.Margin = New System.Windows.Forms.Padding(0, 8, 0, 8)
+        Me.btnKelolaPertanyaan.Name = "btnKelolaPertanyaan"
+        Me.btnKelolaPertanyaan.Size = New System.Drawing.Size(210, 44)
+        Me.btnKelolaPertanyaan.TabIndex = 2
+        Me.btnKelolaPertanyaan.Text = "  📋   Kelola Pertanyaan"
+        Me.btnKelolaPertanyaan.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.btnKelolaPertanyaan.UseVisualStyleBackColor = False
         '
         'btnRiwayat
         '
@@ -250,6 +270,7 @@ Partial Class FormUtamaAdmin
     Friend WithEvents panelNavMenu As System.Windows.Forms.Panel
     Friend WithEvents btnDashboard As System.Windows.Forms.Button
     Friend WithEvents btnKelolaEdom As System.Windows.Forms.Button
+    Friend WithEvents btnKelolaPertanyaan As System.Windows.Forms.Button
     Friend WithEvents btnRiwayat As System.Windows.Forms.Button
     Friend WithEvents panelNavBottom As System.Windows.Forms.Panel
     Friend WithEvents btnLogout As System.Windows.Forms.Button
