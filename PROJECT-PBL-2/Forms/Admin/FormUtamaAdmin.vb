@@ -5,6 +5,7 @@ Public Class FormUtamaAdmin
 
     Private currentChildForm As Form = Nothing
     Private currentNavButton As Button = Nothing
+    Private _isLoggingOut As Boolean = False
 
     Private Sub FormUtamaAdmin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         If Not String.Equals(ModSession.Role, "admin", StringComparison.OrdinalIgnoreCase) Then
@@ -13,9 +14,8 @@ Public Class FormUtamaAdmin
                 "Akses Ditolak",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning)
-            Me.Hide()
-            Dim formLogin As New FormLogin()
-            formLogin.Show()
+            _isLoggingOut = True
+            ModSession.LogoutToLogin(Me)
             Return
         End If
 
@@ -135,20 +135,15 @@ Public Class FormUtamaAdmin
             MessageBoxIcon.Question)
 
         If dialogResult = DialogResult.Yes Then
-            ModSession.CurrentUser = ""
-            ModSession.Token = ""
-            ModSession.Role = ""
-            ModSession.UserId = ""
-            ApiService.SetToken(Nothing)
-            ApiService.SetApiKey(Nothing)
-            Me.Hide()
-            Dim formLogin As New FormLogin()
-            formLogin.Show()
+            _isLoggingOut = True
+            ModSession.LogoutToLogin(Me)
         End If
     End Sub
 
     Private Sub FormUtamaAdmin_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
-        Application.Exit()
+        If Not _isLoggingOut Then
+            Application.Exit()
+        End If
     End Sub
 
 End Class

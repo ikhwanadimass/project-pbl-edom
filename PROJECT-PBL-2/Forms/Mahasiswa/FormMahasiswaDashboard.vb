@@ -9,12 +9,16 @@ Namespace Forms.Mahasiswa
     Public Class FormMahasiswaDashboard
 
         Private ReadOnly buttonFont As Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
+        Private _isLoggingOut As Boolean = False
 
         Private Sub FormMahasiswaDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             TerapkanTemaFigma()
 
             ' Set tanggal hari ini
-            lblInfoHariIni.Text = "👤 " & PROJECT_PBL_2.Modules.ModSession.CurrentNama & " (" & PROJECT_PBL_2.Modules.ModSession.CurrentNIM & ") | " & DateTime.Now.ToString("dd/MM/yyyy")
+            Dim identitasMhs As String = If(String.IsNullOrWhiteSpace(ModSession.Kelas),
+                                            ModSession.CurrentNIM,
+                                            ModSession.CurrentNIM & " - " & ModSession.Kelas)
+            lblInfoHariIni.Text = "👤 " & ModSession.CurrentNama & " (" & identitasMhs & ") | " & DateTime.Now.ToString("dd/MM/yyyy")
 
             ' Inisialisasi Pilihan Semester
             cboTahunAkademik.Items.Clear()
@@ -230,9 +234,14 @@ Namespace Forms.Mahasiswa
                 MessageBoxIcon.Question)
 
             If dialogResult = DialogResult.Yes Then
-                Dim formLogin As New FormLogin()
-                formLogin.Show()
-                Me.Close()
+                _isLoggingOut = True
+                ModSession.LogoutToLogin(Me)
+            End If
+        End Sub
+
+        Private Sub FormMahasiswaDashboard_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+            If Not _isLoggingOut Then
+                Application.Exit()
             End If
         End Sub
 

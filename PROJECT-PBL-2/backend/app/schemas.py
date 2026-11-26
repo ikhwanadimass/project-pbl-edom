@@ -94,6 +94,8 @@ class LoginOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     role: str
+    nama: str
+    kelas: str | None = None
 
 
 # ---------- Fuzzy ----------

@@ -48,6 +48,15 @@ Public Class FormLogin
         btnLogin.BackColor = ModTheme.ColorPrimary
     End Sub
 
+    Public Sub ResetForm()
+        txtIdentifier.Clear()
+        txtPassword.Clear()
+        chkShowPassword.Checked = False
+        txtPassword.UseSystemPasswordChar = True
+        btnLogin.Enabled = True
+        txtIdentifier.Focus()
+    End Sub
+
     Private Async Sub btnLogin_Click(sender As Object, e As EventArgs) Handles btnLogin.Click
         Dim username As String = txtIdentifier.Text.Trim().ToLower()
         Dim password As String = txtPassword.Text.Trim()
@@ -69,14 +78,20 @@ Public Class FormLogin
             Dim obj As JObject = JObject.Parse(jsonResponse)
             Dim token As String = obj("access_token").ToString()
             Dim role As String = obj("role").ToString()
+            Dim namaToken As JToken = obj("nama")
+            Dim kelasToken As JToken = obj("kelas")
+            Dim nama As String = If(namaToken IsNot Nothing AndAlso namaToken.Type <> JTokenType.Null, namaToken.ToString(), username)
+            Dim kelas As String = If(kelasToken IsNot Nothing AndAlso kelasToken.Type <> JTokenType.Null, kelasToken.ToString(), "")
 
             ' Simpan session
             ModSession.CurrentUser = username
             ModSession.Token = token
             ModSession.Role = role
             ModSession.UserId = username
+            ModSession.Nama = nama
+            ModSession.Kelas = kelas
             ModSession.CurrentNIM = username
-            ModSession.CurrentNama = String.Format("{0} ({1})", username, StrConv(role, VbStrConv.ProperCase))
+            ModSession.CurrentNama = nama
             ModSession.CurrentRole = StrConv(role, VbStrConv.ProperCase)
 
             ApiService.SetToken(token)

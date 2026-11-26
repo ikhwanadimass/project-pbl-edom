@@ -4,6 +4,7 @@ Imports PROJECT_PBL_2.Modules
 Public Class HalamanDosen
 
     Public Property IdDosen As String   ' diisi dari FormLogin
+    Private _isLoggingOut As Boolean = False
 
     Private Sub HalamanDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TerapkanTemaFigma()
@@ -223,8 +224,22 @@ Public Class HalamanDosen
     End Sub
 
     Private Sub btnKeluar_Click(sender As Object, e As EventArgs) Handles btnKeluar.Click
-        FormLogin.Show()
-        Me.Close()
+        Dim dialogResult As DialogResult = MessageBox.Show(
+            "Apakah Anda yakin ingin keluar dari akun Dosen?",
+            "Konfirmasi Logout",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Question)
+
+        If dialogResult = DialogResult.Yes Then
+            _isLoggingOut = True
+            ModSession.LogoutToLogin(Me)
+        End If
+    End Sub
+
+    Private Sub HalamanDosen_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        If Not _isLoggingOut Then
+            Application.Exit()
+        End If
     End Sub
 
     Private Sub dgvHasil_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvHasil.CellContentClick
