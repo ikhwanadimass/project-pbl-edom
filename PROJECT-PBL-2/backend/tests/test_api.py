@@ -65,8 +65,8 @@ def test_kuesioner_awal_27_butir(client):
 
 def test_alur_pengisian_dan_hasil(client):
     pid = buat_penugasan(client)
-    assert jawab(client, pid, "2507411001", 3).status_code == 201
-    assert jawab(client, pid, "2507411002", 3).status_code == 201
+    assert jawab(client, pid, "2507411056", 3).status_code == 201
+    assert jawab(client, pid, "2507411057", 3).status_code == 201
     assert jawab(client, pid, "2507411003", 1).status_code == 201
 
     h = client.get(f"/hasil/penugasan/{pid}", headers=DOSEN).json()
@@ -81,12 +81,11 @@ def test_alur_pengisian_dan_hasil(client):
     assert len(d["per_matkul"]) == 1
     assert "nim" not in str(d).lower()  # NIM tidak bocor ke dosen
 
-    s = client.get("/penugasan", params={"semester": SEM, "nim": "2507411001"}).json()
-    assert s[0]["sudah_mengisi"] is True
-    s = client.get("/penugasan", params={"semester": SEM, "nim": "9999999"}).json()
-    assert s[0]["sudah_mengisi"] is False
+    s = client.get("/penugasan", params={"semester": SEM, "nim": "2507411056"}).json()
+    assert next(x for x in s if x["id"] == pid)["sudah_mengisi"] is True
+    assert client.get("/penugasan", params={"semester": SEM, "nim": "9999999"}).json() == []
 
-    rv = client.get(f"/penugasan/{pid}/evaluasi/2507411001", headers=MAHASISWA).json()
+    rv = client.get(f"/penugasan/{pid}/evaluasi/2507411056", headers=MAHASISWA).json()
     assert len(rv["jawaban"]) == 27 and rv["saran"] == "mantap"
 
 

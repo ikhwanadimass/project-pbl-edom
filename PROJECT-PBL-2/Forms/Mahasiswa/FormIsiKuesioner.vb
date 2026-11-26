@@ -9,17 +9,15 @@ Namespace Forms.Mahasiswa
     Public Class FormIsiKuesioner
 
         Public Property PenugasanId As Integer
-        Public Property DosenName As String = "ANGGI MARDIYONO"
-        Public Property MataKuliah As String = "TIK309 - Grafika Komputer (3C)"
-        Public Property SemesterInfo As String = "2026/2027 Ganjil"
+        Public Property DosenName As String = ""
+        Public Property MataKuliah As String = ""
+        Public Property SemesterInfo As String = ""
         Public Property IsReadOnlyMode As Boolean = False
 
-        ' 3 Skala Penilaian Bersih
-        Public Shared ReadOnly SkalaPenilaian As String() = {
-            "Kurang",
-            "Cukup",
-            "Baik"
-        }
+        Private Class SkalaItem
+            Public Property Nilai As Integer
+            Public Property Label As String
+        End Class
 
         ' Struktur data butir pertanyaan
         Public Class ButirPertanyaan
@@ -30,6 +28,7 @@ Namespace Forms.Mahasiswa
             Public Property RadioButtons As New List(Of RadioButton)
         End Class
 
+        Private ReadOnly _skalaList As New List(Of SkalaItem)
         Private ReadOnly listPertanyaan As New List(Of ButirPertanyaan)
         Private ReadOnly toolTipHelper As New ToolTip()
 
@@ -100,10 +99,33 @@ Namespace Forms.Mahasiswa
             ModTheme.ApplyFormThemeFonts(Me)
         End Sub
 
+        Private Sub ParseSkalaFromApi(skalaToken As JToken)
+            _skalaList.Clear()
+            If skalaToken Is Nothing OrElse skalaToken.Type <> JTokenType.Array Then
+                Throw New InvalidOperationException("Data skala penilaian tidak ditemukan pada respons API.")
+            End If
+
+            Dim parsed = New List(Of SkalaItem)
+            For Each s In skalaToken
+                parsed.Add(New SkalaItem With {
+                    .Nilai = CInt(s("nilai")),
+                    .Label = If(s("label"), "").ToString()
+                })
+            Next
+
+            If parsed.Count = 0 Then
+                Throw New InvalidOperationException("Daftar skala penilaian dari API kosong.")
+            End If
+
+            _skalaList.AddRange(parsed.OrderBy(Function(x) x.Nilai))
+        End Sub
+
         Private Async Function LoadKuesionerDataAsync() As Task
             Dim endpoint As String = $"/penugasan/{PenugasanId}/kuesioner"
             Dim json As String = Await ApiService.GetAsync(endpoint)
             Dim obj = JObject.Parse(json)
+
+            ParseSkalaFromApi(obj("skala"))
 
             listPertanyaan.Clear()
             Dim kuesionerObj = obj("kuesioner")
@@ -132,11 +154,17 @@ Namespace Forms.Mahasiswa
 
         Private Async Function LoadReviewDataAsync() As Task
             Dim nim As String = ModSession.CurrentNIM
-            If String.IsNullOrWhiteSpace(nim) Then nim = "mhs1"
+            If String.IsNullOrWhiteSpace(nim) Then
+                MessageBox.Show("Sesi mahasiswa tidak valid. Silakan login ulang.", "Sesi Tidak Valid", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Me.Close()
+                Return
+            End If
+
             Dim endpoint As String = $"/penugasan/{PenugasanId}/evaluasi/{Uri.EscapeDataString(nim)}"
             Dim json As String = Await ApiService.GetAsync(endpoint)
             Dim obj = JObject.Parse(json)
 
+            ParseSkalaFromApi(obj("skala"))
             txtSaran.Text = If(obj("saran"), "").ToString()
 
             listPertanyaan.Clear()
@@ -230,16 +258,17 @@ Namespace Forms.Mahasiswa
             }
             pnlMatrixHeader.Controls.Add(lblTitleCol)
 
-            Dim colPositions = {560, 680, 800}
-            Dim colWidths = {110, 110, 110}
+            Dim startX As Integer = 560
+            Dim colStep As Integer = 120
+            Dim colWidth As Integer = 110
 
-            For i As Integer = 0 To SkalaPenilaian.Length - 1
+            For i As Integer = 0 To _skalaList.Count - 1
                 Dim lblSkala As New Label With {
-                    .Text = SkalaPenilaian(i).ToUpperInvariant(),
+                    .Text = _skalaList(i).Label.ToUpperInvariant(),
                     .Font = ModTheme.GetUiFont(8.25!, FontStyle.Bold),
                     .ForeColor = ModTheme.ColorTextSecondary,
-                    .Location = New Point(colPositions(i), 8),
-                    .Size = New Size(colWidths(i), 20),
+                    .Location = New Point(startX + (i * colStep), 8),
+                    .Size = New Size(colWidth, 20),
                     .TextAlign = ContentAlignment.MiddleCenter
                 }
                 pnlMatrixHeader.Controls.Add(lblSkala)
@@ -268,26 +297,27 @@ Namespace Forms.Mahasiswa
             }
             pnlItem.Controls.Add(lblTeks)
 
-            Dim colPositions = {560, 680, 800}
-            Dim colWidths = {110, 110, 110}
+            Dim startX As Integer = 560
+            Dim colStep As Integer = 120
+            Dim colWidth As Integer = 110
 
-            For scoreIndex As Integer = 1 To 3
-                Dim scaleName As String = SkalaPenilaian(scoreIndex - 1)
+            For i As Integer = 0 To _skalaList.Count - 1
+                Dim skalaItem As SkalaItem = _skalaList(i)
                 Dim rb As New RadioButton With {
-                    .Text = scaleName,
-                    .Tag = scoreIndex,
+                    .Text = skalaItem.Label,
+                    .Tag = skalaItem.Nilai,
                     .Font = ModTheme.GetUiFont(8.5!, FontStyle.Regular),
                     .ForeColor = ModTheme.ColorTextSecondary,
-                    .Location = New Point(colPositions(scoreIndex - 1), 19),
-                    .Size = New Size(colWidths(scoreIndex - 1), 24),
+                    .Location = New Point(startX + (i * colStep), 19),
+                    .Size = New Size(colWidth, 24),
                     .Cursor = If(IsReadOnlyMode, Cursors.Default, Cursors.Hand),
                     .AutoCheck = Not IsReadOnlyMode
                 }
 
-                toolTipHelper.SetToolTip(rb, scaleName)
+                toolTipHelper.SetToolTip(rb, skalaItem.Label)
 
                 If IsReadOnlyMode Then
-                    If item.SelectedScore = scoreIndex Then
+                    If item.SelectedScore = skalaItem.Nilai Then
                         rb.Checked = True
                         rb.Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
                         rb.ForeColor = ModTheme.ColorPrimary
@@ -295,7 +325,7 @@ Namespace Forms.Mahasiswa
                         rb.Enabled = False
                     End If
                 Else
-                    If item.SelectedScore = scoreIndex Then
+                    If item.SelectedScore = skalaItem.Nilai Then
                         rb.Checked = True
                         rb.Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
                         rb.ForeColor = ModTheme.ColorPrimary
@@ -377,7 +407,11 @@ Namespace Forms.Mahasiswa
                 Next
 
                 Dim nim As String = ModSession.CurrentNIM
-                If String.IsNullOrWhiteSpace(nim) Then nim = "mhs1"
+                If String.IsNullOrWhiteSpace(nim) Then
+                    MessageBox.Show("Sesi mahasiswa tidak valid. Silakan login ulang.", "Sesi Tidak Valid", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                    btnSimpan.Enabled = True
+                    Return
+                End If
 
                 Dim payload As New JObject(
                     New JProperty("nim", nim),

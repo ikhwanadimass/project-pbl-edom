@@ -1,6 +1,8 @@
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
+Imports System.Globalization
 Imports System.Text.RegularExpressions
+Imports System.Threading.Tasks
 Imports System.Windows.Forms
 Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Modules
@@ -8,10 +10,25 @@ Imports PROJECT_PBL_2.Modules
 Namespace Forms.Mahasiswa
     Public Class FormMahasiswaDashboard
 
+        Private Class PeriodeItem
+            Public Property Id As Integer
+            Public Property Semester As String
+            Public Property Label As String
+            Public Property TanggalMulai As String
+            Public Property TanggalSelesai As String
+            Public Property IsActive As Boolean
+
+            Public Overrides Function ToString() As String
+                Return Label
+            End Function
+        End Class
+
         Private ReadOnly buttonFont As Font = ModTheme.GetUiFont(8.5!, FontStyle.Bold)
         Private _isLoggingOut As Boolean = False
+        Private _isAksesTerbuka As Boolean = True
+        Private _isInitializing As Boolean = False
 
-        Private Sub FormMahasiswaDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Private Async Sub FormMahasiswaDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
             TerapkanTemaFigma()
 
             ' Set tanggal hari ini
@@ -20,20 +37,12 @@ Namespace Forms.Mahasiswa
                                             ModSession.CurrentNIM & " - " & ModSession.Kelas)
             lblInfoHariIni.Text = "👤 " & ModSession.CurrentNama & " (" & identitasMhs & ") | " & DateTime.Now.ToString("dd/MM/yyyy")
 
-            ' Inisialisasi Pilihan Semester
-            cboTahunAkademik.Items.Clear()
-            cboTahunAkademik.Items.Add("-- Pilih Tahun Akademik --")
-            cboTahunAkademik.Items.Add("2026/2027 Ganjil")
-            cboTahunAkademik.Items.Add("2025/2026 Genap")
-            cboTahunAkademik.Items.Add("2025/2026 Ganjil")
-
-            ' Default pilih semester aktif
-            cboTahunAkademik.SelectedIndex = 1
-
             ' Event handlers untuk styling custom DataGridView
             AddHandler dgvEdom.CellFormatting, AddressOf DgvEdom_CellFormatting
             AddHandler dgvEdom.CellPainting, AddressOf DgvEdom_CellPainting
             AddHandler dgvEdom.CellContentClick, AddressOf DgvEdom_CellContentClick
+
+            Await InitializeDashboardAsync()
         End Sub
 
         Private Sub TerapkanTemaFigma()
@@ -65,27 +74,122 @@ Namespace Forms.Mahasiswa
             ModTheme.ApplyFormThemeFonts(Me)
         End Sub
 
-        Private Sub cboTahunAkademik_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboTahunAkademik.SelectedIndexChanged
+        Private Async Function InitializeDashboardAsync() As Task
+            _isInitializing = True
+            Try
+                cboTahunAkademik.Items.Clear()
+                cboTahunAkademik.Items.Add("-- Pilih Tahun Akademik --")
+
+                Dim jsonPeriode As String = Await ApiService.GetAsync("/periode")
+                Dim arrPeriode = JArray.Parse(jsonPeriode)
+                Dim activeIndex As Integer = -1
+
+                For Each p In arrPeriode
+                    Dim item As New PeriodeItem With {
+                        .Id = CInt(p("id")),
+                        .Semester = If(p("semester"), "").ToString(),
+                        .Label = If(p("label"), If(p("semester"), "")).ToString(),
+                        .TanggalMulai = If(p("tanggal_mulai"), "").ToString(),
+                        .TanggalSelesai = If(p("tanggal_selesai"), "").ToString(),
+                        .IsActive = CBool(If(p("is_active"), False))
+                    }
+                    Dim idx As Integer = cboTahunAkademik.Items.Add(item)
+                    If item.IsActive AndAlso activeIndex = -1 Then
+                        activeIndex = idx
+                    End If
+                Next
+
+                If activeIndex > 0 Then
+                    cboTahunAkademik.SelectedIndex = activeIndex
+                ElseIf cboTahunAkademik.Items.Count > 1 Then
+                    cboTahunAkademik.SelectedIndex = 1
+                Else
+                    cboTahunAkademik.SelectedIndex = 0
+                End If
+            Catch ex As ApiService.ApiException
+                MessageBox.Show("Gagal memuat daftar periode EDOM: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                cboTahunAkademik.SelectedIndex = 0
+            Catch ex As Exception
+                MessageBox.Show("Gagal memuat daftar periode EDOM: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                cboTahunAkademik.SelectedIndex = 0
+            Finally
+                _isInitializing = False
+            End Try
+
+            Await RefreshSemesterAndAksesAsync()
+        End Function
+
+        Private Async Sub cboTahunAkademik_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cboTahunAkademik.SelectedIndexChanged
+            If _isInitializing Then Return
+            Await RefreshSemesterAndAksesAsync()
+        End Sub
+
+        Private Async Function RefreshSemesterAndAksesAsync() As Task
+            Await CheckAksesGlobalAsync()
+
             If cboTahunAkademik.SelectedIndex <= 0 Then
-                ' Jika belum pilih tahun akademik, tampilkan alert kuning dan sembunyikan/nonaktifkan tabel
-                pnlAlertWarning.Visible = True
                 pnlTableCard.Visible = False
+                UpdateBannerVisibility()
+                Return
+            End If
+
+            pnlTableCard.Visible = True
+            Dim selectedPeriode = TryCast(cboTahunAkademik.SelectedItem, PeriodeItem)
+            If selectedPeriode IsNot Nothing Then
+                lblTanggalPengisian.Text = FormatRentangTanggal(selectedPeriode)
+                ModSession.CurrentSemester = selectedPeriode.Semester
             Else
-                ' Jika sudah memilih, sembunyikan alert dan tampilkan tabel EDOM
+                lblTanggalPengisian.Text = "Tanggal Pengisian : -"
+            End If
+
+            UpdateBannerVisibility()
+            Await LoadAssignmentsAsync()
+        End Function
+
+        Private Async Function CheckAksesGlobalAsync() As Task
+            Try
+                Dim json As String = Await ApiService.GetAsync("/akses")
+                Dim obj = JObject.Parse(json)
+                _isAksesTerbuka = CBool(If(obj("terbuka"), False))
+                ModSession.IsKuisionerOpen = _isAksesTerbuka
+            Catch
+                _isAksesTerbuka = False
+                ModSession.IsKuisionerOpen = False
+            End Try
+            dgvEdom.Invalidate()
+        End Function
+
+        Private Sub UpdateBannerVisibility()
+            If cboTahunAkademik.SelectedIndex <= 0 Then
+                lblAlertText.Text = "Silakan pilih Tahun Akademik terlebih dahulu untuk menampilkan daftar mata kuliah dan dosen yang akan dievaluasi."
+                pnlAlertWarning.Visible = True
+            ElseIf Not _isAksesTerbuka Then
+                lblAlertText.Text = "Pengisian kuesioner EDOM saat ini sedang ditutup oleh Admin. Pengisian baru ditahan, namun Anda tetap dapat membuka Lihat Review."
+                pnlAlertWarning.Visible = True
+            Else
                 pnlAlertWarning.Visible = False
-                pnlTableCard.Visible = True
-                lblTanggalPengisian.Text = "Tanggal Pengisian : Senin, 30 November 2026 s/d Rabu, 23 Desember 2026"
-                LoadAssignmentsAsync()
             End If
         End Sub
 
-        Private Async Sub LoadAssignmentsAsync()
+        Private Function FormatRentangTanggal(periode As PeriodeItem) As String
+            Dim idCulture As New CultureInfo("id-ID")
+            Dim dtMulai As DateTime
+            Dim dtSelesai As DateTime
+            Dim okMulai = DateTime.TryParseExact(periode.TanggalMulai, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, dtMulai)
+            Dim okSelesai = DateTime.TryParseExact(periode.TanggalSelesai, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, dtSelesai)
+
+            Dim mulaiText As String = If(okMulai, dtMulai.ToString("dddd, dd MMMM yyyy", idCulture), periode.TanggalMulai)
+            Dim selesaiText As String = If(okSelesai, dtSelesai.ToString("dddd, dd MMMM yyyy", idCulture), periode.TanggalSelesai)
+            Return "Tanggal Pengisian : " & mulaiText & " s/d " & selesaiText
+        End Function
+
+        Private Async Function LoadAssignmentsAsync() As Task
             dgvEdom.Rows.Clear()
             If cboTahunAkademik.SelectedIndex <= 0 Then Return
 
-            Dim semesterDisplay As String = cboTahunAkademik.SelectedItem.ToString()
-            Dim semesterApi As String = NormalizeSemester(semesterDisplay)
-            Dim nim As String = PROJECT_PBL_2.Modules.ModSession.CurrentNIM
+            Dim selectedPeriode = TryCast(cboTahunAkademik.SelectedItem, PeriodeItem)
+            Dim semesterApi As String = If(selectedPeriode IsNot Nothing, selectedPeriode.Semester, NormalizeSemester(cboTahunAkademik.SelectedItem.ToString()))
+            Dim nim As String = ModSession.CurrentNIM
             If String.IsNullOrWhiteSpace(nim) Then
                 MessageBox.Show("Sesi mahasiswa tidak ditemukan. Silakan login ulang.", "Sesi Tidak Valid", MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 Return
@@ -112,7 +216,7 @@ Namespace Forms.Mahasiswa
             Catch ex As Exception
                 MessageBox.Show("Gagal memuat data penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
-        End Sub
+        End Function
 
         Private Function NormalizeSemester(display As String) As String
             If String.IsNullOrWhiteSpace(display) Then Return display
@@ -157,17 +261,20 @@ Namespace Forms.Mahasiswa
 
                 Dim buttonRect As New Rectangle(e.CellBounds.X + 10, e.CellBounds.Y + 6, e.CellBounds.Width - 20, e.CellBounds.Height - 12)
                 Dim isBelumTerisi As Boolean = dgvEdom.Rows(e.RowIndex).Cells(3).Value?.ToString() = "Belum Terisi"
+                Dim isFillActionEnabled As Boolean = isBelumTerisi AndAlso _isAksesTerbuka
 
-                Dim btnColor As Color = If(isBelumTerisi, ModTheme.ColorPrimary, ModTheme.ColorSurfaceSubtle)
-                Dim textColor As Color = If(isBelumTerisi, Color.White, ModTheme.ColorTextBody)
-                Dim btnText As String = If(isBelumTerisi, "✎  Isi Kuisioner", "👁  Lihat Review")
+                Dim btnColor As Color = If(isFillActionEnabled, ModTheme.ColorPrimary, ModTheme.ColorSurfaceSubtle)
+                Dim textColor As Color = If(isFillActionEnabled, Color.White, If(isBelumTerisi, ModTheme.ColorTextSecondary, ModTheme.ColorTextBody))
+                Dim btnText As String = If(isBelumTerisi,
+                                           If(_isAksesTerbuka, "✎  Isi Kuisioner", "🔒  Akses Ditutup"),
+                                           "👁  Lihat Review")
 
                 Using brush As New SolidBrush(btnColor)
                     Using path As GraphicsPath = GetRoundedPath(buttonRect, 4)
                         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
                         e.Graphics.FillPath(brush, path)
 
-                        If Not isBelumTerisi Then
+                        If Not isFillActionEnabled Then
                             Using borderPen As New Pen(ModTheme.ColorBorder, 1)
                                 e.Graphics.DrawPath(borderPen, path)
                             End Using
@@ -197,6 +304,12 @@ Namespace Forms.Mahasiswa
                 Dim semester As String = cboTahunAkademik.SelectedItem?.ToString()
 
                 If status = "Belum Terisi" Then
+                    If Not _isAksesTerbuka Then
+                        MessageBox.Show("Pengisian kuesioner EDOM saat ini sedang ditutup oleh Admin.", "Akses Ditutup",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                        Return
+                    End If
+
                     ' Buka Form Kuesioner dalam Mode Isi
                     Using formKuisioner As New FormIsiKuesioner(pid, dosen, matkul, semester, False)
                         If formKuisioner.ShowDialog(Me) = DialogResult.OK Then

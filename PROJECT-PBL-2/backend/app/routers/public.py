@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Evaluasi, Jawaban, Penugasan, PeriodeEdom
+from ..models import Evaluasi, Jawaban, Mahasiswa, Penugasan, PeriodeEdom
 from ..schemas import EvaluasiIn, Semester
 from ..security import require_roles
 from ..services import (
@@ -60,6 +60,11 @@ def daftar_penugasan(
     db: Session = Depends(get_db),
 ):
     stmt = select(Penugasan).order_by(Penugasan.matkul)
+    if nim:
+        mhs = db.scalar(select(Mahasiswa).where(Mahasiswa.nim == nim))
+        if mhs is None or mhs.kelas is None:
+            return []
+        stmt = stmt.where(Penugasan.kelas == mhs.kelas.kode)
     if semester:
         stmt = stmt.where(Penugasan.semester == semester)
     if kelas:
@@ -152,6 +157,7 @@ def lihat_review(
         "evaluasi_id": ev.id,
         "saran": ev.saran,
         "dikirim": ev.created_at.isoformat(),
+        "skala": SKALA,
         "jawaban": [
             {"nomor": i, "kompetensi": q.kompetensi.kode, "teks": q.teks, "nilai": nilai.get(q.id)}
             for i, q in enumerate(pertanyaan_urut(db, ev.kuesioner_id), start=1)
