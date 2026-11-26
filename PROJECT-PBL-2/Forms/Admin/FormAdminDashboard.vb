@@ -1,16 +1,23 @@
 Imports System.Windows.Forms.DataVisualization.Charting
+Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Modules
 
 Public Class FormAdminDashboard
     Inherits System.Windows.Forms.Form
 
+    Private Const AdminApiKey As String = "dev-admin-key"
     Private dataTableMhs As DataTable
 
     Private Sub FormAdminDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TerapkanTemaFigma()
+        InisialisasiTabelKosong()
         InisialisasiCards()
-        InisialisasiPieCharts()
-        InisialisasiDataMahasiswaBelumIsi()
+        ApiService.SetApiKey(AdminApiKey)
+        MuatDashboardAsync()
+    End Sub
+
+    Private Sub FormAdminDashboard_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+        ApiService.SetApiKey(Nothing)
     End Sub
 
     Private Sub TerapkanTemaFigma()
@@ -57,6 +64,16 @@ Public Class FormAdminDashboard
         ModTheme.ApplyFormThemeFonts(Me)
     End Sub
 
+    Private Sub InisialisasiTabelKosong()
+        dataTableMhs = New DataTable()
+        dataTableMhs.Columns.Add("NIM", GetType(String))
+        dataTableMhs.Columns.Add("Nama", GetType(String))
+        dataTableMhs.Columns.Add("Prodi", GetType(String))
+        dataTableMhs.Columns.Add("Kelas", GetType(String))
+        dataTableMhs.Columns.Add("Status", GetType(String))
+        dgvBelumIsi.Rows.Clear()
+    End Sub
+
     Private Sub InisialisasiCards()
         If ModSession.IsKuisionerOpen Then
             lblAksesVal.Text = "TERBUKA"
@@ -75,52 +92,97 @@ Public Class FormAdminDashboard
         series.Font = ModTheme.GetUiFont(8.0F, FontStyle.Bold)
         series.LabelForeColor = Color.White
 
+        Dim total As Integer = sudah + belum
+        If total <= 0 Then
+            Dim emptyPoint As DataPoint = series.Points.Add(1)
+            emptyPoint.LegendText = "Belum Ada Data (0)"
+            emptyPoint.Label = "0%"
+            emptyPoint.Color = ModTheme.ColorBorder
+            chart.Series.Add(series)
+            Return
+        End If
+
+        Dim pctSudah As Integer = CInt(Math.Round((sudah / CDbl(total)) * 100.0))
+        Dim pctBelum As Integer = 100 - pctSudah
+
         Dim pointSudah As DataPoint = series.Points.Add(sudah)
         pointSudah.LegendText = "Sudah (" & sudah.ToString() & ")"
-        pointSudah.Label = Math.Round((sudah / (sudah + belum)) * 100).ToString() & "%"
+        pointSudah.Label = If(sudah > 0, pctSudah.ToString() & "%", "")
         pointSudah.Color = ModTheme.ColorPrimary
 
         Dim pointBelum As DataPoint = series.Points.Add(belum)
         pointBelum.LegendText = "Belum (" & belum.ToString() & ")"
-        pointBelum.Label = Math.Round((belum / (sudah + belum)) * 100).ToString() & "%"
+        pointBelum.Label = If(belum > 0, pctBelum.ToString() & "%", "")
         pointBelum.Color = ModTheme.ColorDanger
 
         chart.Series.Add(series)
     End Sub
 
-    Private Sub InisialisasiPieCharts()
-        ' 4 Prodi sesuai PDF: TI, TMJ, TMD, RKS
-        SetupPieChart(chartTI, "TI", 105, 15)
-        SetupPieChart(chartTMJ, "TMJ", 95, 25)
-        SetupPieChart(chartTMD, "TMD", 98, 22)
-        SetupPieChart(chartRKS, "RKS", 87, 33)
+    Private Async Sub MuatDashboardAsync()
+        Try
+            Dim endpoint As String = "/admin/dashboard"
+            If Not String.IsNullOrWhiteSpace(ModSession.CurrentSemester) Then
+                Dim semParam As String = ModSession.CurrentSemester.Replace(" ", "")
+                endpoint &= "?semester=" & Uri.EscapeDataString(semParam)
+            End If
+
+            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim obj As JObject = JObject.Parse(json)
+
+            Dim totalMhs As Integer = CInt(If(obj("total_mahasiswa"), 0))
+            Dim sudahTuntas As Integer = CInt(If(obj("sudah_tuntas"), 0))
+            Dim belumTuntas As Integer = CInt(If(obj("belum_tuntas"), 0))
+            Dim aksesTerbuka As Boolean = CBool(If(obj("akses_terbuka"), False))
+
+            lblTotalMhsVal.Text = totalMhs.ToString() & " Mhs"
+            lblSudahVal.Text = sudahTuntas.ToString() & " Mhs"
+            lblBelumVal.Text = belumTuntas.ToString() & " Mhs"
+            ModSession.IsKuisionerOpen = aksesTerbuka
+            InisialisasiCards()
+
+            Dim chartMap As New Dictionary(Of String, Chart)(StringComparer.OrdinalIgnoreCase) From {
+                {"TI", chartTI},
+                {"TMJ", chartTMJ},
+                {"TMD", chartTMD},
+                {"RKS", chartRKS}
+            }
+            Dim perProdiArr As JArray = TryCast(obj("per_prodi"), JArray)
+            If perProdiArr IsNot Nothing Then
+                For Each item As JObject In perProdiArr
+                    Dim kode As String = Convert.ToString(item("kode"))
+                    If chartMap.ContainsKey(kode) Then
+                        Dim sCount As Integer = CInt(If(item("sudah"), 0))
+                        Dim bCount As Integer = CInt(If(item("belum"), 0))
+                        SetupPieChart(chartMap(kode), kode, sCount, bCount)
+                    End If
+                Next
+            End If
+
+            dataTableMhs.Rows.Clear()
+            Dim belumArr As JArray = TryCast(obj("mahasiswa_belum_tuntas"), JArray)
+            If belumArr IsNot Nothing Then
+                For Each mhs As JObject In belumArr
+                    Dim nim As String = Convert.ToString(mhs("nim"))
+                    Dim nama As String = Convert.ToString(mhs("nama"))
+                    Dim prodi As String = Convert.ToString(If(mhs("prodi_nama"), mhs("prodi_kode")))
+                    Dim kelas As String = Convert.ToString(mhs("kelas"))
+                    Dim status As String = Convert.ToString(mhs("status"))
+                    dataTableMhs.Rows.Add(nim, nama, prodi, kelas, status)
+                Next
+            End If
+
+            TampilkanDataBelumIsi(txtCari.Text)
+
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal memuat dashboard admin: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal memuat dashboard admin: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End Try
     End Sub
 
-    Private Sub InisialisasiDataMahasiswaBelumIsi()
-        dataTableMhs = New DataTable()
-        dataTableMhs.Columns.Add("NIM", GetType(String))
-        dataTableMhs.Columns.Add("Nama", GetType(String))
-        dataTableMhs.Columns.Add("Prodi", GetType(String))
-        dataTableMhs.Columns.Add("Kelas", GetType(String))
-        dataTableMhs.Columns.Add("Status", GetType(String))
-
-        ' Sample data simulasi mahasiswa belum isi EDOM
-        dataTableMhs.Rows.Add("2507411001", "Ahmad Fauzi", "Teknik Informatika", "TI-3A", "Belum Mengisi")
-        dataTableMhs.Rows.Add("2507411005", "Budi Santoso", "Teknik Multimedia dan Jaringan", "TMJ-3B", "Belum Mengisi")
-        dataTableMhs.Rows.Add("2507411012", "Citra Kirana", "Teknik Multimedia Digital", "TMD-3A", "Belum Mengisi")
-        dataTableMhs.Rows.Add("2507411019", "Dimas Pratama", "Rekayasa Keamanan Siber", "RKS-3A", "Belum Mengisi")
-        dataTableMhs.Rows.Add("2507411028", "Eka Putri", "Teknik Informatika", "TI-3B", "Belum Mengisi")
-        dataTableMhs.Rows.Add("2507411035", "Fajar Nugraha", "Teknik Multimedia dan Jaringan", "TMJ-3A", "Belum Mengisi")
-        dataTableMhs.Rows.Add("2507411041", "Gilang Ramadhan", "Rekayasa Keamanan Siber", "RKS-3B", "Belum Mengisi")
-
-        dgvBelumIsi.Rows.Clear()
-        For Each row As DataRow In dataTableMhs.Rows
-            dgvBelumIsi.Rows.Add(row("NIM"), row("Nama"), row("Prodi"), row("Kelas"), row("Status"))
-        Next
-    End Sub
-
-    Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged
-        Dim keyword As String = txtCari.Text.Trim().ToLower()
+    Private Sub TampilkanDataBelumIsi(rawKeyword As String)
+        If dataTableMhs Is Nothing Then Return
+        Dim keyword As String = If(rawKeyword, "").Trim().ToLower()
         dgvBelumIsi.Rows.Clear()
 
         For Each row As DataRow In dataTableMhs.Rows
@@ -128,11 +190,15 @@ Public Class FormAdminDashboard
                row("NIM").ToString().ToLower().Contains(keyword) OrElse
                row("Nama").ToString().ToLower().Contains(keyword) OrElse
                row("Prodi").ToString().ToLower().Contains(keyword) OrElse
-               row("Kelas").ToString().ToLower().Contains(keyword) Then
+               row("Kelas").ToString().ToLower().Contains(keyword) OrElse
+               row("Status").ToString().ToLower().Contains(keyword) Then
                 dgvBelumIsi.Rows.Add(row("NIM"), row("Nama"), row("Prodi"), row("Kelas"), row("Status"))
             End If
         Next
     End Sub
 
-End Class
+    Private Sub txtCari_TextChanged(sender As Object, e As EventArgs) Handles txtCari.TextChanged
+        TampilkanDataBelumIsi(txtCari.Text)
+    End Sub
 
+End Class

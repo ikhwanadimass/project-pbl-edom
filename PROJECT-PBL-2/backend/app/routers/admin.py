@@ -4,14 +4,16 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Evaluasi, Kompetensi, Kuesioner, Penugasan, Pertanyaan
+from ..models import Dosen, Evaluasi, Kelas, Kompetensi, Kuesioner, Mahasiswa, MataKuliah, Penugasan, PeriodeEdom, Pertanyaan, Prodi
 from ..schemas import AksesIn, KuesionerCreate, PenugasanIn, PertanyaanIn, PertanyaanUpdate, Semester
 from ..security import require_admin
 from ..services import (
+    akses_terbuka,
     kompetensi_kosong,
     kuesioner_terkunci,
     penugasan_out,
     pertanyaan_urut,
+    ringkasan_dashboard_admin,
     set_akses,
     susun_kuesioner,
 )
@@ -169,6 +171,82 @@ def hapus_pertanyaan(pid: int, db: Session = Depends(get_db)):
     db.commit()
 
 
+# ---------- master data ----------
+@router.get("/master", summary="Data master akademik & periode EDOM untuk form admin")
+def master_data(db: Session = Depends(get_db)):
+    prodi_rows = db.scalars(select(Prodi).order_by(Prodi.kode))
+    prodi = [
+        {"id": p.id, "kode": p.kode, "nama": p.nama, "jenjang": p.jenjang}
+        for p in prodi_rows
+    ]
+    prodi_kode_by_id = {p["id"]: p["kode"] for p in prodi}
+
+    kelas_stmt = (
+        select(
+            Kelas.id,
+            Kelas.kode,
+            Kelas.prodi_id,
+            Kelas.semester_ke,
+            func.count(Mahasiswa.id).label("jumlah_mahasiswa"),
+        )
+        .outerjoin(Mahasiswa, Mahasiswa.kelas_id == Kelas.id)
+        .group_by(Kelas.id, Kelas.kode, Kelas.prodi_id, Kelas.semester_ke)
+        .order_by(Kelas.kode)
+    )
+    kelas = [
+        {
+            "id": row.id,
+            "kode": row.kode,
+            "prodi_id": row.prodi_id,
+            "prodi_kode": prodi_kode_by_id.get(row.prodi_id),
+            "semester_ke": row.semester_ke,
+            "jumlah_mahasiswa": row.jumlah_mahasiswa,
+        }
+        for row in db.execute(kelas_stmt)
+    ]
+
+    dosen_rows = db.scalars(select(Dosen).order_by(Dosen.nama))
+    dosen = [
+        {
+            "id": d.id,
+            "nip": d.nip,
+            "nama": d.nama,
+            "prodi_id": d.prodi_id,
+            "prodi_kode": prodi_kode_by_id.get(d.prodi_id) if d.prodi_id is not None else None,
+        }
+        for d in dosen_rows
+    ]
+
+    matkul_rows = db.scalars(select(MataKuliah).order_by(MataKuliah.nama))
+    mata_kuliah = [
+        {"id": m.id, "kode": m.kode, "nama": m.nama, "sks": m.sks}
+        for m in matkul_rows
+    ]
+
+    periode_rows = db.scalars(
+        select(PeriodeEdom).order_by(PeriodeEdom.is_active.desc(), PeriodeEdom.tanggal_mulai.desc())
+    )
+    periode = [
+        {
+            "id": p.id,
+            "semester": p.semester,
+            "label": p.label,
+            "tanggal_mulai": p.tanggal_mulai.isoformat(),
+            "tanggal_selesai": p.tanggal_selesai.isoformat(),
+            "is_active": p.is_active,
+        }
+        for p in periode_rows
+    ]
+
+    return {
+        "prodi": prodi,
+        "kelas": kelas,
+        "dosen": dosen,
+        "mata_kuliah": mata_kuliah,
+        "periode": periode,
+    }
+
+
 # ---------- penugasan (paket EDOM) ----------
 @router.get("/penugasan", summary="Daftar penugasan (paket EDOM)")
 def daftar_penugasan_admin(
@@ -178,7 +256,32 @@ def daftar_penugasan_admin(
     stmt = select(Penugasan).order_by(Penugasan.semester.desc(), Penugasan.matkul)
     if semester:
         stmt = stmt.where(Penugasan.semester == semester)
-    return [penugasan_out(p) for p in db.scalars(stmt)]
+    daftar = list(db.scalars(stmt))
+    pids = [p.id for p in daftar]
+    responden_map: dict[int, int] = {}
+    if pids:
+        responden_map = {
+            pid: cnt
+            for pid, cnt in db.execute(
+                select(Evaluasi.penugasan_id, func.count(Evaluasi.id))
+                .where(Evaluasi.penugasan_id.in_(pids))
+                .group_by(Evaluasi.penugasan_id)
+            )
+        }
+    terbuka = akses_terbuka(db)
+    out = []
+    for p in daftar:
+        jml = responden_map.get(p.id, 0)
+        status = "Ditutup" if not terbuka else ("Selesai" if jml >= p.total_mhs else "Aktif")
+        out.append(
+            {
+                **penugasan_out(p),
+                "jumlah_responden": jml,
+                "responden": f"{jml}/{p.total_mhs}",
+                "status": status,
+            }
+        )
+    return out
 
 
 @router.post("/penugasan", status_code=201)
@@ -193,7 +296,31 @@ def buat_penugasan(body: PenugasanIn, db: Session = Depends(get_db)):
     )
     if ada:
         raise HTTPException(409, "Paket EDOM yang sama sudah ada")
-    p = Penugasan(**body.model_dump())
+
+    total_mhs = body.total_mhs
+    if total_mhs is None:
+        kelas_row = db.scalar(select(Kelas).where(Kelas.kode == body.kelas))
+        if not kelas_row:
+            raise HTTPException(422, f"Kelas '{body.kelas}' tidak ditemukan")
+        total_mhs = db.scalar(select(func.count(Mahasiswa.id)).where(Mahasiswa.kelas_id == kelas_row.id)) or 0
+        if total_mhs < 1:
+            raise HTTPException(422, f"Kelas '{body.kelas}' belum memiliki mahasiswa terdaftar")
+
+    nama_dosen = body.nama_dosen
+    if nama_dosen is None:
+        dosen_row = db.scalar(select(Dosen).where(Dosen.nip == body.id_dosen))
+        if not dosen_row:
+            raise HTTPException(422, f"Dosen dengan NIP '{body.id_dosen}' tidak ditemukan")
+        nama_dosen = dosen_row.nama
+
+    p = Penugasan(
+        kelas=body.kelas,
+        id_dosen=body.id_dosen,
+        nama_dosen=nama_dosen,
+        matkul=body.matkul,
+        semester=body.semester,
+        total_mhs=total_mhs,
+    )
     db.add(p)
     db.commit()
     return penugasan_out(p)
@@ -215,3 +342,12 @@ def hapus_penugasan(pid: int, db: Session = Depends(get_db)):
 def ubah_akses(body: AksesIn, db: Session = Depends(get_db)):
     set_akses(db, body.terbuka)
     return {"terbuka": body.terbuka}
+
+
+# ---------- dashboard ----------
+@router.get("/dashboard", summary="Ringkasan real-time dashboard admin")
+def dashboard_admin(
+    semester: Annotated[Semester | None, Query(description="Kosong = semester aktif")] = None,
+    db: Session = Depends(get_db),
+):
+    return ringkasan_dashboard_admin(db, semester)

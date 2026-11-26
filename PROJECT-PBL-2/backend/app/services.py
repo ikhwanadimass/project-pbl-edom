@@ -4,8 +4,21 @@ from statistics import fmean
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from .config import get_settings
 from .fuzzy.edom_config import KOMPETENSI, LABELS, hitung_fuzzy
-from .models import Evaluasi, Jawaban, Kompetensi, Kuesioner, Pengaturan, Penugasan, Pertanyaan
+from .models import (
+    Evaluasi,
+    Jawaban,
+    Kelas,
+    Kompetensi,
+    Kuesioner,
+    Mahasiswa,
+    Pengaturan,
+    Penugasan,
+    PeriodeEdom,
+    Pertanyaan,
+    Prodi,
+)
 
 AKSES_KEY = "kuisioner_open"
 SKALA = [
@@ -136,4 +149,90 @@ def ringkas(per_eval: dict[int, dict[str, list[int]]]) -> dict:
         "rata_total": round(fmean(rata.values()), 2),  # rata-rata dari rata-rata kompetensi
         "fuzzy": hitung_fuzzy(rata) if lengkap else None,
         "distribusi_klaster": distribusi,
+    }
+
+
+def semester_aktif(db: Session) -> str:
+    aktif = db.scalar(select(PeriodeEdom.semester).where(PeriodeEdom.is_active.is_(True)))
+    return aktif or get_settings().default_semester
+
+
+def _prodi_bucket(kode: str, nama: str) -> dict:
+    return {"kode": kode, "nama": nama, "total": 0, "sudah": 0, "belum": 0}
+
+
+def ringkasan_dashboard_admin(db: Session, semester: str | None = None) -> dict:
+    """Hitung KPI dashboard admin, rincian per Prodi, dan daftar mahasiswa belum tuntas."""
+    target_semester = semester or semester_aktif(db)
+
+    prodi_rows = list(db.scalars(select(Prodi).order_by(Prodi.id)))
+    per_prodi: dict[str, dict] = {p.kode: _prodi_bucket(p.kode, p.nama) for p in prodi_rows}
+
+    penugasan_per_kelas: dict[str, set[int]] = {}
+    all_pids: list[int] = []
+    for pid, kode_kelas in db.execute(
+        select(Penugasan.id, Penugasan.kelas).where(Penugasan.semester == target_semester)
+    ):
+        penugasan_per_kelas.setdefault(kode_kelas, set()).add(pid)
+        all_pids.append(pid)
+
+    eval_per_nim: dict[str, set[int]] = {}
+    if all_pids:
+        for nim, pid in db.execute(
+            select(Evaluasi.nim, Evaluasi.penugasan_id).where(Evaluasi.penugasan_id.in_(all_pids))
+        ):
+            eval_per_nim.setdefault(nim, set()).add(pid)
+
+    mhs_rows = db.execute(
+        select(Mahasiswa.nim, Mahasiswa.nama, Kelas.kode, Prodi.kode, Prodi.nama)
+        .join(Kelas, Kelas.id == Mahasiswa.kelas_id)
+        .join(Prodi, Prodi.id == Kelas.prodi_id)
+        .order_by(Prodi.id, Kelas.kode, Mahasiswa.nim)
+    ).all()
+
+    sudah_tuntas = 0
+    belum_tuntas = 0
+    mahasiswa_belum: list[dict] = []
+
+    for nim, nama, kelas_kode, prodi_kode, prodi_nama in mhs_rows:
+        kelas_pids = penugasan_per_kelas.get(kelas_kode, set())
+        total_penugasan = len(kelas_pids)
+        terisi = len(eval_per_nim.get(nim, set()) & kelas_pids) if total_penugasan else 0
+        # Kelas tanpa penugasan belum bisa dianggap tuntas agar hitungan tuntas tidak menggelembung.
+        tuntas = total_penugasan > 0 and terisi == total_penugasan
+
+        bucket = per_prodi.setdefault(prodi_kode, _prodi_bucket(prodi_kode, prodi_nama))
+        bucket["total"] += 1
+        if tuntas:
+            sudah_tuntas += 1
+            bucket["sudah"] += 1
+        else:
+            belum_tuntas += 1
+            bucket["belum"] += 1
+            status = (
+                "Belum Ada Penugasan (0/0)"
+                if total_penugasan == 0
+                else f"Belum Tuntas ({terisi}/{total_penugasan})"
+            )
+            mahasiswa_belum.append(
+                {
+                    "nim": nim,
+                    "nama": nama,
+                    "prodi_kode": prodi_kode,
+                    "prodi_nama": prodi_nama,
+                    "kelas": kelas_kode,
+                    "terisi": terisi,
+                    "total_penugasan": total_penugasan,
+                    "status": status,
+                }
+            )
+
+    return {
+        "semester": target_semester,
+        "akses_terbuka": akses_terbuka(db),
+        "total_mahasiswa": len(mhs_rows),
+        "sudah_tuntas": sudah_tuntas,
+        "belum_tuntas": belum_tuntas,
+        "per_prodi": list(per_prodi.values()),
+        "mahasiswa_belum_tuntas": mahasiswa_belum,
     }
