@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, Unicode, UniqueConstraint
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, String, Unicode, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -100,3 +100,70 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20))  # admin, dosen, mahasiswa
     nim_nip: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    nama: Mapped[str | None] = mapped_column(Unicode(120), nullable=True)
+
+
+class Prodi(Base):
+    """Program studi (TI, TMJ, TMD, RKS)."""
+
+    __tablename__ = "prodi"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kode: Mapped[str] = mapped_column(String(20), unique=True, index=True)
+    nama: Mapped[str] = mapped_column(Unicode(120))
+    jenjang: Mapped[str] = mapped_column(String(10), default="D4")
+    kelas: Mapped[list["Kelas"]] = relationship(back_populates="prodi")
+
+
+class Kelas(Base):
+    """Rombongan belajar dalam satu Prodi dan tingkat semester."""
+
+    __tablename__ = "kelas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kode: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    prodi_id: Mapped[int] = mapped_column(ForeignKey("prodi.id"), index=True)
+    semester_ke: Mapped[int]
+    prodi: Mapped[Prodi] = relationship(back_populates="kelas")
+    mahasiswa: Mapped[list["Mahasiswa"]] = relationship(back_populates="kelas")
+
+
+class Dosen(Base):
+    """Dosen yang diidentifikasi dengan NIP."""
+
+    __tablename__ = "dosen"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nip: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    nama: Mapped[str] = mapped_column(Unicode(120))
+    prodi_id: Mapped[int | None] = mapped_column(ForeignKey("prodi.id"), nullable=True)
+
+
+class Mahasiswa(Base):
+    """Peserta didik diidentifikasi dengan NIM dan terdaftar pada tepat satu Kelas."""
+
+    __tablename__ = "mahasiswa"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    nim: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    nama: Mapped[str] = mapped_column(Unicode(120))
+    kelas_id: Mapped[int] = mapped_column(ForeignKey("kelas.id"), index=True)
+    kelas: Mapped[Kelas] = relationship(back_populates="mahasiswa")
+
+
+class MataKuliah(Base):
+    """Satuan pembelajaran yang diajarkan oleh Dosen."""
+
+    __tablename__ = "mata_kuliah"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kode: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    nama: Mapped[str] = mapped_column(Unicode(120))
+    sks: Mapped[int] = mapped_column(default=2)
+
+
+class PeriodeEdom(Base):
+    """Rentang waktu resmi pengisian Evaluasi pada satu semester akademik."""
+
+    __tablename__ = "periode_edom"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    semester: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    label: Mapped[str] = mapped_column(Unicode(100))
+    tanggal_mulai: Mapped[date] = mapped_column(Date)
+    tanggal_selesai: Mapped[date] = mapped_column(Date)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=False)

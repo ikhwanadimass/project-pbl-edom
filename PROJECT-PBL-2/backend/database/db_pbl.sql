@@ -43,13 +43,17 @@ IF OBJECT_ID(N'dbo.app_users', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.app_users (
         id              INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_app_users PRIMARY KEY,
-        username        VARCHAR(50)  NOT NULL CONSTRAINT UQ_app_users_username UNIQUE,
-        hashed_password VARCHAR(255) NOT NULL,
-        role            VARCHAR(20)  NOT NULL,
-        nim_nip         VARCHAR(30)  NULL
+        username        VARCHAR(50)   NOT NULL CONSTRAINT UQ_app_users_username UNIQUE,
+        hashed_password VARCHAR(255)  NOT NULL,
+        role            VARCHAR(20)   NOT NULL,
+        nim_nip         VARCHAR(30)   NULL,
+        nama            NVARCHAR(120) NULL
     );
     CREATE INDEX ix_app_users_username ON dbo.app_users (username);
 END;
+GO
+IF COL_LENGTH(N'dbo.app_users', N'nama') IS NULL
+    ALTER TABLE dbo.app_users ADD nama NVARCHAR(120) NULL;
 GO
 
 -- LEGACY: hasil EDOM per kompetensi (dipakai HalamanDosen.vb versi lama).
@@ -167,6 +171,85 @@ CREATE TABLE dbo.pengaturan (
     [key]   VARCHAR(50)  NOT NULL CONSTRAINT PK_pengaturan PRIMARY KEY,
     [value] VARCHAR(200) NOT NULL
 );
+GO
+
+/* ---------------------------------------------------------------------------
+   B2. TABEL MASTER AKADEMIK & PERIODE EDOM
+   --------------------------------------------------------------------------- */
+IF OBJECT_ID(N'dbo.prodi', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.prodi (
+        id      INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_prodi PRIMARY KEY,
+        kode    VARCHAR(20)   NOT NULL CONSTRAINT UQ_prodi_kode UNIQUE,
+        nama    NVARCHAR(120) NOT NULL,
+        jenjang VARCHAR(10)   NOT NULL CONSTRAINT DF_prodi_jenjang DEFAULT 'D4'
+    );
+    CREATE INDEX ix_prodi_kode ON dbo.prodi (kode);
+END
+GO
+
+IF OBJECT_ID(N'dbo.kelas', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.kelas (
+        id          INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_kelas PRIMARY KEY,
+        kode        VARCHAR(30) NOT NULL CONSTRAINT UQ_kelas_kode UNIQUE,
+        prodi_id    INT         NOT NULL CONSTRAINT FK_kelas_prodi REFERENCES dbo.prodi (id),
+        semester_ke INT         NOT NULL
+    );
+    CREATE INDEX ix_kelas_kode     ON dbo.kelas (kode);
+    CREATE INDEX ix_kelas_prodi_id ON dbo.kelas (prodi_id);
+END
+GO
+
+IF OBJECT_ID(N'dbo.dosen', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.dosen (
+        id       INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_dosen PRIMARY KEY,
+        nip      VARCHAR(30)   NOT NULL CONSTRAINT UQ_dosen_nip UNIQUE,
+        nama     NVARCHAR(120) NOT NULL,
+        prodi_id INT           NULL CONSTRAINT FK_dosen_prodi REFERENCES dbo.prodi (id)
+    );
+    CREATE INDEX ix_dosen_nip ON dbo.dosen (nip);
+END
+GO
+
+IF OBJECT_ID(N'dbo.mahasiswa', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.mahasiswa (
+        id       INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_mahasiswa PRIMARY KEY,
+        nim      VARCHAR(30)   NOT NULL CONSTRAINT UQ_mahasiswa_nim UNIQUE,
+        nama     NVARCHAR(120) NOT NULL,
+        kelas_id INT           NOT NULL CONSTRAINT FK_mahasiswa_kelas REFERENCES dbo.kelas (id)
+    );
+    CREATE INDEX ix_mahasiswa_nim      ON dbo.mahasiswa (nim);
+    CREATE INDEX ix_mahasiswa_kelas_id ON dbo.mahasiswa (kelas_id);
+END
+GO
+
+IF OBJECT_ID(N'dbo.mata_kuliah', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.mata_kuliah (
+        id   INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_mata_kuliah PRIMARY KEY,
+        kode VARCHAR(30)   NOT NULL CONSTRAINT UQ_mata_kuliah_kode UNIQUE,
+        nama NVARCHAR(120) NOT NULL,
+        sks  INT           NOT NULL CONSTRAINT DF_mata_kuliah_sks DEFAULT 2
+    );
+    CREATE INDEX ix_mata_kuliah_kode ON dbo.mata_kuliah (kode);
+END
+GO
+
+IF OBJECT_ID(N'dbo.periode_edom', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.periode_edom (
+        id              INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_periode_edom PRIMARY KEY,
+        semester        VARCHAR(30)   NOT NULL CONSTRAINT UQ_periode_edom_semester UNIQUE,
+        label           NVARCHAR(100) NOT NULL,
+        tanggal_mulai   DATE          NOT NULL,
+        tanggal_selesai DATE          NOT NULL,
+        is_active       BIT           NOT NULL CONSTRAINT DF_periode_edom_active DEFAULT 0
+    );
+    CREATE INDEX ix_periode_edom_semester ON dbo.periode_edom (semester);
+END
 GO
 
 /* ---------------------------------------------------------------------------

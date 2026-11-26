@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS app_users (
     hashed_password VARCHAR(255) NOT NULL,
     role            VARCHAR(20)  NOT NULL,
     nim_nip         VARCHAR(30)  NULL,
+    nama            VARCHAR(120) NULL,
     PRIMARY KEY (id),
     CONSTRAINT uq_app_users_username UNIQUE (username),
     INDEX ix_app_users_username (username)
@@ -155,6 +156,76 @@ CREATE TABLE IF NOT EXISTS pengaturan (
     `key`   VARCHAR(50)  NOT NULL,
     `value` VARCHAR(200) NOT NULL,
     PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+/* ---------------------------------------------------------------------------
+   B2. TABEL MASTER AKADEMIK & PERIODE EDOM
+   --------------------------------------------------------------------------- */
+CREATE TABLE IF NOT EXISTS prodi (
+    id      INT AUTO_INCREMENT NOT NULL,
+    kode    VARCHAR(20)  NOT NULL,
+    nama    VARCHAR(120) NOT NULL,
+    jenjang VARCHAR(10)  NOT NULL DEFAULT 'D4',
+    PRIMARY KEY (id),
+    CONSTRAINT uq_prodi_kode UNIQUE (kode),
+    INDEX ix_prodi_kode (kode)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS kelas (
+    id          INT AUTO_INCREMENT NOT NULL,
+    kode        VARCHAR(30) NOT NULL,
+    prodi_id    INT         NOT NULL,
+    semester_ke INT         NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_kelas_kode UNIQUE (kode),
+    INDEX ix_kelas_kode (kode),
+    INDEX ix_kelas_prodi_id (prodi_id),
+    CONSTRAINT fk_kelas_prodi FOREIGN KEY (prodi_id) REFERENCES prodi (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS dosen (
+    id       INT AUTO_INCREMENT NOT NULL,
+    nip      VARCHAR(30)  NOT NULL,
+    nama     VARCHAR(120) NOT NULL,
+    prodi_id INT          NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_dosen_nip UNIQUE (nip),
+    INDEX ix_dosen_nip (nip),
+    CONSTRAINT fk_dosen_prodi FOREIGN KEY (prodi_id) REFERENCES prodi (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS mahasiswa (
+    id       INT AUTO_INCREMENT NOT NULL,
+    nim      VARCHAR(30)  NOT NULL,
+    nama     VARCHAR(120) NOT NULL,
+    kelas_id INT          NOT NULL,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_mahasiswa_nim UNIQUE (nim),
+    INDEX ix_mahasiswa_nim (nim),
+    INDEX ix_mahasiswa_kelas_id (kelas_id),
+    CONSTRAINT fk_mahasiswa_kelas FOREIGN KEY (kelas_id) REFERENCES kelas (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS mata_kuliah (
+    id   INT AUTO_INCREMENT NOT NULL,
+    kode VARCHAR(30)  NOT NULL,
+    nama VARCHAR(120) NOT NULL,
+    sks  INT          NOT NULL DEFAULT 2,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_mata_kuliah_kode UNIQUE (kode),
+    INDEX ix_mata_kuliah_kode (kode)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS periode_edom (
+    id              INT AUTO_INCREMENT NOT NULL,
+    semester        VARCHAR(30)  NOT NULL,
+    label           VARCHAR(100) NOT NULL,
+    tanggal_mulai   DATE         NOT NULL,
+    tanggal_selesai DATE         NOT NULL,
+    is_active       TINYINT(1)   NOT NULL DEFAULT 0,
+    PRIMARY KEY (id),
+    CONSTRAINT uq_periode_edom_semester UNIQUE (semester),
+    INDEX ix_periode_edom_semester (semester)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 /* ---------------------------------------------------------------------------
