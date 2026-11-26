@@ -94,6 +94,7 @@ class LoginOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     role: str
+    nim_nip: str | None = None
     nama: str
     kelas: str | None = None
 

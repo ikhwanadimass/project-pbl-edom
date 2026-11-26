@@ -37,6 +37,7 @@ def test_login_success(client):
     data = response.json()
     assert "access_token" in data
     assert data["role"] == "admin"
+    assert data["nim_nip"] == "ADMIN01"
     assert data["nama"] == "Administrator EDOM"
     assert data["kelas"] is None
 
@@ -50,16 +51,17 @@ def test_login_dosen_returns_real_name_and_null_kelas(client):
         assert response.status_code == 200
         data = response.json()
         assert data["role"] == "dosen"
+        assert data["nim_nip"] == "19800101"
         assert data["nama"] == "Dr. Siti Aminah, M.T."
         assert data["kelas"] is None
 
 
 def test_login_mahasiswa_returns_real_name_and_kelas(client):
     cases = [
-        ("2507411056", "Danar Gading", "TI-3C"),
-        ("mhs1", "Bima Pratama", "TI-3A"),
+        ("2507411056", "2507411056", "Danar Gading", "TI-3C"),
+        ("mhs1", "2023001", "Bima Pratama", "TI-3A"),
     ]
-    for username, expected_nama, expected_kelas in cases:
+    for username, expected_nim, expected_nama, expected_kelas in cases:
         response = client.post(
             "/auth/login",
             json={"username": username, "password": "password123"},
@@ -67,6 +69,7 @@ def test_login_mahasiswa_returns_real_name_and_kelas(client):
         assert response.status_code == 200
         data = response.json()
         assert data["role"] == "mahasiswa"
+        assert data["nim_nip"] == expected_nim
         assert data["nama"] == expected_nama
         assert data["kelas"] == expected_kelas
 

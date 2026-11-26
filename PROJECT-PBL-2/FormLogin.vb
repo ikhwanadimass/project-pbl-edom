@@ -78,21 +78,20 @@ Public Class FormLogin
             Dim obj As JObject = JObject.Parse(jsonResponse)
             Dim token As String = obj("access_token").ToString()
             Dim role As String = obj("role").ToString()
+            Dim nimNipToken As JToken = obj("nim_nip")
             Dim namaToken As JToken = obj("nama")
             Dim kelasToken As JToken = obj("kelas")
+            Dim nimNip As String = If(nimNipToken IsNot Nothing AndAlso nimNipToken.Type <> JTokenType.Null AndAlso Not String.IsNullOrWhiteSpace(nimNipToken.ToString()), nimNipToken.ToString(), username)
             Dim nama As String = If(namaToken IsNot Nothing AndAlso namaToken.Type <> JTokenType.Null, namaToken.ToString(), username)
             Dim kelas As String = If(kelasToken IsNot Nothing AndAlso kelasToken.Type <> JTokenType.Null, kelasToken.ToString(), "")
 
-            ' Simpan session
+            ' Simpan session (properti legacy CurrentNIM/CurrentNama/CurrentRole merujuk ke field kanonik)
             ModSession.CurrentUser = username
             ModSession.Token = token
             ModSession.Role = role
-            ModSession.UserId = username
+            ModSession.UserId = nimNip
             ModSession.Nama = nama
             ModSession.Kelas = kelas
-            ModSession.CurrentNIM = username
-            ModSession.CurrentNama = nama
-            ModSession.CurrentRole = StrConv(role, VbStrConv.ProperCase)
 
             ApiService.SetToken(token)
 

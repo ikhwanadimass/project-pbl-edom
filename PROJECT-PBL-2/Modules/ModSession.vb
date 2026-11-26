@@ -3,20 +3,44 @@ Imports System.Windows.Forms
 
 Namespace Modules
     Public Module ModSession
-        ' New EDOM session fields (Task 2)
+        ' Canonical EDOM session fields
         Public CurrentUser As String = ""
         Public Token As String = ""
         Public Role As String = ""
         Public UserId As String = ""
         Public Nama As String = ""
         Public Kelas As String = ""
-
-        ' Legacy fields still used by existing forms
-        Public CurrentNIM As String = ""
-        Public CurrentNama As String = ""
-        Public CurrentRole As String = ""
         Public CurrentSemester As String = "2026/2027-Ganjil"
         Public IsKuisionerOpen As Boolean = True
+
+        ' Legacy property wrappers pointing to canonical fields (zero duplicate state)
+        Public Property CurrentNIM As String
+            Get
+                Return UserId
+            End Get
+            Set(value As String)
+                UserId = value
+            End Set
+        End Property
+
+        Public Property CurrentNama As String
+            Get
+                Return Nama
+            End Get
+            Set(value As String)
+                Nama = value
+            End Set
+        End Property
+
+        Public Property CurrentRole As String
+            Get
+                If String.IsNullOrEmpty(Role) Then Return ""
+                Return StrConv(Role, VbStrConv.ProperCase)
+            End Get
+            Set(value As String)
+                Role = If(value, "").ToLowerInvariant()
+            End Set
+        End Property
 
         Public Sub Clear()
             CurrentUser = ""
@@ -25,9 +49,6 @@ Namespace Modules
             UserId = ""
             Nama = ""
             Kelas = ""
-            CurrentNIM = ""
-            CurrentNama = ""
-            CurrentRole = ""
             CurrentSemester = "2026/2027-Ganjil"
             IsKuisionerOpen = True
         End Sub

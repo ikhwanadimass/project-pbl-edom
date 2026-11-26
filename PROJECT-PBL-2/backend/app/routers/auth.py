@@ -80,6 +80,7 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
         access_token=access_token,
         token_type="bearer",
         role=role,
+        nim_nip=nim_nip,
         nama=nama,
         kelas=kelas,
     )
