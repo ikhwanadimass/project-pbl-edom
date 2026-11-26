@@ -1,37 +1,11 @@
-import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
-from sqlalchemy.orm import sessionmaker
 
-from app.database import get_db, make_engine
-from app.main import app
-from app.models import Base, Kelas, Mahasiswa, Penugasan, Prodi
+from app.models import Kelas, Mahasiswa, Penugasan, Prodi
 from app.security import create_access_token
-from app.seed import seed_all
 
 ADMIN = {"X-API-Key": "dev-admin-key"}
 SEM = "2026/2027-Ganjil"
-
-
-@pytest.fixture()
-def env():
-    engine = make_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    with Session() as s:
-        seed_all(s)
-
-    def override():
-        db = Session()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app), Session
-    app.dependency_overrides.clear()
-    engine.dispose()
 
 
 def _submit_evaluasi(client: TestClient, pid: int, nim: str, nilai: int = 3) -> None:

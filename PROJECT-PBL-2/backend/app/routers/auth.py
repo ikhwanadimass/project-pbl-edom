@@ -75,7 +75,7 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
         )
 
     nama, kelas = _resolve_identity(db, role, nim_nip, fallback_nama, payload.username)
-    access_token = create_access_token(data={"sub": payload.username, "role": role})
+    access_token = create_access_token(data={"sub": nim_nip or payload.username, "role": role})
     return LoginOut(
         access_token=access_token,
         token_type="bearer",

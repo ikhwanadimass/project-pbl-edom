@@ -1,35 +1,7 @@
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import sessionmaker
-
-from app.database import get_db, make_engine
-from app.main import app
-from app.models import Base
-from app.seed import seed_all
 
 ADMIN = {"X-API-Key": "dev-admin-key"}
 SEM = "2026/2027-Ganjil"
-
-
-@pytest.fixture()
-def client():
-    engine = make_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    with Session() as s:
-        seed_all(s)
-
-    def override():
-        db = Session()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-    engine.dispose()
 
 
 def _login(client: TestClient, username: str, password: str = "password123") -> dict:
@@ -55,6 +27,29 @@ def test_e2e_admin_penugasan_mahasiswa_evaluasi_hingga_hasil_dosen(client: TestC
     penugasan = r_create.json()
     pid = penugasan["id"]
     assert penugasan["total_mhs"] == 2  # 2 mahasiswa terdaftar di TI-3C pada seeder
+
+    # 1b. Saat masih 0 responden, endpoint hasil dosen mengembalikan 200 dengan null agregat/fuzzy
+    dosen_login = _login(client, "19800101")
+    assert dosen_login["role"] == "dosen"
+    assert dosen_login["nama"] == "Dr. Siti Aminah, M.T."
+    dosen_headers = {"Authorization": f"Bearer {dosen_login['access_token']}"}
+
+    r_hasil_kosong = client.get("/hasil/dosen/19800101", params={"semester": SEM}, headers=dosen_headers)
+    assert r_hasil_kosong.status_code == 200, r_hasil_kosong.text
+    hasil_kosong = r_hasil_kosong.json()
+    row_kosong = next(m for m in hasil_kosong["per_matkul"] if m["id"] == pid)
+    assert row_kosong["responden"] == "0/2"
+    assert row_kosong["rata_total"] is None
+    assert hasil_kosong["ringkasan"]["rata_total"] is None
+    assert hasil_kosong["ringkasan"]["rata_kompetensi"] is None
+    assert hasil_kosong["ringkasan"]["fuzzy"] is None
+
+    # Verifikasi login alias dosen1 juga bisa mengakses hasil NIP 19800101
+    alias_login = _login(client, "dosen1")
+    assert alias_login["role"] == "dosen"
+    alias_headers = {"Authorization": f"Bearer {alias_login['access_token']}"}
+    r_alias_hasil = client.get("/hasil/dosen/19800101", params={"semester": SEM}, headers=alias_headers)
+    assert r_alias_hasil.status_code == 200, r_alias_hasil.text
 
     # 2. Mahasiswa di kelas terkait (TI-3C) login & melihat penugasan
     mhs_login = _login(client, "2507411056")
@@ -98,12 +93,7 @@ def test_e2e_admin_penugasan_mahasiswa_evaluasi_hingga_hasil_dosen(client: TestC
     target_after = next(item for item in r_list_after.json() if item["id"] == pid)
     assert target_after["sudah_mengisi"] is True
 
-    # 4. Dosen login & memeriksa hasil serta Klaster Kinerja fuzzy (Baik)
-    dosen_login = _login(client, "19800101")
-    assert dosen_login["role"] == "dosen"
-    assert dosen_login["nama"] == "Dr. Siti Aminah, M.T."
-    dosen_headers = {"Authorization": f"Bearer {dosen_login['access_token']}"}
-
+    # 4. Dosen memeriksa hasil serta Klaster Kinerja fuzzy (Baik)
     r_sem = client.get("/hasil/dosen/19800101/semester", headers=dosen_headers)
     assert r_sem.status_code == 200
     assert SEM in r_sem.json()

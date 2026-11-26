@@ -1,12 +1,6 @@
-import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import func, select
-from sqlalchemy.orm import sessionmaker
 
-from app.database import get_db, make_engine
-from app.main import app
 from app.models import (
-    Base,
     Dosen,
     Kelas,
     Kompetensi,
@@ -19,27 +13,6 @@ from app.models import (
     User,
 )
 from app.seed import seed_all
-
-
-@pytest.fixture()
-def seeded_env():
-    engine = make_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    with Session() as s:
-        seed_all(s)
-
-    def override():
-        db = Session()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app), Session
-    app.dependency_overrides.clear()
-    engine.dispose()
 
 
 def test_periode_endpoint_returns_seeded_periods(seeded_env):

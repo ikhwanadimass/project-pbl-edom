@@ -1,36 +1,9 @@
-import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import sessionmaker
 
-from app.database import get_db, make_engine
-from app.main import app
-from app.models import Base
-from app.seed import seed_all
 from app.security import create_access_token
 
 ADMIN = {"X-API-Key": "dev-admin-key"}
 MAHASISWA = {"Authorization": f"Bearer {create_access_token({'sub': '2507411056', 'role': 'mahasiswa'})}"}
-
-
-@pytest.fixture()
-def client():
-    engine = make_engine("sqlite://")
-    Base.metadata.create_all(engine)
-    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-    with Session() as s:
-        seed_all(s)
-
-    def override():
-        db = Session()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-    engine.dispose()
 
 
 def test_admin_master_membutuhkan_api_key_dan_mengembalikan_data_master(client):

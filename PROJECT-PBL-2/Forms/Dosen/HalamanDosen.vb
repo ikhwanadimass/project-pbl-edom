@@ -151,32 +151,37 @@ Public Class HalamanDosen
             Dim obj = JObject.Parse(json)
 
             ' Nama dosen dari API (fallback ke session)
-            Dim namaApi As String = If(obj("nama_dosen"), ModSession.CurrentNama)?.ToString()
+            Dim namaToken = obj("nama_dosen")
+            Dim namaApi As String = If(IsValidJsonToken(namaToken), namaToken.ToString(), ModSession.CurrentNama)
             If Not String.IsNullOrWhiteSpace(namaApi) Then
                 lblNamaDosen.Text = "Dosen: " & namaApi
             End If
 
             ' Rincian per mata kuliah
-            Dim perMatkul = obj("per_matkul")
+            Dim perMatkul = TryCast(obj("per_matkul"), JArray)
             If perMatkul IsNot Nothing Then
                 Dim no As Integer = 1
-                For Each item In perMatkul
-                    Dim matkul As String = If(item("matkul"), "").ToString()
-                    Dim kelas As String = If(item("kelas"), "").ToString()
-                    Dim responden As String = If(item("responden"), "0/0").ToString()
-                    Dim rata As Double = Val(item("rata_total"))
+                For Each item As JToken In perMatkul
+                    Dim itemObj = TryCast(item, JObject)
+                    If itemObj Is Nothing Then Continue For
+                    Dim matkul As String = If(IsValidJsonToken(itemObj("matkul")), itemObj("matkul").ToString(), "")
+                    Dim kelas As String = If(IsValidJsonToken(itemObj("kelas")), itemObj("kelas").ToString(), "")
+                    Dim responden As String = If(IsValidJsonToken(itemObj("responden")), itemObj("responden").ToString(), "0/0")
+                    Dim rataToken = itemObj("rata_total")
+                    Dim rata As Double = If(IsValidJsonToken(rataToken), Val(rataToken), 0.0)
                     dgvHasil.Rows.Add(no.ToString(), matkul, kelas, responden, rata.ToString("0.00"))
                     no += 1
                 Next
             End If
 
             ' Ringkasan kompetensi & fuzzy
-            Dim ringkasan = obj("ringkasan")
+            Dim ringkasan = TryCast(obj("ringkasan"), JObject)
             If ringkasan IsNot Nothing Then
-                Dim rataKomp = ringkasan("rata_kompetensi")
+                Dim rataKomp = TryCast(ringkasan("rata_kompetensi"), JObject)
                 If rataKomp IsNot Nothing Then
-                    For Each prop As JProperty In rataKomp
-                        Dim kategori As String = prop.Name.ToLower()
+                    For Each prop In rataKomp
+                        If Not IsValidJsonToken(prop.Value) Then Continue For
+                        Dim kategori As String = prop.Key.ToLower()
                         Dim rata As Double = Val(prop.Value)
                         Select Case kategori
                             Case "profesional"
@@ -191,18 +196,22 @@ Public Class HalamanDosen
                     Next
                 End If
 
-                Dim rataTotal As Double = Val(ringkasan("rata_total"))
+                Dim rataTotalToken = ringkasan("rata_total")
+                Dim rataTotal As Double = If(IsValidJsonToken(rataTotalToken), Val(rataTotalToken), 0.0)
                 lblRataTotal.Text = rataTotal.ToString("0.00")
 
                 ' Tampilkan hasil fuzzy (label, skor fuzzy, derajat tertinggi)
-                Dim fuzzy = ringkasan("fuzzy")
+                Dim fuzzy = TryCast(ringkasan("fuzzy"), JObject)
                 If fuzzy IsNot Nothing Then
-                    Dim label As String = If(fuzzy("label"), "-")?.ToString()
-                    Dim skorFuzzy As Double = Val(fuzzy("skor_fuzzy"))
-                    Dim derajat = fuzzy("derajat")
+                    Dim labelToken = fuzzy("label")
+                    Dim label As String = If(IsValidJsonToken(labelToken), labelToken.ToString(), "-")
+                    Dim skorToken = fuzzy("skor_fuzzy")
+                    Dim skorFuzzy As Double = If(IsValidJsonToken(skorToken), Val(skorToken), 0.0)
+                    Dim derajat = TryCast(fuzzy("derajat"), JObject)
                     Dim derajatMax As Double = 0.0
                     If derajat IsNot Nothing Then
-                        For Each prop As JProperty In derajat
+                        For Each prop In derajat
+                            If Not IsValidJsonToken(prop.Value) Then Continue For
                             Dim d As Double = Val(prop.Value)
                             If d > derajatMax Then derajatMax = d
                         Next
@@ -221,6 +230,10 @@ Public Class HalamanDosen
             MessageBox.Show("Gagal memuat hasil: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
+
+    Private Shared Function IsValidJsonToken(token As JToken) As Boolean
+        Return token IsNot Nothing AndAlso token.Type <> JTokenType.Null
+    End Function
 
     ''' <summary>
     ''' Mengatur nilai skor kompetensi, ukuran bar meter datar, warna gradien kategori, dan label skor
