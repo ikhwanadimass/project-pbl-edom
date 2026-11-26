@@ -19,3 +19,7 @@ __pycache__/
 .pytest_cache/
 
 packages/
+
+# Agent skills
+.agents/
+.agent/
