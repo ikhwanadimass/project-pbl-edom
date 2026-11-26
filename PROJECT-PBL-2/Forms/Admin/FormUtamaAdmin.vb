@@ -7,6 +7,18 @@ Public Class FormUtamaAdmin
     Private currentNavButton As Button = Nothing
 
     Private Sub FormUtamaAdmin_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        If Not String.Equals(ModSession.Role, "admin", StringComparison.OrdinalIgnoreCase) Then
+            MessageBox.Show(
+                "Akses ditolak. Halaman ini hanya dapat diakses oleh akun Admin.",
+                "Akses Ditolak",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning)
+            Me.Hide()
+            Dim formLogin As New FormLogin()
+            formLogin.Show()
+            Return
+        End If
+
         Me.WindowState = FormWindowState.Maximized
         TerapkanTemaFigma()
         lblUserInfo.Text = "👤 " & ModSession.CurrentNama & " | " & ModSession.CurrentSemester
@@ -29,7 +41,7 @@ Public Class FormUtamaAdmin
         ModTheme.AttachTopBorder(panelNavBottom, ModTheme.ColorSidebarDivider, 1)
         ModTheme.AttachBottomBorder(panelHeader, ModTheme.ColorBorder, 1)
 
-        For Each navBtn In New Button() {btnDashboard, btnKelolaEdom, btnRiwayat}
+        For Each navBtn In New Button() {btnDashboard, btnKelolaEdom, btnKelolaPertanyaan, btnRiwayat}
             navBtn.FlatAppearance.MouseOverBackColor = ModTheme.ColorSidebarHover
             navBtn.FlatAppearance.MouseDownBackColor = ModTheme.ColorSidebarActive
             AddHandler navBtn.Paint, AddressOf NavButton_Paint
@@ -77,6 +89,8 @@ Public Class FormUtamaAdmin
         btnDashboard.ForeColor = ModTheme.ColorSidebarText
         btnKelolaEdom.BackColor = Color.Transparent
         btnKelolaEdom.ForeColor = ModTheme.ColorSidebarText
+        btnKelolaPertanyaan.BackColor = Color.Transparent
+        btnKelolaPertanyaan.ForeColor = ModTheme.ColorSidebarText
         btnRiwayat.BackColor = Color.Transparent
         btnRiwayat.ForeColor = ModTheme.ColorSidebarText
 
@@ -87,6 +101,7 @@ Public Class FormUtamaAdmin
 
         btnDashboard.Invalidate()
         btnKelolaEdom.Invalidate()
+        btnKelolaPertanyaan.Invalidate()
         btnRiwayat.Invalidate()
 
         lblPageTitle.Text = pageTitle
@@ -102,6 +117,11 @@ Public Class FormUtamaAdmin
         BukaHalaman(New FormAdminKelolaEdom())
     End Sub
 
+    Private Sub btnKelolaPertanyaan_Click(sender As Object, e As EventArgs) Handles btnKelolaPertanyaan.Click
+        SetActiveButton(btnKelolaPertanyaan, "Kelola Pertanyaan EDOM")
+        BukaHalaman(New FormAdminKelolaPertanyaan())
+    End Sub
+
     Private Sub btnRiwayat_Click(sender As Object, e As EventArgs) Handles btnRiwayat.Click
         SetActiveButton(btnRiwayat, "Riwayat & Review Kuisioner")
         BukaHalaman(New FormAdminRiwayatEdom())
@@ -115,6 +135,12 @@ Public Class FormUtamaAdmin
             MessageBoxIcon.Question)
 
         If dialogResult = DialogResult.Yes Then
+            ModSession.CurrentUser = ""
+            ModSession.Token = ""
+            ModSession.Role = ""
+            ModSession.UserId = ""
+            ApiService.SetToken(Nothing)
+            ApiService.SetApiKey(Nothing)
             Me.Hide()
             Dim formLogin As New FormLogin()
             formLogin.Show()

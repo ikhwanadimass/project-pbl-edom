@@ -105,6 +105,13 @@
       <DependentUpon>FormAdminKelolaEdom.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Forms\Admin\FormAdminKelolaPertanyaan.vb">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\FormAdminKelolaPertanyaan.Designer.vb">
+      <DependentUpon>FormAdminKelolaPertanyaan.vb</DependentUpon>
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\Admin\FormAdminRiwayatEdom.vb">
       <SubType>Form</SubType>
     </Compile>
@@ -166,6 +173,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Admin\FormAdminKelolaEdom.resx">
       <DependentUpon>FormAdminKelolaEdom.vb</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\Admin\FormAdminKelolaPertanyaan.resx">
+      <DependentUpon>FormAdminKelolaPertanyaan.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Forms\Admin\FormAdminRiwayatEdom.resx">
       <DependentUpon>FormAdminRiwayatEdom.vb</DependentUpon>

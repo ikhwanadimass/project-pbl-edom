@@ -9,6 +9,12 @@ Public Class FormAdminKelolaEdom
     Private _isLoading As Boolean = False
 
     Private Sub FormAdminKelolaEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        If Not String.Equals(ModSession.Role, "admin", StringComparison.OrdinalIgnoreCase) Then
+            MessageBox.Show("Akses ditolak. Hanya akun Admin yang dapat mengelola data EDOM.", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            Me.Close()
+            Return
+        End If
+
         TerapkanTemaFigma()
         ApiService.SetApiKey(AdminApiKey)
         LoadStatusAksesAsync()
