@@ -277,22 +277,169 @@ ALTER TABLE dbo.jawaban
 GO
 
 /* ---------------------------------------------------------------------------
-   C. DATA CONTOH  (hapus bagian ini bila tidak diperlukan)
-   Akun dari PROJECT_CONTEXT.md; ganti password sebelum dipakai sungguhan.
+   C. DATA AWAL & CONTOH (idempoten, selaras dengan app/seed.py)
    --------------------------------------------------------------------------- */
 IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE nim = 'admin')
     INSERT INTO dbo.users (nim, nama, [password]) VALUES ('admin', N'Danar Gading (Admin)', 'admin');
 IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE nim = '19750101')
-    INSERT INTO dbo.users (nim, nama, [password]) VALUES ('19750101', N'Dosen Contoh', '123');
+    INSERT INTO dbo.users (nim, nama, [password]) VALUES ('19750101', N'Dr. Budi Santoso, M.Kom.', 'password123');
 IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE nim = '2507411056')
-    INSERT INTO dbo.users (nim, nama, [password]) VALUES ('2507411056', N'Danar Gading', '123');
+    INSERT INTO dbo.users (nim, nama, [password]) VALUES ('2507411056', N'Danar Gading', 'password123');
 
--- Satu paket EDOM contoh agar bisa langsung dicoba
-IF NOT EXISTS (
-    SELECT 1 FROM dbo.penugasan
-    WHERE kelas = 'TI-3C' AND id_dosen = '19750101'
-      AND matkul = N'Kecerdasan Buatan' AND semester = '2026/2027-Ganjil'
-)
-    INSERT INTO dbo.penugasan (kelas, id_dosen, nama_dosen, matkul, semester, total_mhs)
-    VALUES ('TI-3C', '19750101', N'Dosen Contoh', N'Kecerdasan Buatan', '2026/2027-Ganjil', 30);
+-- Pengaturan global
+IF NOT EXISTS (SELECT 1 FROM dbo.pengaturan WHERE [key] = 'kuisioner_open')
+    INSERT INTO dbo.pengaturan ([key], [value]) VALUES ('kuisioner_open', 'true');
+
+-- 4 Kompetensi tetap
+IF NOT EXISTS (SELECT 1 FROM dbo.kompetensi WHERE kode = 'pedagogik')
+    INSERT INTO dbo.kompetensi (kode, nama, urutan) VALUES ('pedagogik', N'Kompetensi Pedagogik', 1);
+IF NOT EXISTS (SELECT 1 FROM dbo.kompetensi WHERE kode = 'profesional')
+    INSERT INTO dbo.kompetensi (kode, nama, urutan) VALUES ('profesional', N'Kompetensi Profesional', 2);
+IF NOT EXISTS (SELECT 1 FROM dbo.kompetensi WHERE kode = 'kepribadian')
+    INSERT INTO dbo.kompetensi (kode, nama, urutan) VALUES ('kepribadian', N'Kompetensi Kepribadian', 3);
+IF NOT EXISTS (SELECT 1 FROM dbo.kompetensi WHERE kode = 'sosial')
+    INSERT INTO dbo.kompetensi (kode, nama, urutan) VALUES ('sosial', N'Kompetensi Sosial', 4);
+
+-- Periode EDOM
+IF NOT EXISTS (SELECT 1 FROM dbo.periode_edom WHERE semester = '2025/2026-Genap')
+    INSERT INTO dbo.periode_edom (semester, label, tanggal_mulai, tanggal_selesai, is_active)
+    VALUES ('2025/2026-Genap', N'2025/2026 Genap', '2026-06-01', '2026-06-30', 0);
+IF NOT EXISTS (SELECT 1 FROM dbo.periode_edom WHERE semester = '2026/2027-Ganjil')
+    INSERT INTO dbo.periode_edom (semester, label, tanggal_mulai, tanggal_selesai, is_active)
+    VALUES ('2026/2027-Ganjil', N'2026/2027 Ganjil', '2026-11-01', '2026-12-15', 1);
+
+-- 4 Prodi
+IF NOT EXISTS (SELECT 1 FROM dbo.prodi WHERE kode = 'TI')
+    INSERT INTO dbo.prodi (kode, nama, jenjang) VALUES ('TI', N'Teknik Informatika', 'D3');
+IF NOT EXISTS (SELECT 1 FROM dbo.prodi WHERE kode = 'TMJ')
+    INSERT INTO dbo.prodi (kode, nama, jenjang) VALUES ('TMJ', N'Teknik Multimedia dan Jaringan', 'D4');
+IF NOT EXISTS (SELECT 1 FROM dbo.prodi WHERE kode = 'TMD')
+    INSERT INTO dbo.prodi (kode, nama, jenjang) VALUES ('TMD', N'Teknik Multimedia Digital', 'D4');
+IF NOT EXISTS (SELECT 1 FROM dbo.prodi WHERE kode = 'RKS')
+    INSERT INTO dbo.prodi (kode, nama, jenjang) VALUES ('RKS', N'Rekayasa Keamanan Siber', 'D4');
+
+-- Kelas ganjil & genap
+DECLARE @kelas_seed TABLE (kode VARCHAR(30), prodi_kode VARCHAR(20), semester_ke INT);
+INSERT INTO @kelas_seed (kode, prodi_kode, semester_ke) VALUES
+    ('TI-1A', 'TI', 1), ('TI-2A', 'TI', 2), ('TI-3A', 'TI', 3), ('TI-3B', 'TI', 3), ('TI-3C', 'TI', 3), ('TI-4A', 'TI', 4),
+    ('TMJ-1A', 'TMJ', 1), ('TMJ-2A', 'TMJ', 2), ('TMJ-3A', 'TMJ', 3), ('TMJ-3B', 'TMJ', 3),
+    ('TMD-1A', 'TMD', 1), ('TMD-2A', 'TMD', 2), ('TMD-3A', 'TMD', 3), ('TMD-3B', 'TMD', 3),
+    ('RKS-1A', 'RKS', 1), ('RKS-2A', 'RKS', 2), ('RKS-3A', 'RKS', 3), ('RKS-3B', 'RKS', 3);
+INSERT INTO dbo.kelas (kode, prodi_id, semester_ke)
+SELECT s.kode, p.id, s.semester_ke
+FROM @kelas_seed s
+JOIN dbo.prodi p ON p.kode = s.prodi_kode
+WHERE NOT EXISTS (SELECT 1 FROM dbo.kelas k WHERE k.kode = s.kode);
+
+-- Dosen ber-NIP
+DECLARE @dosen_seed TABLE (nip VARCHAR(30), nama NVARCHAR(120), prodi_kode VARCHAR(20));
+INSERT INTO @dosen_seed (nip, nama, prodi_kode) VALUES
+    ('19750101', N'Dr. Budi Santoso, M.Kom.', 'TI'),
+    ('19800101', N'Dr. Siti Aminah, M.T.', 'TI'),
+    ('19820315', N'Andi Wijaya, S.Kom., M.Cs.', 'TMJ'),
+    ('19850720', N'Rina Kusuma, S.T., M.Kom.', 'TMD'),
+    ('19881105', N'Hendra Pratama, M.Kom.', 'RKS');
+INSERT INTO dbo.dosen (nip, nama, prodi_id)
+SELECT s.nip, s.nama, p.id
+FROM @dosen_seed s
+JOIN dbo.prodi p ON p.kode = s.prodi_kode
+WHERE NOT EXISTS (SELECT 1 FROM dbo.dosen d WHERE d.nip = s.nip);
+
+-- Mata Kuliah
+DECLARE @mk_seed TABLE (kode VARCHAR(30), nama NVARCHAR(120), sks INT);
+INSERT INTO @mk_seed (kode, nama, sks) VALUES
+    ('IF301', N'Kecerdasan Buatan', 3),
+    ('IF302', N'Basis Data', 3),
+    ('IF303', N'Pemrograman Visual', 3),
+    ('IF304', N'Sistem Operasi', 3),
+    ('IF305', N'Jaringan Komputer', 3),
+    ('IF306', N'Keamanan Siber', 3),
+    ('IF307', N'Desain Multimedia', 2),
+    ('IF308', N'Teknologi Web', 3);
+INSERT INTO dbo.mata_kuliah (kode, nama, sks)
+SELECT s.kode, s.nama, s.sks
+FROM @mk_seed s
+WHERE NOT EXISTS (SELECT 1 FROM dbo.mata_kuliah m WHERE m.kode = s.kode);
+
+-- Mahasiswa per Kelas
+DECLARE @mhs_seed TABLE (nim VARCHAR(30), nama NVARCHAR(120), kelas_kode VARCHAR(30));
+INSERT INTO @mhs_seed (nim, nama, kelas_kode) VALUES
+    ('25070101', N'Mahasiswa TI-1A 1', 'TI-1A'),   ('25070102', N'Mahasiswa TI-1A 2', 'TI-1A'),
+    ('25070201', N'Mahasiswa TI-2A 1', 'TI-2A'),   ('25070202', N'Mahasiswa TI-2A 2', 'TI-2A'),
+    ('2023001',  N'Bima Pratama', 'TI-3A'),        ('2023002',  N'Citra Dewi', 'TI-3A'),
+    ('25070401', N'Mahasiswa TI-3B 1', 'TI-3B'),   ('25070402', N'Mahasiswa TI-3B 2', 'TI-3B'),
+    ('2507411056', N'Danar Gading', 'TI-3C'),      ('2507411057', N'Aulia Rahman', 'TI-3C'),
+    ('25070601', N'Mahasiswa TI-4A 1', 'TI-4A'),   ('25070602', N'Mahasiswa TI-4A 2', 'TI-4A'),
+    ('25070701', N'Mahasiswa TMJ-1A 1', 'TMJ-1A'), ('25070702', N'Mahasiswa TMJ-1A 2', 'TMJ-1A'),
+    ('25070801', N'Mahasiswa TMJ-2A 1', 'TMJ-2A'), ('25070802', N'Mahasiswa TMJ-2A 2', 'TMJ-2A'),
+    ('25070901', N'Mahasiswa TMJ-3A 1', 'TMJ-3A'), ('25070902', N'Mahasiswa TMJ-3A 2', 'TMJ-3A'),
+    ('25071001', N'Mahasiswa TMJ-3B 1', 'TMJ-3B'), ('25071002', N'Mahasiswa TMJ-3B 2', 'TMJ-3B'),
+    ('25071101', N'Mahasiswa TMD-1A 1', 'TMD-1A'), ('25071102', N'Mahasiswa TMD-1A 2', 'TMD-1A'),
+    ('25071201', N'Mahasiswa TMD-2A 1', 'TMD-2A'), ('25071202', N'Mahasiswa TMD-2A 2', 'TMD-2A'),
+    ('25071301', N'Mahasiswa TMD-3A 1', 'TMD-3A'), ('25071302', N'Mahasiswa TMD-3A 2', 'TMD-3A'),
+    ('25071401', N'Mahasiswa TMD-3B 1', 'TMD-3B'), ('25071402', N'Mahasiswa TMD-3B 2', 'TMD-3B'),
+    ('25071501', N'Mahasiswa RKS-1A 1', 'RKS-1A'), ('25071502', N'Mahasiswa RKS-1A 2', 'RKS-1A'),
+    ('25071601', N'Mahasiswa RKS-2A 1', 'RKS-2A'), ('25071602', N'Mahasiswa RKS-2A 2', 'RKS-2A'),
+    ('25071701', N'Mahasiswa RKS-3A 1', 'RKS-3A'), ('25071702', N'Mahasiswa RKS-3A 2', 'RKS-3A'),
+    ('25071801', N'Mahasiswa RKS-3B 1', 'RKS-3B'), ('25071802', N'Mahasiswa RKS-3B 2', 'RKS-3B');
+INSERT INTO dbo.mahasiswa (nim, nama, kelas_id)
+SELECT s.nim, s.nama, k.id
+FROM @mhs_seed s
+JOIN dbo.kelas k ON k.kode = s.kelas_kode
+WHERE NOT EXISTS (SELECT 1 FROM dbo.mahasiswa m WHERE m.nim = s.nim);
+
+-- Kuesioner awal (27 pertanyaan)
+IF NOT EXISTS (SELECT 1 FROM dbo.kuesioner WHERE semester = '2026/2027-Ganjil')
+BEGIN
+    INSERT INTO dbo.kuesioner (semester, nama, status)
+    VALUES ('2026/2027-Ganjil', N'EDOM 2026/2027-Ganjil', 'aktif');
+    DECLARE @kid_awal INT = SCOPE_IDENTITY();
+    DECLARE @q_seed TABLE (kode VARCHAR(30), urutan INT, teks NVARCHAR(1000));
+    INSERT INTO @q_seed (kode, urutan, teks) VALUES
+        ('pedagogik', 1, N'Kesiapan memberikan kuliah dan/atau praktek/praktikum'),
+        ('pedagogik', 2, N'Keteraturan dan ketertiban penyelenggaraan perkuliahan'),
+        ('pedagogik', 3, N'Kemampuan menghidupkan suasana kelas'),
+        ('pedagogik', 4, N'Kejelasan penyampaian materi dan jawaban terhadap pertanyaan di kelas'),
+        ('pedagogik', 5, N'Pemanfaatan media dan teknologi pembelajaran'),
+        ('pedagogik', 6, N'Keanekaragaman cara pengukuran/penilaian hasil belajar'),
+        ('pedagogik', 7, N'Pemberian umpan balik terhadap tugas/penilaian'),
+        ('pedagogik', 8, N'Kesesuaian materi ujian dan/atau tugas dengan tujuan mata kuliah'),
+        ('pedagogik', 9, N'Kesesuaian nilai yang diberikan dengan hasil belajar'),
+        ('profesional', 1, N'Kemampuan menjelaskan pokok bahasan/topik secara tepat sesuai Garis-garis Besar Pengajaran (GBPP) dan Satuan Acara Pengajaran (SAP)'),
+        ('profesional', 2, N'Kemampuan memberi contoh relevan dari konsep yang diajarkan berdasarkan Program Studi'),
+        ('profesional', 3, N'Kemampuan menjelaskan keterkaitan bidang/topik yang diajarkan dengan bidang/topik lain'),
+        ('profesional', 4, N'Kemampuan menjelaskan keterkaitan bidang/topik yang diajarkan dengan konteks kehidupan'),
+        ('profesional', 5, N'Penguasaan akan isu-isu mutakhir dalam bidang yang diajarkan (kemutakhiran bahan/referensi kuliah)'),
+        ('profesional', 6, N'Penggunaan hasil-hasil penelitian untuk meningkatkan kualitas perkuliahan'),
+        ('profesional', 7, N'Pelibatan mahasiswa dalam penelitian/kajian dan atau pengembangan/rekayasa/desain yang dilakukan dosen'),
+        ('profesional', 8, N'Kemampuan menggunakan beragam teknologi komunikasi'),
+        ('kepribadian', 1, N'Kewibawaan sebagai pribadi dosen'),
+        ('kepribadian', 2, N'Kearifan dalam mengambil keputusan'),
+        ('kepribadian', 3, N'Menjadi contoh dalam bersikap dan berperilaku'),
+        ('kepribadian', 4, N'Satu kata dan tindakan'),
+        ('kepribadian', 5, N'Kemampuan mengendalikan diri dalam berbagai situasi dan kondisi'),
+        ('kepribadian', 6, N'Adil dalam memperlakukan mahasiswa'),
+        ('sosial', 1, N'Kemampuan menyampaikan pendapat'),
+        ('sosial', 2, N'Kemampuan menerima kritik, saran, dan pendapat dari mahasiswa'),
+        ('sosial', 3, N'Mengenal dengan baik mahasiswa yang mengikuti kuliahnya'),
+        ('sosial', 4, N'Toleransi terhadap keberagaman mahasiswa');
+    INSERT INTO dbo.pertanyaan (kuesioner_id, kompetensi_id, urutan, teks)
+    SELECT @kid_awal, c.id, q.urutan, q.teks
+    FROM @q_seed q
+    JOIN dbo.kompetensi c ON c.kode = q.kode;
+END
+
+-- Penugasan contoh
+DECLARE @pen_seed TABLE (kelas VARCHAR(30), id_dosen VARCHAR(30), nama_dosen NVARCHAR(120), matkul NVARCHAR(120), semester VARCHAR(30), total_mhs INT);
+INSERT INTO @pen_seed (kelas, id_dosen, nama_dosen, matkul, semester, total_mhs) VALUES
+    ('TI-3C',  '19750101', N'Dr. Budi Santoso, M.Kom.',   N'Pemrograman Visual', '2026/2027-Ganjil', 2),
+    ('TI-3A',  '19800101', N'Dr. Siti Aminah, M.T.',      N'Sistem Operasi',     '2026/2027-Ganjil', 2),
+    ('TMJ-3A', '19820315', N'Andi Wijaya, S.Kom., M.Cs.', N'Teknologi Web',      '2026/2027-Ganjil', 2);
+INSERT INTO dbo.penugasan (kelas, id_dosen, nama_dosen, matkul, semester, total_mhs)
+SELECT s.kelas, s.id_dosen, s.nama_dosen, s.matkul, s.semester, s.total_mhs
+FROM @pen_seed s
+WHERE NOT EXISTS (
+    SELECT 1 FROM dbo.penugasan p
+    WHERE p.kelas = s.kelas AND p.id_dosen = s.id_dosen AND p.matkul = s.matkul AND p.semester = s.semester
+);
 GO

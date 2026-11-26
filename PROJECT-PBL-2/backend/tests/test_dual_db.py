@@ -35,6 +35,34 @@ def test_mysql_schema_script_defines_all_tables():
     expected_tables = [*Base.metadata.tables.keys(), "users", "edom"]
     for table_name in expected_tables:
         assert f"create table if not exists {table_name}" in content
+    assert "information_schema.columns" in content
+    assert "add column nama" in content
+
+
+def test_sql_scripts_include_complete_idempotent_seeds():
+    for filename in ("db_pbl.sql", "db_pbl_mysql.sql"):
+        sql_path = BACKEND_DIR / "database" / filename
+        assert sql_path.is_file()
+        content = sql_path.read_text(encoding="utf-8").lower()
+        for table_name in (
+            "prodi",
+            "kelas",
+            "dosen",
+            "mahasiswa",
+            "mata_kuliah",
+            "periode_edom",
+            "kompetensi",
+            "pengaturan",
+            "kuesioner",
+            "pertanyaan",
+            "penugasan",
+        ):
+            assert f"into {table_name}" in content or f"into dbo.{table_name}" in content, (
+                f"{filename} harus memuat seed untuk {table_name}"
+            )
+        assert "2026/2027-ganjil" in content
+        assert "kuisioner_open" in content
+        assert "toleransi terhadap keberagaman mahasiswa" in content
 
 
 def test_env_example_documents_both_dialects():

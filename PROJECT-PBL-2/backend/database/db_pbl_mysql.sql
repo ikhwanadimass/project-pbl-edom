@@ -246,14 +246,174 @@ CREATE TABLE IF NOT EXISTS periode_edom (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 /* ---------------------------------------------------------------------------
-   C. DATA CONTOH  (hapus bagian ini bila tidak diperlukan)
-   Akun dari PROJECT_CONTEXT.md; ganti password sebelum dipakai sungguhan.
+   C. DATA AWAL & CONTOH (idempoten, selaras dengan app/seed.py)
    --------------------------------------------------------------------------- */
 INSERT IGNORE INTO users (nim, nama, password) VALUES
     ('admin', 'Danar Gading (Admin)', 'admin'),
-    ('19750101', 'Dosen Contoh', '123'),
-    ('2507411056', 'Danar Gading', '123');
+    ('19750101', 'Dr. Budi Santoso, M.Kom.', 'password123'),
+    ('2507411056', 'Danar Gading', 'password123');
 
--- Satu Penugasan contoh agar bisa langsung dicoba
+-- Pengaturan global
+INSERT IGNORE INTO pengaturan (`key`, `value`) VALUES
+    ('kuisioner_open', 'true');
+
+-- 4 Kompetensi tetap
+INSERT IGNORE INTO kompetensi (kode, nama, urutan) VALUES
+    ('pedagogik', 'Kompetensi Pedagogik', 1),
+    ('profesional', 'Kompetensi Profesional', 2),
+    ('kepribadian', 'Kompetensi Kepribadian', 3),
+    ('sosial', 'Kompetensi Sosial', 4);
+
+-- Periode EDOM
+INSERT IGNORE INTO periode_edom (semester, label, tanggal_mulai, tanggal_selesai, is_active) VALUES
+    ('2025/2026-Genap', '2025/2026 Genap', '2026-06-01', '2026-06-30', 0),
+    ('2026/2027-Ganjil', '2026/2027 Ganjil', '2026-11-01', '2026-12-15', 1);
+
+-- 4 Prodi
+INSERT IGNORE INTO prodi (kode, nama, jenjang) VALUES
+    ('TI', 'Teknik Informatika', 'D3'),
+    ('TMJ', 'Teknik Multimedia dan Jaringan', 'D4'),
+    ('TMD', 'Teknik Multimedia Digital', 'D4'),
+    ('RKS', 'Rekayasa Keamanan Siber', 'D4');
+
+-- Kelas ganjil & genap
+INSERT IGNORE INTO kelas (kode, prodi_id, semester_ke)
+SELECT s.kode, p.id, s.semester_ke
+FROM (
+    SELECT 'TI-1A' AS kode, 'TI' AS pk, 1 AS semester_ke UNION ALL
+    SELECT 'TI-2A',  'TI',  2 UNION ALL
+    SELECT 'TI-3A',  'TI',  3 UNION ALL
+    SELECT 'TI-3B',  'TI',  3 UNION ALL
+    SELECT 'TI-3C',  'TI',  3 UNION ALL
+    SELECT 'TI-4A',  'TI',  4 UNION ALL
+    SELECT 'TMJ-1A', 'TMJ', 1 UNION ALL
+    SELECT 'TMJ-2A', 'TMJ', 2 UNION ALL
+    SELECT 'TMJ-3A', 'TMJ', 3 UNION ALL
+    SELECT 'TMJ-3B', 'TMJ', 3 UNION ALL
+    SELECT 'TMD-1A', 'TMD', 1 UNION ALL
+    SELECT 'TMD-2A', 'TMD', 2 UNION ALL
+    SELECT 'TMD-3A', 'TMD', 3 UNION ALL
+    SELECT 'TMD-3B', 'TMD', 3 UNION ALL
+    SELECT 'RKS-1A', 'RKS', 1 UNION ALL
+    SELECT 'RKS-2A', 'RKS', 2 UNION ALL
+    SELECT 'RKS-3A', 'RKS', 3 UNION ALL
+    SELECT 'RKS-3B', 'RKS', 3
+) s
+JOIN prodi p ON p.kode = s.pk;
+
+-- Dosen ber-NIP
+INSERT IGNORE INTO dosen (nip, nama, prodi_id)
+SELECT s.nip, s.nama, p.id
+FROM (
+    SELECT '19750101' AS nip, 'Dr. Budi Santoso, M.Kom.' AS nama, 'TI' AS pk UNION ALL
+    SELECT '19800101', 'Dr. Siti Aminah, M.T.', 'TI' UNION ALL
+    SELECT '19820315', 'Andi Wijaya, S.Kom., M.Cs.', 'TMJ' UNION ALL
+    SELECT '19850720', 'Rina Kusuma, S.T., M.Kom.', 'TMD' UNION ALL
+    SELECT '19881105', 'Hendra Pratama, M.Kom.', 'RKS'
+) s
+JOIN prodi p ON p.kode = s.pk;
+
+-- Mata Kuliah
+INSERT IGNORE INTO mata_kuliah (kode, nama, sks) VALUES
+    ('IF301', 'Kecerdasan Buatan', 3),
+    ('IF302', 'Basis Data', 3),
+    ('IF303', 'Pemrograman Visual', 3),
+    ('IF304', 'Sistem Operasi', 3),
+    ('IF305', 'Jaringan Komputer', 3),
+    ('IF306', 'Keamanan Siber', 3),
+    ('IF307', 'Desain Multimedia', 2),
+    ('IF308', 'Teknologi Web', 3);
+
+-- Mahasiswa per Kelas
+INSERT IGNORE INTO mahasiswa (nim, nama, kelas_id)
+SELECT s.nim, s.nama, k.id
+FROM (
+    SELECT '25070101' AS nim, 'Mahasiswa TI-1A 1' AS nama, 'TI-1A' AS kk UNION ALL
+    SELECT '25070102', 'Mahasiswa TI-1A 2', 'TI-1A' UNION ALL
+    SELECT '25070201', 'Mahasiswa TI-2A 1', 'TI-2A' UNION ALL
+    SELECT '25070202', 'Mahasiswa TI-2A 2', 'TI-2A' UNION ALL
+    SELECT '2023001',  'Bima Pratama', 'TI-3A' UNION ALL
+    SELECT '2023002',  'Citra Dewi', 'TI-3A' UNION ALL
+    SELECT '25070401', 'Mahasiswa TI-3B 1', 'TI-3B' UNION ALL
+    SELECT '25070402', 'Mahasiswa TI-3B 2', 'TI-3B' UNION ALL
+    SELECT '2507411056', 'Danar Gading', 'TI-3C' UNION ALL
+    SELECT '2507411057', 'Aulia Rahman', 'TI-3C' UNION ALL
+    SELECT '25070601', 'Mahasiswa TI-4A 1', 'TI-4A' UNION ALL
+    SELECT '25070602', 'Mahasiswa TI-4A 2', 'TI-4A' UNION ALL
+    SELECT '25070701', 'Mahasiswa TMJ-1A 1', 'TMJ-1A' UNION ALL
+    SELECT '25070702', 'Mahasiswa TMJ-1A 2', 'TMJ-1A' UNION ALL
+    SELECT '25070801', 'Mahasiswa TMJ-2A 1', 'TMJ-2A' UNION ALL
+    SELECT '25070802', 'Mahasiswa TMJ-2A 2', 'TMJ-2A' UNION ALL
+    SELECT '25070901', 'Mahasiswa TMJ-3A 1', 'TMJ-3A' UNION ALL
+    SELECT '25070902', 'Mahasiswa TMJ-3A 2', 'TMJ-3A' UNION ALL
+    SELECT '25071001', 'Mahasiswa TMJ-3B 1', 'TMJ-3B' UNION ALL
+    SELECT '25071002', 'Mahasiswa TMJ-3B 2', 'TMJ-3B' UNION ALL
+    SELECT '25071101', 'Mahasiswa TMD-1A 1', 'TMD-1A' UNION ALL
+    SELECT '25071102', 'Mahasiswa TMD-1A 2', 'TMD-1A' UNION ALL
+    SELECT '25071201', 'Mahasiswa TMD-2A 1', 'TMD-2A' UNION ALL
+    SELECT '25071202', 'Mahasiswa TMD-2A 2', 'TMD-2A' UNION ALL
+    SELECT '25071301', 'Mahasiswa TMD-3A 1', 'TMD-3A' UNION ALL
+    SELECT '25071302', 'Mahasiswa TMD-3A 2', 'TMD-3A' UNION ALL
+    SELECT '25071401', 'Mahasiswa TMD-3B 1', 'TMD-3B' UNION ALL
+    SELECT '25071402', 'Mahasiswa TMD-3B 2', 'TMD-3B' UNION ALL
+    SELECT '25071501', 'Mahasiswa RKS-1A 1', 'RKS-1A' UNION ALL
+    SELECT '25071502', 'Mahasiswa RKS-1A 2', 'RKS-1A' UNION ALL
+    SELECT '25071601', 'Mahasiswa RKS-2A 1', 'RKS-2A' UNION ALL
+    SELECT '25071602', 'Mahasiswa RKS-2A 2', 'RKS-2A' UNION ALL
+    SELECT '25071701', 'Mahasiswa RKS-3A 1', 'RKS-3A' UNION ALL
+    SELECT '25071702', 'Mahasiswa RKS-3A 2', 'RKS-3A' UNION ALL
+    SELECT '25071801', 'Mahasiswa RKS-3B 1', 'RKS-3B' UNION ALL
+    SELECT '25071802', 'Mahasiswa RKS-3B 2', 'RKS-3B'
+) s
+JOIN kelas k ON k.kode = s.kk;
+
+-- Kuesioner awal (27 pertanyaan)
+INSERT INTO kuesioner (semester, nama, status)
+SELECT '2026/2027-Ganjil', 'EDOM 2026/2027-Ganjil', 'aktif'
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM kuesioner WHERE semester = '2026/2027-Ganjil');
+
+SET @kid_awal := (SELECT id FROM kuesioner WHERE semester = '2026/2027-Ganjil' ORDER BY id LIMIT 1);
+
+INSERT INTO pertanyaan (kuesioner_id, kompetensi_id, urutan, teks)
+SELECT @kid_awal, c.id, q.urutan, q.teks
+FROM (
+    SELECT 'pedagogik' AS kode, 1 AS urutan, 'Kesiapan memberikan kuliah dan/atau praktek/praktikum' AS teks UNION ALL
+    SELECT 'pedagogik', 2, 'Keteraturan dan ketertiban penyelenggaraan perkuliahan' UNION ALL
+    SELECT 'pedagogik', 3, 'Kemampuan menghidupkan suasana kelas' UNION ALL
+    SELECT 'pedagogik', 4, 'Kejelasan penyampaian materi dan jawaban terhadap pertanyaan di kelas' UNION ALL
+    SELECT 'pedagogik', 5, 'Pemanfaatan media dan teknologi pembelajaran' UNION ALL
+    SELECT 'pedagogik', 6, 'Keanekaragaman cara pengukuran/penilaian hasil belajar' UNION ALL
+    SELECT 'pedagogik', 7, 'Pemberian umpan balik terhadap tugas/penilaian' UNION ALL
+    SELECT 'pedagogik', 8, 'Kesesuaian materi ujian dan/atau tugas dengan tujuan mata kuliah' UNION ALL
+    SELECT 'pedagogik', 9, 'Kesesuaian nilai yang diberikan dengan hasil belajar' UNION ALL
+    SELECT 'profesional', 1, 'Kemampuan menjelaskan pokok bahasan/topik secara tepat sesuai Garis-garis Besar Pengajaran (GBPP) dan Satuan Acara Pengajaran (SAP)' UNION ALL
+    SELECT 'profesional', 2, 'Kemampuan memberi contoh relevan dari konsep yang diajarkan berdasarkan Program Studi' UNION ALL
+    SELECT 'profesional', 3, 'Kemampuan menjelaskan keterkaitan bidang/topik yang diajarkan dengan bidang/topik lain' UNION ALL
+    SELECT 'profesional', 4, 'Kemampuan menjelaskan keterkaitan bidang/topik yang diajarkan dengan konteks kehidupan' UNION ALL
+    SELECT 'profesional', 5, 'Penguasaan akan isu-isu mutakhir dalam bidang yang diajarkan (kemutakhiran bahan/referensi kuliah)' UNION ALL
+    SELECT 'profesional', 6, 'Penggunaan hasil-hasil penelitian untuk meningkatkan kualitas perkuliahan' UNION ALL
+    SELECT 'profesional', 7, 'Pelibatan mahasiswa dalam penelitian/kajian dan atau pengembangan/rekayasa/desain yang dilakukan dosen' UNION ALL
+    SELECT 'profesional', 8, 'Kemampuan menggunakan beragam teknologi komunikasi' UNION ALL
+    SELECT 'kepribadian', 1, 'Kewibawaan sebagai pribadi dosen' UNION ALL
+    SELECT 'kepribadian', 2, 'Kearifan dalam mengambil keputusan' UNION ALL
+    SELECT 'kepribadian', 3, 'Menjadi contoh dalam bersikap dan berperilaku' UNION ALL
+    SELECT 'kepribadian', 4, 'Satu kata dan tindakan' UNION ALL
+    SELECT 'kepribadian', 5, 'Kemampuan mengendalikan diri dalam berbagai situasi dan kondisi' UNION ALL
+    SELECT 'kepribadian', 6, 'Adil dalam memperlakukan mahasiswa' UNION ALL
+    SELECT 'sosial', 1, 'Kemampuan menyampaikan pendapat' UNION ALL
+    SELECT 'sosial', 2, 'Kemampuan menerima kritik, saran, dan pendapat dari mahasiswa' UNION ALL
+    SELECT 'sosial', 3, 'Mengenal dengan baik mahasiswa yang mengikuti kuliahnya' UNION ALL
+    SELECT 'sosial', 4, 'Toleransi terhadap keberagaman mahasiswa'
+) q
+JOIN kompetensi c ON c.kode = q.kode
+WHERE NOT EXISTS (
+    SELECT 1 FROM pertanyaan p
+    WHERE p.kuesioner_id = @kid_awal AND p.kompetensi_id = c.id AND p.urutan = q.urutan
+);
+
+-- Penugasan contoh
 INSERT IGNORE INTO penugasan (kelas, id_dosen, nama_dosen, matkul, semester, total_mhs) VALUES
-    ('TI-3C', '19750101', 'Dosen Contoh', 'Kecerdasan Buatan', '2026/2027-Ganjil', 30);
+    ('TI-3C',  '19750101', 'Dr. Budi Santoso, M.Kom.',   'Pemrograman Visual', '2026/2027-Ganjil', 2),
+    ('TI-3A',  '19800101', 'Dr. Siti Aminah, M.T.',      'Sistem Operasi',     '2026/2027-Ganjil', 2),
+    ('TMJ-3A', '19820315', 'Andi Wijaya, S.Kom., M.Cs.', 'Teknologi Web',      '2026/2027-Ganjil', 2);

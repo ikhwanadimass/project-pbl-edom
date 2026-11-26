@@ -4,11 +4,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Dosen, Evaluasi, Kelas, Kompetensi, Kuesioner, Mahasiswa, MataKuliah, Penugasan, PeriodeEdom, Pertanyaan, Prodi
+from ..models import Dosen, Evaluasi, Kelas, Kompetensi, Kuesioner, Mahasiswa, MataKuliah, Penugasan, Pertanyaan, Prodi
 from ..schemas import AksesIn, KuesionerCreate, PenugasanIn, PertanyaanIn, PertanyaanUpdate, Semester
 from ..security import require_admin
 from ..services import (
     akses_terbuka,
+    daftar_periode_data,
     kompetensi_kosong,
     kuesioner_terkunci,
     penugasan_out,
@@ -224,20 +225,7 @@ def master_data(db: Session = Depends(get_db)):
         for m in mata_kuliah_rows
     ]
 
-    periode_rows = db.scalars(
-        select(PeriodeEdom).order_by(PeriodeEdom.is_active.desc(), PeriodeEdom.tanggal_mulai.desc())
-    )
-    periode = [
-        {
-            "id": p.id,
-            "semester": p.semester,
-            "label": p.label,
-            "tanggal_mulai": p.tanggal_mulai.isoformat(),
-            "tanggal_selesai": p.tanggal_selesai.isoformat(),
-            "is_active": p.is_active,
-        }
-        for p in periode_rows
-    ]
+    periode = daftar_periode_data(db)
 
     return {
         "prodi": prodi,

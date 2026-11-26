@@ -6,12 +6,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Evaluasi, Jawaban, Mahasiswa, Penugasan, PeriodeEdom
+from ..models import Evaluasi, Jawaban, Mahasiswa, Penugasan
 from ..schemas import EvaluasiIn, Semester
 from ..security import require_roles
 from ..services import (
     SKALA,
     akses_terbuka,
+    daftar_periode_data,
     kuesioner_aktif,
     penugasan_out,
     pertanyaan_urut,
@@ -35,20 +36,7 @@ def status_akses(db: Session = Depends(get_db)):
 
 @router.get("/periode", summary="Daftar periode EDOM (semester & jadwal pengisian)")
 def daftar_periode(db: Session = Depends(get_db)):
-    rows = db.scalars(
-        select(PeriodeEdom).order_by(PeriodeEdom.is_active.desc(), PeriodeEdom.tanggal_mulai.desc())
-    )
-    return [
-        {
-            "id": p.id,
-            "semester": p.semester,
-            "label": p.label,
-            "tanggal_mulai": p.tanggal_mulai.isoformat(),
-            "tanggal_selesai": p.tanggal_selesai.isoformat(),
-            "is_active": p.is_active,
-        }
-        for p in rows
-    ]
+    return daftar_periode_data(db)
 
 
 @router.get("/penugasan", summary="Daftar mata kuliah/dosen yang dievaluasi")

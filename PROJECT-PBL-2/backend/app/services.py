@@ -98,6 +98,24 @@ def penugasan_out(p: Penugasan) -> dict:
     }
 
 
+def periode_out(p: PeriodeEdom) -> dict:
+    return {
+        "id": p.id,
+        "semester": p.semester,
+        "label": p.label,
+        "tanggal_mulai": p.tanggal_mulai.isoformat(),
+        "tanggal_selesai": p.tanggal_selesai.isoformat(),
+        "is_active": p.is_active,
+    }
+
+
+def daftar_periode_data(db: Session) -> list[dict]:
+    rows = db.scalars(
+        select(PeriodeEdom).order_by(PeriodeEdom.is_active.desc(), PeriodeEdom.tanggal_mulai.desc())
+    )
+    return [periode_out(p) for p in rows]
+
+
 # ---------- hasil ----------
 def kumpulkan(db: Session, penugasan_ids: list[int]) -> dict[int, dict[int, dict[str, list[int]]]]:
     """{penugasan_id: {evaluasi_id: {kode_kompetensi: [nilai, ...]}}}"""
