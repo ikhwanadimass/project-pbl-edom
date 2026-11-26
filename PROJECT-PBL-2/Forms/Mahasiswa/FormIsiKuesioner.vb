@@ -28,6 +28,10 @@ Namespace Forms.Mahasiswa
             Public Property RadioButtons As New List(Of RadioButton)
         End Class
 
+        Private Const SkalaStartX As Integer = 560
+        Private Const SkalaColStep As Integer = 120
+        Private Const SkalaColWidth As Integer = 110
+
         Private ReadOnly _skalaList As New List(Of SkalaItem)
         Private ReadOnly listPertanyaan As New List(Of ButirPertanyaan)
         Private ReadOnly toolTipHelper As New ToolTip()
@@ -258,17 +262,13 @@ Namespace Forms.Mahasiswa
             }
             pnlMatrixHeader.Controls.Add(lblTitleCol)
 
-            Dim startX As Integer = 560
-            Dim colStep As Integer = 120
-            Dim colWidth As Integer = 110
-
             For i As Integer = 0 To _skalaList.Count - 1
                 Dim lblSkala As New Label With {
                     .Text = _skalaList(i).Label.ToUpperInvariant(),
                     .Font = ModTheme.GetUiFont(8.25!, FontStyle.Bold),
                     .ForeColor = ModTheme.ColorTextSecondary,
-                    .Location = New Point(startX + (i * colStep), 8),
-                    .Size = New Size(colWidth, 20),
+                    .Location = New Point(SkalaStartX + (i * SkalaColStep), 8),
+                    .Size = New Size(SkalaColWidth, 20),
                     .TextAlign = ContentAlignment.MiddleCenter
                 }
                 pnlMatrixHeader.Controls.Add(lblSkala)
@@ -297,10 +297,6 @@ Namespace Forms.Mahasiswa
             }
             pnlItem.Controls.Add(lblTeks)
 
-            Dim startX As Integer = 560
-            Dim colStep As Integer = 120
-            Dim colWidth As Integer = 110
-
             For i As Integer = 0 To _skalaList.Count - 1
                 Dim skalaItem As SkalaItem = _skalaList(i)
                 Dim rb As New RadioButton With {
@@ -308,8 +304,8 @@ Namespace Forms.Mahasiswa
                     .Tag = skalaItem.Nilai,
                     .Font = ModTheme.GetUiFont(8.5!, FontStyle.Regular),
                     .ForeColor = ModTheme.ColorTextSecondary,
-                    .Location = New Point(startX + (i * colStep), 19),
-                    .Size = New Size(colWidth, 24),
+                    .Location = New Point(SkalaStartX + (i * SkalaColStep), 19),
+                    .Size = New Size(SkalaColWidth, 24),
                     .Cursor = If(IsReadOnlyMode, Cursors.Default, Cursors.Hand),
                     .AutoCheck = Not IsReadOnlyMode
                 }

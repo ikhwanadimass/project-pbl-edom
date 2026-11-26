@@ -48,15 +48,15 @@ def daftar_penugasan(
     db: Session = Depends(get_db),
 ):
     stmt = select(Penugasan).order_by(Penugasan.matkul)
-    if nim:
+    if kelas:
+        stmt = stmt.where(Penugasan.kelas == kelas)
+    elif nim:
         mhs = db.scalar(select(Mahasiswa).where(Mahasiswa.nim == nim))
         if mhs is None or mhs.kelas is None:
             return []
         stmt = stmt.where(Penugasan.kelas == mhs.kelas.kode)
     if semester:
         stmt = stmt.where(Penugasan.semester == semester)
-    if kelas:
-        stmt = stmt.where(Penugasan.kelas == kelas)
     if id_dosen:
         stmt = stmt.where(Penugasan.id_dosen == id_dosen)
     sudah = set(db.scalars(select(Evaluasi.penugasan_id).where(Evaluasi.nim == nim))) if nim else set()

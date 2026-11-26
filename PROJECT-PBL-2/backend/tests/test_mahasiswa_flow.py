@@ -60,6 +60,23 @@ def test_daftar_penugasan_terfilter_kelas_mahasiswa_dan_kosong_jika_tanpa_kelas(
     assert r_unknown.json() == []
 
 
+def test_daftar_penugasan_override_kelas_eksplisit(client):
+    # Tanpa parameter kelas, NIM 2507411056 terfilter ke kelasnya (TI-3C).
+    r_default = client.get("/penugasan", params={"semester": SEM, "nim": "2507411056"})
+    assert r_default.status_code == 200
+    default_items = r_default.json()
+    assert len(default_items) >= 1
+    assert all(item["kelas"] == "TI-3C" for item in default_items)
+
+    # Dengan parameter kelas eksplisit, filter kelas di-override ke TI-3A.
+    r_override = client.get("/penugasan", params={"semester": SEM, "nim": "2507411056", "kelas": "TI-3A"})
+    assert r_override.status_code == 200
+    override_items = r_override.json()
+    assert len(override_items) >= 1
+    assert all(item["kelas"] == "TI-3A" for item in override_items)
+    assert all("sudah_mengisi" in item for item in override_items)
+
+
 def test_akses_ditutup_menahan_evaluasi_baru_namun_review_tetap_bisa_dibuka(client):
     nim = "2507411056"
     mhs_headers = _mhs_headers(nim)
