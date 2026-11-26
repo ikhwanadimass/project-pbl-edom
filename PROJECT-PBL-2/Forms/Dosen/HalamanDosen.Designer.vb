@@ -55,8 +55,6 @@ Partial Class HalamanDosen
         Me.lblKetTotal = New System.Windows.Forms.Label()
         Me.lblRataTotal = New System.Windows.Forms.Label()
         Me.lblSkalaTotal = New System.Windows.Forms.Label()
-        Me.btnDetail = New System.Windows.Forms.Button()
-        Me.btnCetak = New System.Windows.Forms.Button()
         Me.btnKeluar = New System.Windows.Forms.Button()
         Me.grpMatkul.SuspendLayout()
         CType(Me.dgvHasil, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -85,7 +83,7 @@ Partial Class HalamanDosen
         Me.lblNamaDosen.Name = "lblNamaDosen"
         Me.lblNamaDosen.Size = New System.Drawing.Size(273, 22)
         Me.lblNamaDosen.TabIndex = 1
-        Me.lblNamaDosen.Text = "Dosen: Dr. Budi Santoso, M.Kom"
+        Me.lblNamaDosen.Text = "Dosen: -"
         '
         'lblSemester
         '
@@ -234,7 +232,7 @@ Partial Class HalamanDosen
         Me.pnlFillSosial.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillSosial.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillSosial.Name = "pnlFillSosial"
-        Me.pnlFillSosial.Size = New System.Drawing.Size(381, 16)
+        Me.pnlFillSosial.Size = New System.Drawing.Size(0, 16)
         Me.pnlFillSosial.TabIndex = 0
         'lblValSosial
         '
@@ -245,7 +243,7 @@ Partial Class HalamanDosen
         Me.lblValSosial.Location = New System.Drawing.Point(340, 345)
         Me.lblValSosial.Size = New System.Drawing.Size(130, 26)
         Me.lblValSosial.TabIndex = 10
-        Me.lblValSosial.Text = "4.29"
+        Me.lblValSosial.Text = "0.00"
         Me.lblValSosial.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblSosial
@@ -277,7 +275,7 @@ Partial Class HalamanDosen
         Me.pnlFillKepribadian.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillKepribadian.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillKepribadian.Name = "pnlFillKepribadian"
-        Me.pnlFillKepribadian.Size = New System.Drawing.Size(401, 16)
+        Me.pnlFillKepribadian.Size = New System.Drawing.Size(0, 16)
         Me.pnlFillKepribadian.TabIndex = 0
         'lblValKepribadian
         '
@@ -288,7 +286,7 @@ Partial Class HalamanDosen
         Me.lblValKepribadian.Location = New System.Drawing.Point(340, 252)
         Me.lblValKepribadian.Size = New System.Drawing.Size(130, 26)
         Me.lblValKepribadian.TabIndex = 7
-        Me.lblValKepribadian.Text = "2.52"
+        Me.lblValKepribadian.Text = "0.00"
         Me.lblValKepribadian.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblKepribadian
@@ -320,7 +318,7 @@ Partial Class HalamanDosen
         Me.pnlFillPedagogik.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillPedagogik.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillPedagogik.Name = "pnlFillPedagogik"
-        Me.pnlFillPedagogik.Size = New System.Drawing.Size(395, 16)
+        Me.pnlFillPedagogik.Size = New System.Drawing.Size(0, 16)
         Me.pnlFillPedagogik.TabIndex = 0
         'lblValPedagogik
         '
@@ -331,7 +329,7 @@ Partial Class HalamanDosen
         Me.lblValPedagogik.Location = New System.Drawing.Point(340, 160)
         Me.lblValPedagogik.Size = New System.Drawing.Size(130, 26)
         Me.lblValPedagogik.TabIndex = 4
-        Me.lblValPedagogik.Text = "4.45"
+        Me.lblValPedagogik.Text = "0.00"
         Me.lblValPedagogik.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblPedagogik
@@ -363,7 +361,7 @@ Partial Class HalamanDosen
         Me.pnlFillProfesional.Location = New System.Drawing.Point(0, 0)
         Me.pnlFillProfesional.Margin = New System.Windows.Forms.Padding(0)
         Me.pnlFillProfesional.Name = "pnlFillProfesional"
-        Me.pnlFillProfesional.Size = New System.Drawing.Size(389, 16)
+        Me.pnlFillProfesional.Size = New System.Drawing.Size(0, 16)
         Me.pnlFillProfesional.TabIndex = 0
         'lblValProfesional
         '
@@ -374,7 +372,7 @@ Partial Class HalamanDosen
         Me.lblValProfesional.Location = New System.Drawing.Point(340, 68)
         Me.lblValProfesional.Size = New System.Drawing.Size(130, 26)
         Me.lblValProfesional.TabIndex = 1
-        Me.lblValProfesional.Text = "4.38"
+        Me.lblValProfesional.Text = "0.00"
         Me.lblValProfesional.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         '
         'lblProfesional
@@ -411,7 +409,7 @@ Partial Class HalamanDosen
         Me.lblRataTotal.Name = "lblRataTotal"
         Me.lblRataTotal.Size = New System.Drawing.Size(74, 32)
         Me.lblRataTotal.TabIndex = 7
-        Me.lblRataTotal.Text = "4.41"
+        Me.lblRataTotal.Text = "0.00"
         '
         'lblSkalaTotal
         '
@@ -425,38 +423,6 @@ Partial Class HalamanDosen
         Me.lblSkalaTotal.TabIndex = 8
         Me.lblSkalaTotal.Text = "/ 3.00"
         '
-        'btnDetail
-        '
-        Me.btnDetail.BackColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
-        Me.btnDetail.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.btnDetail.FlatAppearance.BorderSize = 0
-        Me.btnDetail.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnDetail.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.btnDetail.ForeColor = System.Drawing.Color.White
-        Me.btnDetail.Location = New System.Drawing.Point(818, 634)
-        Me.btnDetail.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.btnDetail.Name = "btnDetail"
-        Me.btnDetail.Size = New System.Drawing.Size(142, 49)
-        Me.btnDetail.TabIndex = 9
-        Me.btnDetail.Text = "Lihat detail"
-        Me.btnDetail.UseVisualStyleBackColor = False
-        '
-        'btnCetak
-        '
-        Me.btnCetak.BackColor = System.Drawing.Color.FromArgb(CType(CType(241, Byte), Integer), CType(CType(245, Byte), Integer), CType(CType(250, Byte), Integer))
-        Me.btnCetak.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.btnCetak.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(CType(CType(221, Byte), Integer), CType(CType(227, Byte), Integer), CType(CType(236, Byte), Integer))
-        Me.btnCetak.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnCetak.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.btnCetak.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-        Me.btnCetak.Location = New System.Drawing.Point(975, 634)
-        Me.btnCetak.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.btnCetak.Name = "btnCetak"
-        Me.btnCetak.Size = New System.Drawing.Size(142, 49)
-        Me.btnCetak.TabIndex = 10
-        Me.btnCetak.Text = "Cetak"
-        Me.btnCetak.UseVisualStyleBackColor = False
-        '
         'btnKeluar
         '
         Me.btnKeluar.BackColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(62, Byte), Integer), CType(CType(62, Byte), Integer))
@@ -469,7 +435,7 @@ Partial Class HalamanDosen
         Me.btnKeluar.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
         Me.btnKeluar.Name = "btnKeluar"
         Me.btnKeluar.Size = New System.Drawing.Size(150, 49)
-        Me.btnKeluar.TabIndex = 11
+        Me.btnKeluar.TabIndex = 9
         Me.btnKeluar.Text = "Keluar"
         Me.btnKeluar.UseVisualStyleBackColor = False
         '
@@ -481,8 +447,6 @@ Partial Class HalamanDosen
         Me.ClientSize = New System.Drawing.Size(1326, 725)
         Me.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Controls.Add(Me.btnKeluar)
-        Me.Controls.Add(Me.btnCetak)
-        Me.Controls.Add(Me.btnDetail)
         Me.Controls.Add(Me.lblSkalaTotal)
         Me.Controls.Add(Me.lblRataTotal)
         Me.Controls.Add(Me.lblKetTotal)
@@ -533,8 +497,6 @@ Partial Class HalamanDosen
     Friend WithEvents lblKetTotal As Label
     Friend WithEvents lblRataTotal As Label
     Friend WithEvents lblSkalaTotal As Label
-    Friend WithEvents btnDetail As Button
-    Friend WithEvents btnCetak As Button
     Friend WithEvents btnKeluar As Button
     Friend WithEvents colNo As DataGridViewTextBoxColumn
     Friend WithEvents colMatkul As DataGridViewTextBoxColumn

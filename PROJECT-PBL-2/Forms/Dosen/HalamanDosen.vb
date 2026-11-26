@@ -8,6 +8,7 @@ Public Class HalamanDosen
 
     Private Sub HalamanDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TerapkanTemaFigma()
+        ResetHasilTampilan()
         If String.IsNullOrWhiteSpace(IdDosen) Then
             IdDosen = ModSession.UserId
         End If
@@ -45,8 +46,6 @@ Public Class HalamanDosen
         colRata.DefaultCellStyle.Font = ModTheme.GetMonoFont(9.0F, FontStyle.Bold)
         colRata.DefaultCellStyle.ForeColor = ModTheme.ColorPrimaryDeep
 
-        ModTheme.StyleButtonPrimary(btnDetail)
-        ModTheme.StyleButtonSecondary(btnCetak)
         ModTheme.StyleButtonDanger(btnKeluar)
 
         ModTheme.ApplyFormThemeFonts(Me)
@@ -57,21 +56,34 @@ Public Class HalamanDosen
         Next
     End Sub
 
+    Private Sub ResetHasilTampilan()
+        dgvHasil.Rows.Clear()
+        For Each fill In New Panel() {pnlFillProfesional, pnlFillPedagogik, pnlFillKepribadian, pnlFillSosial}
+            fill.Width = 0
+        Next
+        For Each lblVal In New Label() {lblValProfesional, lblValPedagogik, lblValKepribadian, lblValSosial}
+            lblVal.Text = "0.00"
+        Next
+        lblRataTotal.Text = "0.00"
+        lblSkalaTotal.Text = "/ 3.00"
+    End Sub
+
     Private Async Sub LoadSemesterAsync()
         cmbSemester.Items.Clear()
 
         Dim id As String = If(IdDosen, ModSession.UserId)
         If String.IsNullOrWhiteSpace(id) Then
-            TambahSemesterDefault()
+            Await TambahSemesterFallbackAsync()
             Return
         End If
 
+        Dim needFallback As Boolean = False
         Try
             Dim endpoint As String = $"/hasil/dosen/{Uri.EscapeDataString(id)}/semester"
             Dim json As String = Await ApiService.GetAsync(endpoint)
             Dim items = JArray.Parse(json)
             If items.Count = 0 Then
-                TambahSemesterDefault()
+                needFallback = True
             Else
                 For Each item In items
                     cmbSemester.Items.Add(item.ToString())
@@ -80,21 +92,43 @@ Public Class HalamanDosen
             End If
         Catch ex As ApiService.ApiException
             If ex.StatusCode = 404 Then
-                TambahSemesterDefault()
+                needFallback = True
             Else
                 MessageBox.Show("Gagal memuat semester: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End If
         Catch ex As Exception
             MessageBox.Show("Gagal memuat semester: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
+
+        If needFallback Then
+            Await TambahSemesterFallbackAsync()
+        End If
     End Sub
 
-    Private Sub TambahSemesterDefault()
-        cmbSemester.Items.Add("2026/2027-Ganjil")
-        cmbSemester.Items.Add("2025/2026-Genap")
-        cmbSemester.Items.Add("2025/2026-Ganjil")
-        cmbSemester.SelectedIndex = 0
-    End Sub
+    Private Async Function TambahSemesterFallbackAsync() As Task
+        Try
+            Dim json As String = Await ApiService.GetAsync("/periode")
+            Dim arr = JArray.Parse(json)
+            Dim activeIndex As Integer = -1
+
+            For Each p In arr
+                Dim sem As String = If(p("semester"), "").ToString()
+                If String.IsNullOrWhiteSpace(sem) OrElse cmbSemester.Items.Contains(sem) Then Continue For
+                Dim idx As Integer = cmbSemester.Items.Add(sem)
+                If CBool(If(p("is_active"), False)) AndAlso activeIndex = -1 Then
+                    activeIndex = idx
+                End If
+            Next
+
+            If activeIndex >= 0 Then
+                cmbSemester.SelectedIndex = activeIndex
+            ElseIf cmbSemester.Items.Count > 0 Then
+                cmbSemester.SelectedIndex = 0
+            End If
+        Catch
+            ' Biarkan daftar semester kosong jika endpoint periode tidak dapat dijangkau
+        End Try
+    End Function
 
     Private Sub cmbSemester_SelectedIndexChanged(sender As Object, e As EventArgs) _
             Handles cmbSemester.SelectedIndexChanged
@@ -102,6 +136,8 @@ Public Class HalamanDosen
     End Sub
 
     Private Async Sub LoadHasilAsync()
+        ResetHasilTampilan()
+
         Dim semesterAktif As String = If(cmbSemester.SelectedItem IsNot Nothing, cmbSemester.SelectedItem.ToString(), "")
         If String.IsNullOrWhiteSpace(semesterAktif) Then Return
 
@@ -121,7 +157,6 @@ Public Class HalamanDosen
             End If
 
             ' Rincian per mata kuliah
-            dgvHasil.Rows.Clear()
             Dim perMatkul = obj("per_matkul")
             If perMatkul IsNot Nothing Then
                 Dim no As Integer = 1
@@ -179,7 +214,9 @@ Public Class HalamanDosen
             End If
 
         Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal memuat hasil: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            If ex.StatusCode <> 404 Then
+                MessageBox.Show("Gagal memuat hasil: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End If
         Catch ex As Exception
             MessageBox.Show("Gagal memuat hasil: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
@@ -193,34 +230,6 @@ Public Class HalamanDosen
         Dim clampedScore As Double = Math.Max(1.0, Math.Min(3.0, score))
         fillPanel.Width = CInt(((clampedScore - 1.0) / 2.0) * trackPanel.Width)
         fillPanel.BackColor = ModTheme.ColorPrimary ' Brand Teal Figma (#0C7D9E) seragam untuk semua bar
-    End Sub
-
-    Private Sub btnDetail_Click(sender As Object, e As EventArgs) Handles btnDetail.Click
-        If dgvHasil.SelectedRows.Count > 0 Then
-            Dim row As DataGridViewRow = dgvHasil.SelectedRows(0)
-            Dim matkul As String = If(row.Cells("colMatkul").Value IsNot Nothing, row.Cells("colMatkul").Value.ToString(), "")
-            Dim kelas As String = If(row.Cells("colKelas").Value IsNot Nothing, row.Cells("colKelas").Value.ToString(), "")
-            Dim responden As String = If(row.Cells("colResponden").Value IsNot Nothing, row.Cells("colResponden").Value.ToString(), "")
-            Dim rata As String = If(row.Cells("colRata").Value IsNot Nothing, row.Cells("colRata").Value.ToString(), "")
-
-            MessageBox.Show(
-                "Detail EDOM Mata Kuliah:" & vbCrLf & vbCrLf &
-                "• Mata Kuliah : " & matkul & vbCrLf &
-                "• Kelas       : " & kelas & vbCrLf &
-                "• Responden   : " & responden & vbCrLf &
-                "• Skor Rata-rata: " & rata & " / 3.00",
-                "Detail Mata Kuliah", MessageBoxButtons.OK, MessageBoxIcon.Information)
-        Else
-            MessageBox.Show("Silakan pilih salah satu mata kuliah terlebih dahulu.", "Pemberitahuan",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information)
-        End If
-    End Sub
-
-    Private Sub btnCetak_Click(sender As Object, e As EventArgs) Handles btnCetak.Click
-        Dim semesterAktif As String = If(cmbSemester.SelectedItem IsNot Nothing, cmbSemester.SelectedItem.ToString(), "-")
-        MessageBox.Show(
-            "Laporan Rekapitulasi Hasil EDOM Semester " & semesterAktif & " siap dicetak / diekspor.",
-            "Cetak Laporan EDOM", MessageBoxButtons.OK, MessageBoxIcon.Information)
     End Sub
 
     Private Sub btnKeluar_Click(sender As Object, e As EventArgs) Handles btnKeluar.Click
@@ -240,9 +249,5 @@ Public Class HalamanDosen
         If Not _isLoggingOut Then
             Application.Exit()
         End If
-    End Sub
-
-    Private Sub dgvHasil_CellContentClick(sender As Object, e As DataGridViewCellEventArgs) Handles dgvHasil.CellContentClick
-
     End Sub
 End Class
