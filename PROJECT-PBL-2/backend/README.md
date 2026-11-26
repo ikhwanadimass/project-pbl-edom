@@ -2,16 +2,16 @@
 
 Panduan ini menjelaskan cara menjalankan backend EDOM (FastAPI + Fuzzy Mamdani) di Windows dari nol sampai server berjalan.
 
-Ada **dua cara** menjalankan backend. Pilih salah satu:
+Ada **tiga cara** menjalankan backend sesuai mesin database lokal Anda:
 
-| | Cara 1: SQLite | Cara 2: SQL Server |
-|---|---|---|
-| Cocok untuk | Mencoba API dengan cepat | Integrasi penuh dengan aplikasi VB.NET |
-| Perlu pasang SQL Server | Tidak | Ya |
-| Data contoh (akun, dosen, paket EDOM TI-3C) | Tidak ada, database kosong | Ada, dari `db_pbl.sql` |
-| Tingkat kesulitan | Mudah | Sedang |
+| | Cara 1: SQLite | Cara 2: SQL Server | Cara 3: MySQL |
+|---|---|---|---|
+| Cocok untuk | Mencoba API dengan cepat | Integrasi penuh dengan aplikasi VB.NET | Pengembangan paralel dengan MySQL |
+| Perlu pasang database server | Tidak | Ya (SQL Server) | Ya (MySQL 8.0+ / MariaDB) |
+| Data contoh (akun, dosen, Penugasan TI-3C) | Tidak ada, database kosong | Ada, dari `db_pbl.sql` | Ada, dari `db_pbl_mysql.sql` |
+| Tingkat kesulitan | Mudah | Sedang | Sedang |
 
-Jika baru ingin melihat API berjalan, mulai dari **Cara 1**. Jika ingin terhubung dengan aplikasi VB.NET, gunakan **Cara 2**.
+Jika baru ingin melihat API berjalan, mulai dari **Cara 1**. Jika ingin memakai database persisten, pilih **Cara 2 (SQL Server)** atau **Cara 3 (MySQL)** sesuai preset di `.env.example`.
 
 ---
 
@@ -21,9 +21,10 @@ Jika baru ingin melihat API berjalan, mulai dari **Cara 1**. Jika ingin terhubun
 2. [Persiapan Umum (wajib untuk kedua cara)](#2-persiapan-umum-wajib-untuk-kedua-cara)
 3. [Cara 1: Menjalankan dengan SQLite](#3-cara-1-menjalankan-dengan-sqlite)
 4. [Cara 2: Menjalankan dengan SQL Server](#4-cara-2-menjalankan-dengan-sql-server)
-5. [Mengecek Server Berjalan](#5-mengecek-server-berjalan)
-6. [Menjalankan Lagi di Lain Waktu](#6-menjalankan-lagi-di-lain-waktu)
-7. [Pemecahan Masalah](#7-pemecahan-masalah)
+5. [Cara 3: Menjalankan dengan MySQL](#5-cara-3-menjalankan-dengan-mysql)
+6. [Mengecek Server Berjalan](#6-mengecek-server-berjalan)
+7. [Menjalankan Lagi di Lain Waktu](#7-menjalankan-lagi-di-lain-waktu)
+8. [Pemecahan Masalah](#8-pemecahan-masalah)
 
 ---
 
@@ -222,7 +223,38 @@ Berhasil jika terminal menampilkan `Uvicorn running on http://127.0.0.1:8000`. L
 
 ---
 
-## 5. Mengecek Server Berjalan
+## 5. Cara 3: Menjalankan dengan MySQL
+
+1. Pastikan layanan MySQL 8.0+ / MariaDB lokal berjalan.
+2. Jalankan skrip `database/db_pbl_mysql.sql` lewat MySQL client / Workbench / phpMyAdmin:
+
+```powershell
+mysql -u root -p < database/db_pbl_mysql.sql
+```
+
+3. Salin `.env.example` menjadi `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+4. Aktifkan baris preset MySQL di `.env` (dan beri tanda `#` pada baris `DATABASE_URL` SQL Server):
+
+```
+DATABASE_URL=mysql+pymysql://root:@localhost:3306/db_pbl
+ADMIN_API_KEY=dev-admin-key
+DEFAULT_SEMESTER=2026/2027-Ganjil
+```
+
+5. Jalankan server:
+
+```powershell
+python -m uvicorn app.main:app --reload --env-file .env
+```
+
+---
+
+## 6. Mengecek Server Berjalan
 
 1. Buka `http://127.0.0.1:8000/docs` di browser. Ini halaman Swagger UI berisi semua endpoint.
 2. Membuka `http://127.0.0.1:8000/` saja akan menampilkan `{"detail":"Not Found"}`. Itu normal, artinya server hidup.

@@ -7,6 +7,9 @@ passlib[bcrypt]>=1.7.4
 python-jose[cryptography]>=3.5.0
 # Driver SQL Server (database db_pbl dari aplikasi VB.NET); butuh ODBC Driver 17/18 for SQL Server
 pyodbc>=5.0
+# Driver MySQL (alternatif paralel lokal sesuai ADR Dual-Database)
+pymysql>=1.1
+cryptography>=42.0
 # Untuk menjalankan tes:
 pytest>=8.0
 httpx>=0.27
