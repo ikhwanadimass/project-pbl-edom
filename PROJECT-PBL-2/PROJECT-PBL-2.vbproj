@@ -144,6 +144,7 @@
     <Compile Include="Modules\ModSession.vb" />
     <Compile Include="Modules\ModKoneksi.vb" />
     <Compile Include="Modules\ApiService.vb" />
+    <Compile Include="Modules\AdminApiHelper.vb" />
     <Compile Include="My Project\AssemblyInfo.vb" />
     <Compile Include="My Project\Application.Designer.vb">
       <AutoGen>True</AutoGen>

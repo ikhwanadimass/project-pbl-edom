@@ -4,7 +4,6 @@ Imports PROJECT_PBL_2.Modules
 Public Class FormAdminKelolaEdom
     Inherits System.Windows.Forms.Form
 
-    Private Const AdminApiKey As String = "dev-admin-key"
     Private _isLoading As Boolean = False
     Private _isInitializing As Boolean = False
 
@@ -27,7 +26,6 @@ Public Class FormAdminKelolaEdom
     End Class
 
     Private Class MataKuliahOption
-        Public Property Kode As String
         Public Property Nama As String
 
         Public Overrides Function ToString() As String
@@ -37,8 +35,6 @@ Public Class FormAdminKelolaEdom
 
     Private Class PeriodeOption
         Public Property Semester As String
-        Public Property Label As String
-        Public Property IsActive As Boolean
 
         Public Overrides Function ToString() As String
             Return Semester
@@ -53,7 +49,7 @@ Public Class FormAdminKelolaEdom
         End If
 
         TerapkanTemaFigma()
-        ApiService.SetApiKey(AdminApiKey)
+        AdminApiHelper.AktifkanApiKey()
         Await LoadMasterDataAsync()
         LoadStatusAksesAsync()
         Await LoadAssignmentsAsync()
@@ -98,7 +94,7 @@ Public Class FormAdminKelolaEdom
     End Sub
 
     Private Sub FormAdminKelolaEdom_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
-        ApiService.SetApiKey(Nothing)
+        AdminApiHelper.NonaktifkanApiKey()
     End Sub
 
     Private Async Sub LoadStatusAksesAsync()
@@ -108,10 +104,8 @@ Public Class FormAdminKelolaEdom
             Dim terbuka As Boolean = CBool(If(obj("terbuka"), False))
             UpdateStatusAksesLabel(terbuka)
             ModSession.IsKuisionerOpen = terbuka
-        Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal memuat status akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal memuat status akses: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            AdminApiHelper.TampilkanError("Gagal memuat status akses", ex)
         End Try
     End Sub
 
@@ -154,7 +148,6 @@ Public Class FormAdminKelolaEdom
             })
 
             IsiComboBox(cmbMatkul, TryCast(data("mata_kuliah"), JArray), Function(m) New MataKuliahOption With {
-                .Kode = If(m("kode"), "").ToString(),
                 .Nama = If(m("nama"), "").ToString()
             })
 
@@ -169,14 +162,10 @@ Public Class FormAdminKelolaEdom
                 Next
             End If
             IsiComboBox(cmbSemester, periodeArr, Function(p) New PeriodeOption With {
-                .Semester = If(p("semester"), "").ToString(),
-                .Label = If(p("label"), "").ToString(),
-                .IsActive = CBool(If(p("is_active"), False))
+                .Semester = If(p("semester"), "").ToString()
             }, activeIndex)
-        Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal memuat data master: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal memuat data master: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            AdminApiHelper.TampilkanError("Gagal memuat data master", ex)
         Finally
             _isInitializing = False
         End Try
@@ -226,10 +215,8 @@ Public Class FormAdminKelolaEdom
                     statusCell.Style.BackColor = Color.FromArgb(254, 226, 226)
                 End If
             Next
-        Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal memuat penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal memuat penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            AdminApiHelper.TampilkanError("Gagal memuat penugasan", ex)
         Finally
             _isLoading = False
         End Try
@@ -265,10 +252,8 @@ Public Class FormAdminKelolaEdom
             MessageBox.Show("Paket data EDOM berhasil ditambahkan!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             ResetForm()
             Await LoadAssignmentsAsync()
-        Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal menyimpan penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal menyimpan penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            AdminApiHelper.TampilkanError("Gagal menyimpan penugasan", ex)
         End Try
     End Sub
 
@@ -290,10 +275,8 @@ Public Class FormAdminKelolaEdom
                 Await ApiService.DeleteAsync($"/admin/penugasan/{selectedId}")
                 MessageBox.Show("Data EDOM berhasil dihapus.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Await LoadAssignmentsAsync()
-            Catch ex As ApiService.ApiException
-                MessageBox.Show("Gagal menghapus penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Catch ex As Exception
-                MessageBox.Show("Gagal menghapus penugasan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                AdminApiHelper.TampilkanError("Gagal menghapus penugasan", ex)
             End Try
         End If
     End Sub
@@ -309,10 +292,8 @@ Public Class FormAdminKelolaEdom
             ModSession.IsKuisionerOpen = True
             Await LoadAssignmentsAsync()
             MessageBox.Show("Akses pengisian kuisioner EDOM untuk seluruh mahasiswa berhasil DIBUKA.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Information)
-        Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal membuka akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal membuka akses: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            AdminApiHelper.TampilkanError("Gagal membuka akses", ex)
         End Try
     End Sub
 
@@ -323,10 +304,8 @@ Public Class FormAdminKelolaEdom
             ModSession.IsKuisionerOpen = False
             Await LoadAssignmentsAsync()
             MessageBox.Show("Akses pengisian kuisioner EDOM telah DITUTUP. Mahasiswa tidak dapat mengisi kuisioner lagi.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Warning)
-        Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal menutup akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal menutup akses: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            AdminApiHelper.TampilkanError("Gagal menutup akses", ex)
         End Try
     End Sub
 
