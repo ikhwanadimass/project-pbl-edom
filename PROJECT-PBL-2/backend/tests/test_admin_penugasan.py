@@ -83,13 +83,13 @@ def test_buat_penugasan_otomatis_hitung_total_mhs_dan_daftar_punya_status_nyata(
     assert created["id_dosen"] == "19800101"
     assert created["total_mhs"] == 2
 
-    # Cek daftar penugasan menyertakan jumlah_responden, responden, dan status nyata
+    # Cek daftar penugasan menyertakan jumlah_evaluasi, progres_pengisian, dan status nyata
     item = _cari_penugasan(client, created["id"])
-    assert item["jumlah_responden"] == 0
-    assert item["responden"] == "0/2"
+    assert item["jumlah_evaluasi"] == 0
+    assert item["progres_pengisian"] == "0/2"
     assert item["status"] == "Aktif"
 
-    # Mahasiswa mengisi 1 evaluasi -> responden menjadi 1/2
+    # Mahasiswa mengisi 1 evaluasi -> progres pengisian menjadi 1/2
     kuesioner = client.get(f"/penugasan/{created['id']}/kuesioner").json()["kuesioner"]
     pertanyaan_ids = [p["id"] for k in kuesioner["kompetensi"] for p in k["pertanyaan"]]
     evaluasi = client.post(
@@ -100,8 +100,8 @@ def test_buat_penugasan_otomatis_hitung_total_mhs_dan_daftar_punya_status_nyata(
     assert evaluasi.status_code == 201, evaluasi.text
 
     item2 = _cari_penugasan(client, created["id"])
-    assert item2["jumlah_responden"] == 1
-    assert item2["responden"] == "1/2"
+    assert item2["jumlah_evaluasi"] == 1
+    assert item2["progres_pengisian"] == "1/2"
     assert item2["status"] == "Aktif"
 
     # Tutup akses -> status berubah menjadi Ditutup

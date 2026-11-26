@@ -259,9 +259,9 @@ def daftar_penugasan_admin(
         stmt = stmt.where(Penugasan.semester == semester)
     daftar = list(db.scalars(stmt))
     pids = [p.id for p in daftar]
-    responden_map: dict[int, int] = {}
+    evaluasi_map: dict[int, int] = {}
     if pids:
-        responden_map = {
+        evaluasi_map = {
             pid: cnt
             for pid, cnt in db.execute(
                 select(Evaluasi.penugasan_id, func.count(Evaluasi.id))
@@ -272,13 +272,13 @@ def daftar_penugasan_admin(
     terbuka = akses_terbuka(db)
     out = []
     for p in daftar:
-        jml = responden_map.get(p.id, 0)
+        jml = evaluasi_map.get(p.id, 0)
         status = "Ditutup" if not terbuka else ("Selesai" if jml >= p.total_mhs else "Aktif")
         out.append(
             {
                 **penugasan_out(p),
-                "jumlah_responden": jml,
-                "responden": f"{jml}/{p.total_mhs}",
+                "jumlah_evaluasi": jml,
+                "progres_pengisian": f"{jml}/{p.total_mhs}",
                 "status": status,
             }
         )

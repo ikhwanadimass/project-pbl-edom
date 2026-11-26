@@ -216,8 +216,8 @@ Public Class FormAdminKelolaEdom
                 Dim matkul As String = If(item("matkul"), "").ToString()
                 Dim sem As String = If(item("semester"), "").ToString()
                 Dim statusApi As String = If(item("status"), "Aktif").ToString()
-                Dim responden As String = If(item("responden"), "").ToString()
-                Dim statusDisplay As String = If(String.IsNullOrWhiteSpace(responden), statusApi, $"{statusApi} ({responden})")
+                Dim progresPengisian As String = If(item("progres_pengisian"), "").ToString()
+                Dim statusDisplay As String = If(String.IsNullOrWhiteSpace(progresPengisian), statusApi, $"{statusApi} ({progresPengisian})")
 
                 Dim rowIndex As Integer = dgvEdom.Rows.Add(id, kelas, dosen, matkul, sem, statusDisplay)
                 If String.Equals(statusApi, "Ditutup", StringComparison.OrdinalIgnoreCase) Then
