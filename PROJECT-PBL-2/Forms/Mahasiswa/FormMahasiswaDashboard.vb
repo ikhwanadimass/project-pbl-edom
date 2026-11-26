@@ -78,7 +78,7 @@ Namespace Forms.Mahasiswa
             _isInitializing = True
             Try
                 cboTahunAkademik.Items.Clear()
-                cboTahunAkademik.Items.Add("-- Pilih Tahun Akademik --")
+                cboTahunAkademik.Items.Add("-- Pilih Periode EDOM --")
 
                 Dim jsonPeriode As String = Await ApiService.GetAsync("/periode")
                 Dim arrPeriode = JArray.Parse(jsonPeriode)
@@ -161,7 +161,7 @@ Namespace Forms.Mahasiswa
 
         Private Sub UpdateBannerVisibility()
             If cboTahunAkademik.SelectedIndex <= 0 Then
-                lblAlertText.Text = "Silakan pilih Tahun Akademik terlebih dahulu untuk menampilkan daftar mata kuliah dan dosen yang akan dievaluasi."
+                lblAlertText.Text = "Silakan pilih Periode EDOM terlebih dahulu untuk menampilkan daftar mata kuliah dan dosen yang akan dievaluasi."
                 pnlAlertWarning.Visible = True
             ElseIf Not _isAksesTerbuka Then
                 lblAlertText.Text = "Pengisian kuesioner EDOM saat ini sedang ditutup oleh Admin. Pengisian baru ditahan, namun Anda tetap dapat membuka Lihat Review."
@@ -206,7 +206,7 @@ Namespace Forms.Mahasiswa
                     Dim dosen As String = If(item("nama_dosen"), "").ToString()
                     Dim sudah As Boolean = CBool(If(item("sudah_mengisi"), False))
                     Dim status As String = If(sudah, "Sudah Terisi", "Belum Terisi")
-                    Dim rowIndex As Integer = dgvEdom.Rows.Add(no, matkul, dosen, status, "Isi Kuisioner")
+                    Dim rowIndex As Integer = dgvEdom.Rows.Add(no, matkul, dosen, status, "Isi Kuesioner")
                     dgvEdom.Rows(rowIndex).Tag = pid
                     no += 1
                 Next
@@ -266,7 +266,7 @@ Namespace Forms.Mahasiswa
                 Dim btnColor As Color = If(isFillActionEnabled, ModTheme.ColorPrimary, ModTheme.ColorSurfaceSubtle)
                 Dim textColor As Color = If(isFillActionEnabled, Color.White, If(isBelumTerisi, ModTheme.ColorTextSecondary, ModTheme.ColorTextBody))
                 Dim btnText As String = If(isBelumTerisi,
-                                           If(_isAksesTerbuka, "✎  Isi Kuisioner", "🔒  Akses Ditutup"),
+                                           If(_isAksesTerbuka, "✎  Isi Kuesioner", "🔒  Akses Ditutup"),
                                            "👁  Lihat Review")
 
                 Using brush As New SolidBrush(btnColor)
@@ -311,8 +311,8 @@ Namespace Forms.Mahasiswa
                     End If
 
                     ' Buka Form Kuesioner dalam Mode Isi
-                    Using formKuisioner As New FormIsiKuesioner(pid, dosen, matkul, semester, False)
-                        If formKuisioner.ShowDialog(Me) = DialogResult.OK Then
+                    Using formKuesioner As New FormIsiKuesioner(pid, dosen, matkul, semester, False)
+                        If formKuesioner.ShowDialog(Me) = DialogResult.OK Then
                             ' Perbarui status baris menjadi Sudah Terisi
                             dgvEdom.Rows(e.RowIndex).Cells(3).Value = "Sudah Terisi"
                             dgvEdom.InvalidateRow(e.RowIndex)
