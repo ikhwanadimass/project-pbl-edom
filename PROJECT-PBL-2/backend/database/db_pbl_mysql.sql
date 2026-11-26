@@ -50,6 +50,23 @@ CREATE TABLE IF NOT EXISTS app_users (
     INDEX ix_app_users_username (username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Migrasi idempoten kolom nama untuk database MySQL 8.0+ / MariaDB 10.5+ yang sudah ada.
+SET @app_users_has_nama := (
+    SELECT COUNT(*)
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME = 'app_users'
+      AND COLUMN_NAME = 'nama'
+);
+SET @sql_add_app_users_nama := IF(
+    @app_users_has_nama = 0,
+    'ALTER TABLE app_users ADD COLUMN nama VARCHAR(120) NULL',
+    'SELECT 1'
+);
+PREPARE stmt_add_app_users_nama FROM @sql_add_app_users_nama;
+EXECUTE stmt_add_app_users_nama;
+DEALLOCATE PREPARE stmt_add_app_users_nama;
+
 -- LEGACY: hasil EDOM per kompetensi (dipakai HalamanDosen.vb versi lama).
 -- Backend baru memakai tabel evaluasi + jawaban; tabel ini dibiarkan agar aplikasi lama tidak error.
 CREATE TABLE IF NOT EXISTS edom (
