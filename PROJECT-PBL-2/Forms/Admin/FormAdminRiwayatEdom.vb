@@ -1,17 +1,45 @@
+Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Modules
 
 Public Class FormAdminRiwayatEdom
     Inherits System.Windows.Forms.Form
 
+    Private Const AdminApiKey As String = "dev-admin-key"
     Private dtRiwayat As DataTable
-    Private currentSelectedFilter As String = "TI-3C"
+    Private currentFilter As New TreeFilter("ALL", "")
+    Private currentSelectedLabel As String = "Teknik Informatika dan Komputer"
+    Private _isInitializing As Boolean = False
 
-    Private Sub FormAdminRiwayatEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Private Class TreeFilter
+        Public ReadOnly Property Kind As String
+        Public ReadOnly Property Value As String
+
+        Public Sub New(kind As String, value As String)
+            Me.Kind = kind
+            Me.Value = value
+        End Sub
+    End Class
+
+    Private Class PeriodeOption
+        Public Property Semester As String
+        Public Property Label As String
+        Public Property IsActive As Boolean
+
+        Public Overrides Function ToString() As String
+            Return If(String.IsNullOrWhiteSpace(Label), Semester, Label)
+        End Function
+    End Class
+
+    Private Async Sub FormAdminRiwayatEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TerapkanTemaFigma()
-        InisialisasiDataRiwayat()
-        If cmbSemesterFilter.Items.Count > 0 Then
-            cmbSemesterFilter.SelectedIndex = 0 ' Default: 2026/2027 - Ganjil (Sem 1, 3, 5, 7)
-        End If
+        InisialisasiTabelRiwayat()
+        ApiService.SetApiKey(AdminApiKey)
+        Await MuatMasterDataAsync()
+        Await MuatRiwayatAsync()
+    End Sub
+
+    Private Sub FormAdminRiwayatEdom_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+        ApiService.SetApiKey(Nothing)
     End Sub
 
     Private Sub TerapkanTemaFigma()
@@ -40,186 +68,178 @@ Public Class FormAdminRiwayatEdom
         ModTheme.ApplyFormThemeFonts(Me)
     End Sub
 
-    ' Event saat pengguna mengganti filter Semester (Ganjil / Genap)
-    Private Sub cmbSemesterFilter_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbSemesterFilter.SelectedIndexChanged
-        Dim isGanjil As Boolean = cmbSemesterFilter.Text.Contains("Ganjil")
-        MuatPohonKategori(isGanjil)
-    End Sub
-
-    Private Sub MuatPohonKategori(ByVal isGanjil As Boolean)
-        treeKategori.Nodes.Clear()
-
-        Dim rootNode As TreeNode = treeKategori.Nodes.Add("Teknik Informatika dan Komputer")
-
-        Dim prodiList As String() = {
-            "Teknik Informatika D4",
-            "Teknik Multimedia dan Jaringan D4",
-            "Teknik Multimedia Digital D4",
-            "Rekayasa Keamanan Siber D4"
-        }
-
-        Dim kodeProdi As String() = {"TI", "TMJ", "TMD", "RKS"}
-        Dim semesters As Integer() = If(isGanjil, New Integer() {1, 3, 5, 7}, New Integer() {2, 4, 6, 8})
-
-        Dim defaultSelectNode As TreeNode = Nothing
-
-        For i As Integer = 0 To prodiList.Length - 1
-            Dim prodiName As String = prodiList(i)
-            Dim prodiKode As String = kodeProdi(i)
-            Dim nodeProdi As TreeNode = rootNode.Nodes.Add(prodiName)
-
-            For Each sem As Integer In semesters
-                ' Tambahkan kelas A dan B (dan C untuk TI-3)
-                Dim kelasA As String = prodiKode & "-" & sem.ToString() & "A"
-                Dim kelasB As String = prodiKode & "-" & sem.ToString() & "B"
-
-                Dim nodeA As TreeNode = nodeProdi.Nodes.Add(kelasA)
-                Dim nodeB As TreeNode = nodeProdi.Nodes.Add(kelasB)
-
-                If defaultSelectNode Is Nothing Then
-                    defaultSelectNode = nodeA
-                End If
-
-                If prodiKode = "TI" AndAlso sem = 3 Then
-                    Dim nodeC As TreeNode = nodeProdi.Nodes.Add("TI-3C")
-                    If isGanjil Then defaultSelectNode = nodeC
-                End If
-            Next
-        Next
-
-        treeKategori.ExpandAll()
-        If defaultSelectNode IsNot Nothing Then
-            treeKategori.SelectedNode = defaultSelectNode
-        End If
-    End Sub
-
-    Private Sub InisialisasiDataRiwayat()
+    Private Sub InisialisasiTabelRiwayat()
         dtRiwayat = New DataTable()
         dtRiwayat.Columns.Add("NIM", GetType(String))
         dtRiwayat.Columns.Add("Nama", GetType(String))
         dtRiwayat.Columns.Add("Prodi", GetType(String))
+        dtRiwayat.Columns.Add("ProdiKode", GetType(String))
         dtRiwayat.Columns.Add("Kelas", GetType(String))
-        dtRiwayat.Columns.Add("SemesterTipe", GetType(String)) ' Ganjil atau Genap
-        dtRiwayat.Columns.Add("Status", GetType(String))       ' Sudah Mengisi / Belum Mengisi
-
-        ' Tambahkan data dummy mahasiswa lengkap untuk TI, TMJ, TMD, RKS (Ganjil & Genap)
-        TambahDataDummy()
+        dtRiwayat.Columns.Add("StatusKategori", GetType(String))
+        dtRiwayat.Columns.Add("Status", GetType(String))
+        dgvRiwayat.Rows.Clear()
     End Sub
 
-    Private Sub TambahDataDummy()
-        ' =================== SEMESTER GANJIL ===================
-        ' TI Semester 3 (Kelompok PBL Ceteerelceplusvi di TI-3C)
-        TambahMhs("2507411056", "Danar Gading", "Teknik Informatika D4", "TI-3C", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411021", "Farhan Hariri", "Teknik Informatika D4", "TI-3C", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411088", "Muhamad Yogi Iswara", "Teknik Informatika D4", "TI-3C", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411059", "Muhammad Farhan", "Teknik Informatika D4", "TI-3C", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411022", "Muhammad Ikhwan", "Teknik Informatika D4", "TI-3C", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411099", "Rafi Ahmad Pratama", "Teknik Informatika D4", "TI-3C", "Ganjil", "Belum Mengisi")
+    Private Async Function MuatMasterDataAsync() As Task
+        _isInitializing = True
+        Try
+            Dim json As String = Await ApiService.GetAsync("/admin/master")
+            Dim root = JObject.Parse(json)
 
-        ' TI-3A & TI-3B
-        TambahMhs("2507411001", "Ahmad Fauzi", "Teknik Informatika D4", "TI-3A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411002", "Bima Sakti", "Teknik Informatika D4", "TI-3A", "Ganjil", "Belum Mengisi")
-        TambahMhs("2507411003", "Cahyo Utomo", "Teknik Informatika D4", "TI-3A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411004", "Dinda Permata", "Teknik Informatika D4", "TI-3B", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507411005", "Eka Putri Lestari", "Teknik Informatika D4", "TI-3B", "Ganjil", "Belum Mengisi")
+            cmbSemesterFilter.Items.Clear()
+            Dim periodeArr = TryCast(root("periode"), JArray)
+            Dim activeIndex As Integer = 0
+            If periodeArr IsNot Nothing Then
+                For idx As Integer = 0 To periodeArr.Count - 1
+                    Dim item = periodeArr(idx)
+                    Dim opt As New PeriodeOption With {
+                        .Semester = If(item("semester")?.ToString(), ""),
+                        .Label = If(item("label")?.ToString(), ""),
+                        .IsActive = CBool(If(item("is_active"), False))
+                    }
+                    cmbSemesterFilter.Items.Add(opt)
+                    If opt.IsActive Then
+                        activeIndex = idx
+                    End If
+                Next
+            End If
+            If cmbSemesterFilter.Items.Count > 0 Then
+                cmbSemesterFilter.SelectedIndex = activeIndex
+            End If
 
-        ' TI Semester 1 (Angkatan 2026)
-        TambahMhs("2607411010", "Aditya Bagus", "Teknik Informatika D4", "TI-1A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2607411011", "Bella Safitri", "Teknik Informatika D4", "TI-1A", "Ganjil", "Belum Mengisi")
-        TambahMhs("2607411020", "Chairil Anwar", "Teknik Informatika D4", "TI-1B", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2607411021", "Devi Maharani", "Teknik Informatika D4", "TI-1B", "Ganjil", "Belum Mengisi")
+            MuatPohonDinamis(TryCast(root("prodi"), JArray), TryCast(root("kelas"), JArray))
+        Catch ex As Exception
+            TampilkanErrorApi("memuat data master", ex)
+        Finally
+            _isInitializing = False
+        End Try
+    End Function
 
-        ' TI Semester 5 (Angkatan 2024)
-        TambahMhs("2407411030", "Galang Perkasa", "Teknik Informatika D4", "TI-5A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2407411031", "Hana Fitria", "Teknik Informatika D4", "TI-5A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2407411040", "Irfan Hakim", "Teknik Informatika D4", "TI-5B", "Ganjil", "Belum Mengisi")
-        TambahMhs("2407411041", "Jessica Mila", "Teknik Informatika D4", "TI-5B", "Ganjil", "Sudah Mengisi")
+    Private Shared Function FormatProdiDisplay(nama As String, jenjang As String) As String
+        Return If(String.IsNullOrWhiteSpace(jenjang), nama, nama & " " & jenjang)
+    End Function
 
-        ' TI Semester 7 (Angkatan 2023)
-        TambahMhs("2307411050", "Kurnia Sandi", "Teknik Informatika D4", "TI-7A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2307411051", "Lina Marlina", "Teknik Informatika D4", "TI-7A", "Ganjil", "Belum Mengisi")
-        TambahMhs("2307411060", "Mario Teguh", "Teknik Informatika D4", "TI-7B", "Ganjil", "Sudah Mengisi")
-
-        ' TMJ Semester 1, 3, 5, 7
-        TambahMhs("2607421001", "Naufal Zaki", "Teknik Multimedia dan Jaringan D4", "TMJ-1A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2607421002", "Olivia Putri", "Teknik Multimedia dan Jaringan D4", "TMJ-1B", "Ganjil", "Belum Mengisi")
-        TambahMhs("2507421010", "Pandu Wijaya", "Teknik Multimedia dan Jaringan D4", "TMJ-3A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507421011", "Qori Sandioriva", "Teknik Multimedia dan Jaringan D4", "TMJ-3B", "Ganjil", "Belum Mengisi")
-        TambahMhs("2407421020", "Rangga Raditya", "Teknik Multimedia dan Jaringan D4", "TMJ-5A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2407421021", "Salsa Bila", "Teknik Multimedia dan Jaringan D4", "TMJ-5B", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2307421030", "Tio Nugroho", "Teknik Multimedia dan Jaringan D4", "TMJ-7A", "Ganjil", "Belum Mengisi")
-        TambahMhs("2307421031", "Umar Faruq", "Teknik Multimedia dan Jaringan D4", "TMJ-7B", "Ganjil", "Sudah Mengisi")
-
-        ' TMD Semester 1, 3, 5, 7
-        TambahMhs("2607431001", "Vina Panduwinata", "Teknik Multimedia Digital D4", "TMD-1A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2607431002", "Wahyu Hidayat", "Teknik Multimedia Digital D4", "TMD-1B", "Ganjil", "Belum Mengisi")
-        TambahMhs("2507431010", "Xavier Malik", "Teknik Multimedia Digital D4", "TMD-3A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507431011", "Yasmin Zahra", "Teknik Multimedia Digital D4", "TMD-3B", "Ganjil", "Belum Mengisi")
-        TambahMhs("2407431020", "Zainal Abidin", "Teknik Multimedia Digital D4", "TMD-5A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2407431021", "Aldo Jonathan", "Teknik Multimedia Digital D4", "TMD-5B", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2307431030", "Bunga Citra", "Teknik Multimedia Digital D4", "TMD-7A", "Ganjil", "Belum Mengisi")
-        TambahMhs("2307431031", "Chandra Darusman", "Teknik Multimedia Digital D4", "TMD-7B", "Ganjil", "Sudah Mengisi")
-
-        ' RKS Semester 1, 3, 5, 7
-        TambahMhs("2607441001", "Deni Saputra", "Rekayasa Keamanan Siber D4", "RKS-1A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2607441002", "Erna Susanti", "Rekayasa Keamanan Siber D4", "RKS-1B", "Ganjil", "Belum Mengisi")
-        TambahMhs("2507441010", "Gilang Ramadhan", "Rekayasa Keamanan Siber D4", "RKS-3A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2507441011", "Hesti Purwadinata", "Rekayasa Keamanan Siber D4", "RKS-3B", "Ganjil", "Belum Mengisi")
-        TambahMhs("2407441020", "Indra Priawan", "Rekayasa Keamanan Siber D4", "RKS-5A", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2407441021", "Joko Anwar", "Rekayasa Keamanan Siber D4", "RKS-5B", "Ganjil", "Sudah Mengisi")
-        TambahMhs("2307441030", "Kenzo Sebastian", "Rekayasa Keamanan Siber D4", "RKS-7A", "Ganjil", "Belum Mengisi")
-        TambahMhs("2307441031", "Luna Maya", "Rekayasa Keamanan Siber D4", "RKS-7B", "Ganjil", "Sudah Mengisi")
-
-        ' =================== SEMESTER GENAP ===================
-        ' TI Semester 2, 4, 6, 8
-        TambahMhs("2607412001", "Ahmad Zaki", "Teknik Informatika D4", "TI-2A", "Genap", "Sudah Mengisi")
-        TambahMhs("2607412002", "Bintang Samudra", "Teknik Informatika D4", "TI-2B", "Genap", "Belum Mengisi")
-        TambahMhs("2507412010", "Citra Kirana", "Teknik Informatika D4", "TI-4A", "Genap", "Sudah Mengisi")
-        TambahMhs("2507412011", "Doni Salman", "Teknik Informatika D4", "TI-4B", "Genap", "Belum Mengisi")
-        TambahMhs("2407412020", "Eko Yuli", "Teknik Informatika D4", "TI-6A", "Genap", "Sudah Mengisi")
-        TambahMhs("2407412021", "Fira Basuki", "Teknik Informatika D4", "TI-6B", "Genap", "Sudah Mengisi")
-        TambahMhs("2307412030", "Genta Buana", "Teknik Informatika D4", "TI-8A", "Genap", "Belum Mengisi")
-        TambahMhs("2307412031", "Helmi Yahya", "Teknik Informatika D4", "TI-8B", "Genap", "Sudah Mengisi")
-
-        ' TMJ Semester 2, 4, 6, 8
-        TambahMhs("2607422001", "Iwan Fals", "Teknik Multimedia dan Jaringan D4", "TMJ-2A", "Genap", "Sudah Mengisi")
-        TambahMhs("2607422002", "Julia Perez", "Teknik Multimedia dan Jaringan D4", "TMJ-2B", "Genap", "Belum Mengisi")
-        TambahMhs("2507422010", "Kiki Amalia", "Teknik Multimedia dan Jaringan D4", "TMJ-4A", "Genap", "Sudah Mengisi")
-        TambahMhs("2507422011", "Lukman Sardi", "Teknik Multimedia dan Jaringan D4", "TMJ-4B", "Genap", "Belum Mengisi")
-        TambahMhs("2407422020", "Maudy Ayunda", "Teknik Multimedia dan Jaringan D4", "TMJ-6A", "Genap", "Sudah Mengisi")
-        TambahMhs("2407422021", "Nino Fernandez", "Teknik Multimedia dan Jaringan D4", "TMJ-6B", "Genap", "Sudah Mengisi")
-        TambahMhs("2307422030", "Oki Setiana", "Teknik Multimedia dan Jaringan D4", "TMJ-8A", "Genap", "Belum Mengisi")
-        TambahMhs("2307422031", "Prilly Latuconsina", "Teknik Multimedia dan Jaringan D4", "TMJ-8B", "Genap", "Sudah Mengisi")
-
-        ' TMD Semester 2, 4, 6, 8
-        TambahMhs("2607432001", "Qausar Harta", "Teknik Multimedia Digital D4", "TMD-2A", "Genap", "Sudah Mengisi")
-        TambahMhs("2607432002", "Raisa Andriana", "Teknik Multimedia Digital D4", "TMD-2B", "Genap", "Belum Mengisi")
-        TambahMhs("2507432010", "Sule Prikitiew", "Teknik Multimedia Digital D4", "TMD-4A", "Genap", "Sudah Mengisi")
-        TambahMhs("2507432011", "Tukul Arwana", "Teknik Multimedia Digital D4", "TMD-4B", "Genap", "Belum Mengisi")
-        TambahMhs("2407432020", "Uya Kuya", "Teknik Multimedia Digital D4", "TMD-6A", "Genap", "Sudah Mengisi")
-        TambahMhs("2407432021", "Vino G Bastian", "Teknik Multimedia Digital D4", "TMD-6B", "Genap", "Sudah Mengisi")
-        TambahMhs("2307432030", "Wulan Guritno", "Teknik Multimedia Digital D4", "TMD-8A", "Genap", "Belum Mengisi")
-        TambahMhs("2307432031", "Xena Warrior", "Teknik Multimedia Digital D4", "TMD-8B", "Genap", "Sudah Mengisi")
-
-        ' RKS Semester 2, 4, 6, 8
-        TambahMhs("2607442001", "Yayan Ruhian", "Rekayasa Keamanan Siber D4", "RKS-2A", "Genap", "Sudah Mengisi")
-        TambahMhs("2607442002", "Zaskia Sungkar", "Rekayasa Keamanan Siber D4", "RKS-2B", "Genap", "Belum Mengisi")
-        TambahMhs("2507442010", "Ari Lasso", "Rekayasa Keamanan Siber D4", "RKS-4A", "Genap", "Sudah Mengisi")
-        TambahMhs("2507442011", "Bams Samsons", "Rekayasa Keamanan Siber D4", "RKS-4B", "Genap", "Belum Mengisi")
-        TambahMhs("2407442020", "Charly Van Houtten", "Rekayasa Keamanan Siber D4", "RKS-6A", "Genap", "Sudah Mengisi")
-        TambahMhs("2407442021", "Duta Sheila", "Rekayasa Keamanan Siber D4", "RKS-6B", "Genap", "Sudah Mengisi")
-        TambahMhs("2307442030", "Ebiet G Ade", "Rekayasa Keamanan Siber D4", "RKS-8A", "Genap", "Belum Mengisi")
-        TambahMhs("2307442031", "Fariz RM", "Rekayasa Keamanan Siber D4", "RKS-8B", "Genap", "Sudah Mengisi")
+    Private Shared Sub TampilkanErrorApi(konteks As String, ex As Exception)
+        Dim apiEx = TryCast(ex, ApiService.ApiException)
+        If apiEx IsNot Nothing Then
+            MessageBox.Show("Gagal " & konteks & ": " & apiEx.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Else
+            MessageBox.Show("Gagal " & konteks & ": " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        End If
     End Sub
 
-    Private Sub TambahMhs(nim As String, nama As String, prodi As String, kelas As String, semTipe As String, status As String)
-        dtRiwayat.Rows.Add(nim, nama, prodi, kelas, semTipe, status)
+    Private Sub MuatPohonDinamis(prodiArr As JArray, kelasArr As JArray)
+        treeKategori.Nodes.Clear()
+
+        Dim rootNode As TreeNode = treeKategori.Nodes.Add("Teknik Informatika dan Komputer")
+        rootNode.Tag = New TreeFilter("ALL", "")
+
+        Dim kelasByProdi As New Dictionary(Of String, List(Of String))(StringComparer.OrdinalIgnoreCase)
+        If kelasArr IsNot Nothing Then
+            For Each k In kelasArr
+                Dim prodiKode As String = If(k("prodi_kode")?.ToString(), "")
+                Dim kelasKode As String = If(k("kode")?.ToString(), "")
+                If Not String.IsNullOrEmpty(prodiKode) AndAlso Not String.IsNullOrEmpty(kelasKode) Then
+                    If Not kelasByProdi.ContainsKey(prodiKode) Then
+                        kelasByProdi(prodiKode) = New List(Of String)()
+                    End If
+                    kelasByProdi(prodiKode).Add(kelasKode)
+                End If
+            Next
+        End If
+
+        Dim defaultSelectNode As TreeNode = rootNode
+        Dim foundTi3c As Boolean = False
+
+        If prodiArr IsNot Nothing Then
+            For Each p In prodiArr
+                Dim prodiKode As String = If(p("kode")?.ToString(), "")
+                Dim prodiNama As String = If(p("nama")?.ToString(), prodiKode)
+                Dim jenjang As String = If(p("jenjang")?.ToString(), "")
+                Dim displayProdi As String = FormatProdiDisplay(prodiNama, jenjang)
+
+                Dim nodeProdi As TreeNode = rootNode.Nodes.Add(displayProdi)
+                nodeProdi.Tag = New TreeFilter("PRODI", prodiKode)
+
+                If kelasByProdi.ContainsKey(prodiKode) Then
+                    For Each kelasKode In kelasByProdi(prodiKode)
+                        Dim nodeKelas As TreeNode = nodeProdi.Nodes.Add(kelasKode)
+                        nodeKelas.Tag = New TreeFilter("KELAS", kelasKode)
+
+                        If String.Equals(kelasKode, "TI-3C", StringComparison.OrdinalIgnoreCase) Then
+                            defaultSelectNode = nodeKelas
+                            foundTi3c = True
+                        ElseIf Not foundTi3c AndAlso defaultSelectNode Is rootNode Then
+                            defaultSelectNode = nodeKelas
+                        End If
+                    Next
+                End If
+            Next
+        End If
+
+        treeKategori.ExpandAll()
+        treeKategori.SelectedNode = defaultSelectNode
+        currentFilter = If(TryCast(defaultSelectNode.Tag, TreeFilter), New TreeFilter("ALL", ""))
+        currentSelectedLabel = defaultSelectNode.Text
+        PerbaruiLabelStatusTerpilih()
+    End Sub
+
+    Private Async Function MuatRiwayatAsync() As Task
+        If dtRiwayat Is Nothing Then Return
+        Dim selectedPeriode = TryCast(cmbSemesterFilter.SelectedItem, PeriodeOption)
+        If selectedPeriode Is Nothing OrElse String.IsNullOrWhiteSpace(selectedPeriode.Semester) Then
+            dtRiwayat.Rows.Clear()
+            TampilkanData()
+            Return
+        End If
+
+        Try
+            Dim endpoint As String = "/admin/riwayat?semester=" & Uri.EscapeDataString(selectedPeriode.Semester)
+            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim root = JObject.Parse(json)
+
+            dtRiwayat.Rows.Clear()
+            Dim mhsArr = TryCast(root("mahasiswa"), JArray)
+            If mhsArr IsNot Nothing Then
+                For Each item In mhsArr
+                    Dim prodiNama As String = If(item("prodi_nama")?.ToString(), "")
+                    Dim prodiJenjang As String = If(item("prodi_jenjang")?.ToString(), "")
+                    Dim prodiDisplay As String = FormatProdiDisplay(prodiNama, prodiJenjang)
+
+                    dtRiwayat.Rows.Add(
+                        If(item("nim")?.ToString(), ""),
+                        If(item("nama")?.ToString(), ""),
+                        prodiDisplay,
+                        If(item("prodi_kode")?.ToString(), ""),
+                        If(item("kelas")?.ToString(), ""),
+                        If(item("status_kategori")?.ToString(), "Belum"),
+                        If(item("status")?.ToString(), "Belum (0/0)")
+                    )
+                Next
+            End If
+
+            PerbaruiLabelStatusTerpilih()
+            TampilkanData()
+        Catch ex As Exception
+            TampilkanErrorApi("memuat riwayat EDOM", ex)
+        End Try
+    End Function
+
+    Private Sub PerbaruiLabelStatusTerpilih()
+        Dim semLabel As String = If(cmbSemesterFilter.SelectedItem IsNot Nothing, cmbSemesterFilter.SelectedItem.ToString(), "-")
+        lblStatusTerpilih.Text = "Filter Aktif: " & currentSelectedLabel & " (" & semLabel & ")"
+    End Sub
+
+    Private Async Sub cmbSemesterFilter_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbSemesterFilter.SelectedIndexChanged
+        If _isInitializing Then Return
+        Await MuatRiwayatAsync()
     End Sub
 
     Private Sub treeKategori_AfterSelect(sender As Object, e As TreeViewEventArgs) Handles treeKategori.AfterSelect
         If e.Node IsNot Nothing Then
-            currentSelectedFilter = e.Node.Text
-            lblStatusTerpilih.Text = "Filter Aktif: " & e.Node.Text & " (" & cmbSemesterFilter.Text.Split("("c)(0).Trim() & ")"
+            currentFilter = If(TryCast(e.Node.Tag, TreeFilter), New TreeFilter("ALL", ""))
+            currentSelectedLabel = e.Node.Text
+            PerbaruiLabelStatusTerpilih()
             TampilkanData()
         End If
     End Sub
@@ -232,38 +252,21 @@ Public Class FormAdminRiwayatEdom
         If dtRiwayat Is Nothing Then Return
         If dgvRiwayat Is Nothing Then Return
 
-        Dim isGanjil As Boolean = cmbSemesterFilter.Text.Contains("Ganjil")
-        Dim semesterFilterTarget As String = If(isGanjil, "Ganjil", "Genap")
         Dim keyword As String = txtCariRiwayat.Text.Trim().ToLower()
-
         dgvRiwayat.Rows.Clear()
 
         For Each row As DataRow In dtRiwayat.Rows
-            ' Filter 1: Cek tipe semester (Ganjil vs Genap)
-            If row("SemesterTipe").ToString() <> semesterFilterTarget Then
-                Continue For
-            End If
-
-            ' Filter 2: Cek node TreeView yang sedang dipilih
             Dim lolosTreeNode As Boolean = False
-            If currentSelectedFilter = "Teknik Informatika dan Komputer" Then
+            If currentFilter.Kind = "ALL" Then
                 lolosTreeNode = True
-            ElseIf currentSelectedFilter.Contains("Teknik Informatika D4") Then
-                lolosTreeNode = row("Prodi").ToString().Contains("Teknik Informatika D4")
-            ElseIf currentSelectedFilter.Contains("Teknik Multimedia dan Jaringan D4") Then
-                lolosTreeNode = row("Prodi").ToString().Contains("Teknik Multimedia dan Jaringan D4")
-            ElseIf currentSelectedFilter.Contains("Teknik Multimedia Digital D4") Then
-                lolosTreeNode = row("Prodi").ToString().Contains("Teknik Multimedia Digital D4")
-            ElseIf currentSelectedFilter.Contains("Rekayasa Keamanan Siber D4") Then
-                lolosTreeNode = row("Prodi").ToString().Contains("Rekayasa Keamanan Siber D4")
-            Else
-                ' Berarti node kelas spesifik, misal "TI-3C", "TMJ-1A", dst.
-                lolosTreeNode = (row("Kelas").ToString() = currentSelectedFilter)
+            ElseIf currentFilter.Kind = "PRODI" Then
+                lolosTreeNode = String.Equals(row("ProdiKode").ToString(), currentFilter.Value, StringComparison.OrdinalIgnoreCase)
+            ElseIf currentFilter.Kind = "KELAS" Then
+                lolosTreeNode = String.Equals(row("Kelas").ToString(), currentFilter.Value, StringComparison.OrdinalIgnoreCase)
             End If
 
             If Not lolosTreeNode Then Continue For
 
-            ' Filter 3: Cek pencarian keyword (NIM / Nama Mahasiswa)
             If keyword <> "" Then
                 Dim nim As String = row("NIM").ToString().ToLower()
                 Dim nama As String = row("Nama").ToString().ToLower()
@@ -272,27 +275,31 @@ Public Class FormAdminRiwayatEdom
                 End If
             End If
 
-            ' Masukkan ke DataGridView
+            Dim statusText As String = row("Status").ToString()
+            Dim statusKategori As String = row("StatusKategori").ToString()
+
             Dim rowIndex As Integer = dgvRiwayat.Rows.Add(
                 row("NIM"),
                 row("Nama"),
                 row("Prodi"),
                 row("Kelas"),
-                row("Status")
+                statusText
             )
 
-            ' Beri warna status sesuai badge Figma: Hijau lembut untuk "Sudah Mengisi", Merah lembut untuk "Belum Mengisi"
-            If row("Status").ToString() = "Sudah Mengisi" Then
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.ForeColor = ModTheme.ColorSuccess
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.BackColor = ModTheme.ColorSuccessSoft
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
+            Dim statusCell = dgvRiwayat.Rows(rowIndex).Cells("colStatus")
+            statusCell.Style.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
+
+            If String.Equals(statusKategori, "Lengkap", StringComparison.OrdinalIgnoreCase) Then
+                statusCell.Style.ForeColor = ModTheme.ColorSuccess
+                statusCell.Style.BackColor = ModTheme.ColorSuccessSoft
+            ElseIf String.Equals(statusKategori, "Sebagian", StringComparison.OrdinalIgnoreCase) Then
+                statusCell.Style.ForeColor = ModTheme.ColorWarningText
+                statusCell.Style.BackColor = ModTheme.ColorWarningSoft
             Else
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.ForeColor = ModTheme.ColorDangerText
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.BackColor = ModTheme.ColorDangerSoft
-                dgvRiwayat.Rows(rowIndex).Cells("colStatus").Style.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
+                statusCell.Style.ForeColor = ModTheme.ColorDangerText
+                statusCell.Style.BackColor = ModTheme.ColorDangerSoft
             End If
         Next
     End Sub
 
 End Class
-

@@ -14,6 +14,7 @@ from ..services import (
     penugasan_out,
     pertanyaan_urut,
     ringkasan_dashboard_admin,
+    riwayat_edom_admin,
     set_akses,
     susun_kuesioner,
 )
@@ -351,3 +352,12 @@ def dashboard_admin(
     db: Session = Depends(get_db),
 ):
     return ringkasan_dashboard_admin(db, semester)
+
+
+# ---------- riwayat ----------
+@router.get("/riwayat", summary="Riwayat progres pengisian EDOM mahasiswa per semester")
+def riwayat_admin(
+    semester: Annotated[Semester | None, Query(description="Kosong = semester aktif")] = None,
+    db: Session = Depends(get_db),
+):
+    return riwayat_edom_admin(db, semester)

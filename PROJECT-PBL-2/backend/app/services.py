@@ -236,3 +236,73 @@ def ringkasan_dashboard_admin(db: Session, semester: str | None = None) -> dict:
         "per_prodi": list(per_prodi.values()),
         "mahasiswa_belum_tuntas": mahasiswa_belum,
     }
+
+
+def _status_progres_riwayat(terisi: int, total_penugasan: int) -> tuple[str, str]:
+    if total_penugasan > 0 and terisi >= total_penugasan:
+        return "Lengkap", f"Lengkap ({terisi}/{total_penugasan})"
+    if terisi > 0:
+        return "Sebagian", f"Sebagian ({terisi}/{total_penugasan})"
+    return "Belum", f"Belum (0/{total_penugasan})"
+
+
+def riwayat_edom_admin(db: Session, semester: str | None = None) -> dict:
+    """Daftar progres pengisian EDOM seluruh mahasiswa untuk satu semester."""
+    target_semester = semester or semester_aktif(db)
+
+    penugasan_per_kelas: dict[str, set[int]] = {}
+    all_pids: list[int] = []
+    for pid, kode_kelas in db.execute(
+        select(Penugasan.id, Penugasan.kelas).where(Penugasan.semester == target_semester)
+    ):
+        penugasan_per_kelas.setdefault(kode_kelas, set()).add(pid)
+        all_pids.append(pid)
+
+    eval_per_nim: dict[str, set[int]] = {}
+    if all_pids:
+        for nim, pid in db.execute(
+            select(Evaluasi.nim, Evaluasi.penugasan_id).where(Evaluasi.penugasan_id.in_(all_pids))
+        ):
+            eval_per_nim.setdefault(nim, set()).add(pid)
+
+    mhs_rows = db.execute(
+        select(
+            Mahasiswa.nim,
+            Mahasiswa.nama,
+            Kelas.kode,
+            Kelas.semester_ke,
+            Prodi.kode,
+            Prodi.nama,
+            Prodi.jenjang,
+        )
+        .join(Kelas, Kelas.id == Mahasiswa.kelas_id)
+        .join(Prodi, Prodi.id == Kelas.prodi_id)
+        .order_by(Prodi.id, Kelas.kode, Mahasiswa.nim)
+    ).all()
+
+    mahasiswa: list[dict] = []
+    for nim, nama, kelas_kode, semester_ke, prodi_kode, prodi_nama, prodi_jenjang in mhs_rows:
+        kelas_pids = penugasan_per_kelas.get(kelas_kode, set())
+        total_penugasan = len(kelas_pids)
+        terisi = len(eval_per_nim.get(nim, set()) & kelas_pids) if total_penugasan else 0
+        status_kategori, status_label = _status_progres_riwayat(terisi, total_penugasan)
+        mahasiswa.append(
+            {
+                "nim": nim,
+                "nama": nama,
+                "prodi_kode": prodi_kode,
+                "prodi_nama": prodi_nama,
+                "prodi_jenjang": prodi_jenjang,
+                "kelas": kelas_kode,
+                "semester_ke": semester_ke,
+                "terisi": terisi,
+                "total_penugasan": total_penugasan,
+                "status_kategori": status_kategori,
+                "status": status_label,
+            }
+        )
+
+    return {
+        "semester": target_semester,
+        "mahasiswa": mahasiswa,
+    }
