@@ -217,10 +217,10 @@ def master_data(db: Session = Depends(get_db)):
         for d in dosen_rows
     ]
 
-    matkul_rows = db.scalars(select(MataKuliah).order_by(MataKuliah.nama))
+    mata_kuliah_rows = db.scalars(select(MataKuliah).order_by(MataKuliah.nama))
     mata_kuliah = [
         {"id": m.id, "kode": m.kode, "nama": m.nama, "sks": m.sks}
-        for m in matkul_rows
+        for m in mata_kuliah_rows
     ]
 
     periode_rows = db.scalars(

@@ -5,10 +5,47 @@ Public Class FormAdminKelolaEdom
     Inherits System.Windows.Forms.Form
 
     Private Const AdminApiKey As String = "dev-admin-key"
-    Private ReadOnly AdminHeaders As New Dictionary(Of String, String) From {{"X-API-Key", AdminApiKey}}
     Private _isLoading As Boolean = False
+    Private _isInitializing As Boolean = False
 
-    Private Sub FormAdminKelolaEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+    Private Class KelasOption
+        Public Property Kode As String
+        Public Property JumlahMahasiswa As Integer
+
+        Public Overrides Function ToString() As String
+            Return Kode
+        End Function
+    End Class
+
+    Private Class DosenOption
+        Public Property Nip As String
+        Public Property Nama As String
+
+        Public Overrides Function ToString() As String
+            Return Nama
+        End Function
+    End Class
+
+    Private Class MataKuliahOption
+        Public Property Kode As String
+        Public Property Nama As String
+
+        Public Overrides Function ToString() As String
+            Return Nama
+        End Function
+    End Class
+
+    Private Class PeriodeOption
+        Public Property Semester As String
+        Public Property Label As String
+        Public Property IsActive As Boolean
+
+        Public Overrides Function ToString() As String
+            Return Semester
+        End Function
+    End Class
+
+    Private Async Sub FormAdminKelolaEdom_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         If Not String.Equals(ModSession.Role, "admin", StringComparison.OrdinalIgnoreCase) Then
             MessageBox.Show("Akses ditolak. Hanya akun Admin yang dapat mengelola data EDOM.", "Akses Ditolak", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Me.Close()
@@ -17,9 +54,9 @@ Public Class FormAdminKelolaEdom
 
         TerapkanTemaFigma()
         ApiService.SetApiKey(AdminApiKey)
+        Await LoadMasterDataAsync()
         LoadStatusAksesAsync()
-        LoadAssignmentsAsync()
-        ResetForm()
+        Await LoadAssignmentsAsync()
     End Sub
 
     Private Sub TerapkanTemaFigma()
@@ -88,14 +125,79 @@ Public Class FormAdminKelolaEdom
         End If
     End Sub
 
-    Private Async Sub LoadAssignmentsAsync()
+    Private Sub IsiComboBox(Of T)(cmb As ComboBox, arr As JArray, mapper As Func(Of JToken, T), Optional selectedIndex As Integer = 0)
+        cmb.Items.Clear()
+        If arr IsNot Nothing Then
+            For Each item In arr
+                cmb.Items.Add(mapper(item))
+            Next
+        End If
+        If cmb.Items.Count > 0 Then
+            cmb.SelectedIndex = Math.Min(Math.Max(selectedIndex, 0), cmb.Items.Count - 1)
+        End If
+    End Sub
+
+    Private Async Function LoadMasterDataAsync() As Task
+        _isInitializing = True
+        Try
+            Dim json As String = Await ApiService.GetAsync("/admin/master")
+            Dim data = JObject.Parse(json)
+
+            IsiComboBox(cmbKelas, TryCast(data("kelas"), JArray), Function(k) New KelasOption With {
+                .Kode = If(k("kode"), "").ToString(),
+                .JumlahMahasiswa = CInt(If(k("jumlah_mahasiswa"), 0))
+            })
+
+            IsiComboBox(cmbDosen, TryCast(data("dosen"), JArray), Function(d) New DosenOption With {
+                .Nip = If(d("nip"), "").ToString(),
+                .Nama = If(d("nama"), "").ToString()
+            })
+
+            IsiComboBox(cmbMatkul, TryCast(data("mata_kuliah"), JArray), Function(m) New MataKuliahOption With {
+                .Kode = If(m("kode"), "").ToString(),
+                .Nama = If(m("nama"), "").ToString()
+            })
+
+            Dim periodeArr = TryCast(data("periode"), JArray)
+            Dim activeIndex As Integer = 0
+            If periodeArr IsNot Nothing Then
+                For idx As Integer = 0 To periodeArr.Count - 1
+                    If CBool(If(periodeArr(idx)("is_active"), False)) Then
+                        activeIndex = idx
+                        Exit For
+                    End If
+                Next
+            End If
+            IsiComboBox(cmbSemester, periodeArr, Function(p) New PeriodeOption With {
+                .Semester = If(p("semester"), "").ToString(),
+                .Label = If(p("label"), "").ToString(),
+                .IsActive = CBool(If(p("is_active"), False))
+            }, activeIndex)
+        Catch ex As ApiService.ApiException
+            MessageBox.Show("Gagal memuat data master: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Catch ex As Exception
+            MessageBox.Show("Gagal memuat data master: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+        Finally
+            _isInitializing = False
+        End Try
+    End Function
+
+    Private Async Sub cmbSemester_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbSemester.SelectedIndexChanged
+        If _isInitializing Then Return
+        Await LoadAssignmentsAsync()
+    End Sub
+
+    Private Async Function LoadAssignmentsAsync() As Task
         If _isLoading Then Return
         _isLoading = True
         dgvEdom.Rows.Clear()
 
         Try
             Dim semester As String = ""
-            If cmbSemester.SelectedItem IsNot Nothing Then
+            Dim selectedPeriode = TryCast(cmbSemester.SelectedItem, PeriodeOption)
+            If selectedPeriode IsNot Nothing Then
+                semester = selectedPeriode.Semester
+            ElseIf cmbSemester.SelectedItem IsNot Nothing Then
                 semester = cmbSemester.SelectedItem.ToString().Replace(" ", "")
             End If
 
@@ -113,7 +215,16 @@ Public Class FormAdminKelolaEdom
                 Dim dosen As String = If(item("nama_dosen"), "").ToString()
                 Dim matkul As String = If(item("matkul"), "").ToString()
                 Dim sem As String = If(item("semester"), "").ToString()
-                dgvEdom.Rows.Add(id, kelas, dosen, matkul, sem, "Aktif")
+                Dim statusApi As String = If(item("status"), "Aktif").ToString()
+                Dim responden As String = If(item("responden"), "").ToString()
+                Dim statusDisplay As String = If(String.IsNullOrWhiteSpace(responden), statusApi, $"{statusApi} ({responden})")
+
+                Dim rowIndex As Integer = dgvEdom.Rows.Add(id, kelas, dosen, matkul, sem, statusDisplay)
+                If String.Equals(statusApi, "Ditutup", StringComparison.OrdinalIgnoreCase) Then
+                    Dim statusCell = dgvEdom.Rows(rowIndex).Cells("colStatusEdom")
+                    statusCell.Style.ForeColor = ModTheme.ColorDanger
+                    statusCell.Style.BackColor = Color.FromArgb(254, 226, 226)
+                End If
             Next
         Catch ex As ApiService.ApiException
             MessageBox.Show("Gagal memuat penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -122,35 +233,38 @@ Public Class FormAdminKelolaEdom
         Finally
             _isLoading = False
         End Try
-    End Sub
+    End Function
 
     Private Sub ResetForm()
         If cmbKelas.Items.Count > 0 Then cmbKelas.SelectedIndex = 0
         If cmbDosen.Items.Count > 0 Then cmbDosen.SelectedIndex = 0
         If cmbMatkul.Items.Count > 0 Then cmbMatkul.SelectedIndex = 0
-        If cmbSemester.Items.Count > 0 Then cmbSemester.SelectedIndex = 0
     End Sub
 
     Private Async Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
-        If cmbKelas.Text = "" OrElse cmbDosen.Text = "" OrElse cmbMatkul.Text = "" OrElse cmbSemester.Text = "" Then
+        Dim selectedKelas = TryCast(cmbKelas.SelectedItem, KelasOption)
+        Dim selectedDosen = TryCast(cmbDosen.SelectedItem, DosenOption)
+        Dim selectedMataKuliah = TryCast(cmbMatkul.SelectedItem, MataKuliahOption)
+        Dim selectedPeriode = TryCast(cmbSemester.SelectedItem, PeriodeOption)
+
+        If selectedKelas Is Nothing OrElse selectedDosen Is Nothing OrElse selectedMataKuliah Is Nothing OrElse selectedPeriode Is Nothing Then
             MessageBox.Show("Mohon lengkapi seluruh field data EDOM!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             Return
         End If
 
         Dim payload As New With {
-            Key .kelas = cmbKelas.Text,
-            Key .id_dosen = "-",
-            Key .nama_dosen = cmbDosen.Text,
-            Key .matkul = cmbMatkul.Text,
-            Key .semester = cmbSemester.Text.Replace(" ", ""),
-            Key .total_mhs = 30
+            Key .kelas = selectedKelas.Kode,
+            Key .id_dosen = selectedDosen.Nip,
+            Key .nama_dosen = selectedDosen.Nama,
+            Key .matkul = selectedMataKuliah.Nama,
+            Key .semester = selectedPeriode.Semester
         }
 
         Try
             Await ApiService.PostAsync("/admin/penugasan", payload)
             MessageBox.Show("Paket data EDOM berhasil ditambahkan!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             ResetForm()
-            LoadAssignmentsAsync()
+            Await LoadAssignmentsAsync()
         Catch ex As ApiService.ApiException
             MessageBox.Show("Gagal menyimpan penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
@@ -175,7 +289,7 @@ Public Class FormAdminKelolaEdom
             Try
                 Await ApiService.DeleteAsync($"/admin/penugasan/{selectedId}")
                 MessageBox.Show("Data EDOM berhasil dihapus.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
-                LoadAssignmentsAsync()
+                Await LoadAssignmentsAsync()
             Catch ex As ApiService.ApiException
                 MessageBox.Show("Gagal menghapus penugasan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
             Catch ex As Exception
@@ -193,6 +307,7 @@ Public Class FormAdminKelolaEdom
             Await ApiService.PutAsync("/admin/akses", New With {Key .terbuka = True})
             UpdateStatusAksesLabel(True)
             ModSession.IsKuisionerOpen = True
+            Await LoadAssignmentsAsync()
             MessageBox.Show("Akses pengisian kuisioner EDOM untuk seluruh mahasiswa berhasil DIBUKA.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Catch ex As ApiService.ApiException
             MessageBox.Show("Gagal membuka akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
@@ -206,6 +321,7 @@ Public Class FormAdminKelolaEdom
             Await ApiService.PutAsync("/admin/akses", New With {Key .terbuka = False})
             UpdateStatusAksesLabel(False)
             ModSession.IsKuisionerOpen = False
+            Await LoadAssignmentsAsync()
             MessageBox.Show("Akses pengisian kuisioner EDOM telah DITUTUP. Mahasiswa tidak dapat mengisi kuisioner lagi.", "Status Akses", MessageBoxButtons.OK, MessageBoxIcon.Warning)
         Catch ex As ApiService.ApiException
             MessageBox.Show("Gagal menutup akses: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)

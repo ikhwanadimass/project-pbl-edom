@@ -62,10 +62,10 @@ class PertanyaanUpdate(BaseModel):
 class PenugasanIn(BaseModel):
     kelas: Kode
     id_dosen: Kode
-    nama_dosen: str = Field(min_length=1, max_length=120)
+    nama_dosen: str | None = Field(default=None, min_length=1, max_length=120)
     matkul: str = Field(min_length=1, max_length=120)
     semester: Semester
-    total_mhs: int = Field(ge=1, le=1000)
+    total_mhs: int | None = Field(default=None, ge=1, le=1000)
 
 
 class AksesIn(BaseModel):
