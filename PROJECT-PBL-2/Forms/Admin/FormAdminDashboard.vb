@@ -5,19 +5,18 @@ Imports PROJECT_PBL_2.Modules
 Public Class FormAdminDashboard
     Inherits System.Windows.Forms.Form
 
-    Private Const AdminApiKey As String = "dev-admin-key"
     Private dataTableMhs As DataTable
 
     Private Sub FormAdminDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         TerapkanTemaFigma()
         InisialisasiTabelKosong()
-        InisialisasiCards()
-        ApiService.SetApiKey(AdminApiKey)
+        ResetPlaceholder()
+        AdminApiHelper.AktifkanApiKey()
         MuatDashboardAsync()
     End Sub
 
     Private Sub FormAdminDashboard_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
-        ApiService.SetApiKey(Nothing)
+        AdminApiHelper.NonaktifkanApiKey()
     End Sub
 
     Private Sub TerapkanTemaFigma()
@@ -74,8 +73,24 @@ Public Class FormAdminDashboard
         dgvBelumIsi.Rows.Clear()
     End Sub
 
-    Private Sub InisialisasiCards()
-        If ModSession.IsKuisionerOpen Then
+    Private Sub ResetPlaceholder()
+        lblTotalMhsVal.Text = "-"
+        lblSudahVal.Text = "-"
+        lblBelumVal.Text = "-"
+        lblAksesVal.Text = "-"
+        lblAksesVal.ForeColor = ModTheme.ColorTextSecondary
+        lblTabelTitle.Text = "📋 Daftar Mahasiswa Belum Mengisi EDOM"
+        For Each ch In New Chart() {chartTI, chartTMJ, chartTMD, chartRKS}
+            ch.Series.Clear()
+        Next
+        If dataTableMhs IsNot Nothing Then
+            dataTableMhs.Rows.Clear()
+        End If
+        dgvBelumIsi.Rows.Clear()
+    End Sub
+
+    Private Sub UpdateAksesLabel(terbuka As Boolean)
+        If terbuka Then
             lblAksesVal.Text = "TERBUKA"
             lblAksesVal.ForeColor = ModTheme.ColorSuccess
         Else
@@ -120,25 +135,25 @@ Public Class FormAdminDashboard
 
     Private Async Sub MuatDashboardAsync()
         Try
-            Dim endpoint As String = "/admin/dashboard"
-            If Not String.IsNullOrWhiteSpace(ModSession.CurrentSemester) Then
-                Dim semParam As String = ModSession.CurrentSemester.Replace(" ", "")
-                endpoint &= "?semester=" & Uri.EscapeDataString(semParam)
-            End If
-
-            Dim json As String = Await ApiService.GetAsync(endpoint)
+            Dim json As String = Await ApiService.GetAsync("/admin/dashboard")
             Dim obj As JObject = JObject.Parse(json)
 
+            Dim semesterAktif As String = Convert.ToString(If(obj("semester"), ""))
             Dim totalMhs As Integer = CInt(If(obj("total_mahasiswa"), 0))
             Dim sudahTuntas As Integer = CInt(If(obj("sudah_tuntas"), 0))
             Dim belumTuntas As Integer = CInt(If(obj("belum_tuntas"), 0))
             Dim aksesTerbuka As Boolean = CBool(If(obj("akses_terbuka"), False))
 
+            If Not String.IsNullOrWhiteSpace(semesterAktif) Then
+                ModSession.CurrentSemester = semesterAktif
+                lblTabelTitle.Text = "📋 Daftar Mahasiswa Belum Mengisi EDOM — " & semesterAktif
+            End If
+
             lblTotalMhsVal.Text = totalMhs.ToString() & " Mhs"
             lblSudahVal.Text = sudahTuntas.ToString() & " Mhs"
             lblBelumVal.Text = belumTuntas.ToString() & " Mhs"
             ModSession.IsKuisionerOpen = aksesTerbuka
-            InisialisasiCards()
+            UpdateAksesLabel(aksesTerbuka)
 
             Dim chartMap As New Dictionary(Of String, Chart)(StringComparer.OrdinalIgnoreCase) From {
                 {"TI", chartTI},
@@ -173,10 +188,9 @@ Public Class FormAdminDashboard
 
             TampilkanDataBelumIsi(txtCari.Text)
 
-        Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal memuat dashboard admin: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal memuat dashboard admin: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            ResetPlaceholder()
+            AdminApiHelper.TampilkanError("Gagal memuat dashboard admin", ex)
         End Try
     End Sub
 

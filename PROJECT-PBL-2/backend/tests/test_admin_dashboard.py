@@ -112,16 +112,20 @@ def test_dashboard_progres_evaluasi_dan_kelas_tanpa_penugasan(env):
     mhs_before = {m["nim"]: m for m in before["mahasiswa_belum_tuntas"]}
     assert mhs_before["2507411056"]["terisi"] == 0
     assert mhs_before["2507411056"]["total_penugasan"] == 2
-    assert mhs_before["2507411056"]["status"] == "Belum Tuntas (0/2)"
+    assert mhs_before["2507411056"]["status"] == "Belum (0/2)"
+    # Mahasiswa di kelas tanpa penugasan (mis. TMD-3A) berstatus Belum Ada Penugasan (0/0)
+    tmd_mhs = [m for m in before["mahasiswa_belum_tuntas"] if m["prodi_kode"] == "TMD"]
+    assert tmd_mhs and all(m["status"] == "Belum Ada Penugasan (0/0)" for m in tmd_mhs)
 
-    # Isi 1 dari 2 penugasan -> belum tuntas (progres 1/2).
+    # Isi 1 dari 2 penugasan -> belum tuntas (progres Sebagian 1/2).
     _submit_evaluasi(client, ti3c_pids[0], "2507411056")
-    mid = client.get("/admin/dashboard", headers=ADMIN, params={"semester": SEM}).json()
+    mid = client.get("/admin/dashboard", headers=ADMIN).json()
+    assert mid["semester"] == SEM
     assert mid["sudah_tuntas"] == 0
     mhs_mid = {m["nim"]: m for m in mid["mahasiswa_belum_tuntas"]}
     assert mhs_mid["2507411056"]["terisi"] == 1
     assert mhs_mid["2507411056"]["total_penugasan"] == 2
-    assert mhs_mid["2507411056"]["status"] == "Belum Tuntas (1/2)"
+    assert mhs_mid["2507411056"]["status"] == "Sebagian (1/2)"
 
     # Isi penugasan kedua -> tuntas penuh, hilang dari daftar belum tuntas, TI sudah +1.
     _submit_evaluasi(client, ti3c_pids[1], "2507411056")

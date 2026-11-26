@@ -179,93 +179,10 @@ def _prodi_bucket(kode: str, nama: str) -> dict:
     return {"kode": kode, "nama": nama, "total": 0, "sudah": 0, "belum": 0}
 
 
-def ringkasan_dashboard_admin(db: Session, semester: str | None = None) -> dict:
-    """Hitung KPI dashboard admin, rincian per Prodi, dan daftar mahasiswa belum tuntas."""
-    target_semester = semester or semester_aktif(db)
-
-    prodi_rows = list(db.scalars(select(Prodi).order_by(Prodi.id)))
-    per_prodi: dict[str, dict] = {p.kode: _prodi_bucket(p.kode, p.nama) for p in prodi_rows}
-
-    penugasan_per_kelas: dict[str, set[int]] = {}
-    all_pids: list[int] = []
-    for pid, kode_kelas in db.execute(
-        select(Penugasan.id, Penugasan.kelas).where(Penugasan.semester == target_semester)
-    ):
-        penugasan_per_kelas.setdefault(kode_kelas, set()).add(pid)
-        all_pids.append(pid)
-
-    eval_per_nim: dict[str, set[int]] = {}
-    if all_pids:
-        for nim, pid in db.execute(
-            select(Evaluasi.nim, Evaluasi.penugasan_id).where(Evaluasi.penugasan_id.in_(all_pids))
-        ):
-            eval_per_nim.setdefault(nim, set()).add(pid)
-
-    mhs_rows = db.execute(
-        select(Mahasiswa.nim, Mahasiswa.nama, Kelas.kode, Prodi.kode, Prodi.nama)
-        .join(Kelas, Kelas.id == Mahasiswa.kelas_id)
-        .join(Prodi, Prodi.id == Kelas.prodi_id)
-        .order_by(Prodi.id, Kelas.kode, Mahasiswa.nim)
-    ).all()
-
-    sudah_tuntas = 0
-    belum_tuntas = 0
-    mahasiswa_belum: list[dict] = []
-
-    for nim, nama, kelas_kode, prodi_kode, prodi_nama in mhs_rows:
-        kelas_pids = penugasan_per_kelas.get(kelas_kode, set())
-        total_penugasan = len(kelas_pids)
-        terisi = len(eval_per_nim.get(nim, set()) & kelas_pids) if total_penugasan else 0
-        # Kelas tanpa penugasan belum bisa dianggap tuntas agar hitungan tuntas tidak menggelembung.
-        tuntas = total_penugasan > 0 and terisi == total_penugasan
-
-        bucket = per_prodi.setdefault(prodi_kode, _prodi_bucket(prodi_kode, prodi_nama))
-        bucket["total"] += 1
-        if tuntas:
-            sudah_tuntas += 1
-            bucket["sudah"] += 1
-        else:
-            belum_tuntas += 1
-            bucket["belum"] += 1
-            status = (
-                "Belum Ada Penugasan (0/0)"
-                if total_penugasan == 0
-                else f"Belum Tuntas ({terisi}/{total_penugasan})"
-            )
-            mahasiswa_belum.append(
-                {
-                    "nim": nim,
-                    "nama": nama,
-                    "prodi_kode": prodi_kode,
-                    "prodi_nama": prodi_nama,
-                    "kelas": kelas_kode,
-                    "terisi": terisi,
-                    "total_penugasan": total_penugasan,
-                    "status": status,
-                }
-            )
-
-    return {
-        "semester": target_semester,
-        "akses_terbuka": akses_terbuka(db),
-        "total_mahasiswa": len(mhs_rows),
-        "sudah_tuntas": sudah_tuntas,
-        "belum_tuntas": belum_tuntas,
-        "per_prodi": list(per_prodi.values()),
-        "mahasiswa_belum_tuntas": mahasiswa_belum,
-    }
-
-
-def _status_progres_riwayat(terisi: int, total_penugasan: int) -> tuple[str, str]:
-    if total_penugasan > 0 and terisi >= total_penugasan:
-        return "Lengkap", f"Lengkap ({terisi}/{total_penugasan})"
-    if terisi > 0:
-        return "Sebagian", f"Sebagian ({terisi}/{total_penugasan})"
-    return "Belum", f"Belum (0/{total_penugasan})"
-
-
-def riwayat_edom_admin(db: Session, semester: str | None = None) -> dict:
-    """Daftar progres pengisian EDOM seluruh mahasiswa untuk satu semester."""
+def _kumpulkan_progres_mahasiswa(
+    db: Session, semester: str | None = None
+) -> tuple[str, dict[str, set[int]], dict[str, set[int]], list]:
+    """Kumpulkan penugasan per kelas, evaluasi per NIM, dan daftar Mahasiswa-Kelas-Prodi."""
     target_semester = semester or semester_aktif(db)
 
     penugasan_per_kelas: dict[str, set[int]] = {}
@@ -297,6 +214,75 @@ def riwayat_edom_admin(db: Session, semester: str | None = None) -> dict:
         .join(Prodi, Prodi.id == Kelas.prodi_id)
         .order_by(Prodi.id, Kelas.kode, Mahasiswa.nim)
     ).all()
+
+    return target_semester, penugasan_per_kelas, eval_per_nim, mhs_rows
+
+
+def _status_progres_riwayat(terisi: int, total_penugasan: int) -> tuple[str, str]:
+    if total_penugasan > 0 and terisi >= total_penugasan:
+        return "Lengkap", f"Lengkap ({terisi}/{total_penugasan})"
+    if terisi > 0:
+        return "Sebagian", f"Sebagian ({terisi}/{total_penugasan})"
+    return "Belum", f"Belum (0/{total_penugasan})"
+
+
+def ringkasan_dashboard_admin(db: Session, semester: str | None = None) -> dict:
+    """Hitung KPI dashboard admin, rincian per Prodi, dan daftar mahasiswa belum tuntas."""
+    target_semester, penugasan_per_kelas, eval_per_nim, mhs_rows = _kumpulkan_progres_mahasiswa(db, semester)
+
+    prodi_rows = list(db.scalars(select(Prodi).order_by(Prodi.id)))
+    per_prodi: dict[str, dict] = {p.kode: _prodi_bucket(p.kode, p.nama) for p in prodi_rows}
+
+    sudah_tuntas = 0
+    belum_tuntas = 0
+    mahasiswa_belum: list[dict] = []
+
+    for nim, nama, kelas_kode, _semester_ke, prodi_kode, prodi_nama, _jenjang in mhs_rows:
+        kelas_pids = penugasan_per_kelas.get(kelas_kode, set())
+        total_penugasan = len(kelas_pids)
+        terisi = len(eval_per_nim.get(nim, set()) & kelas_pids) if total_penugasan else 0
+        # Kelas tanpa penugasan belum bisa dianggap tuntas agar hitungan tuntas tidak menggelembung.
+        tuntas = total_penugasan > 0 and terisi == total_penugasan
+
+        bucket = per_prodi.setdefault(prodi_kode, _prodi_bucket(prodi_kode, prodi_nama))
+        bucket["total"] += 1
+        if tuntas:
+            sudah_tuntas += 1
+            bucket["sudah"] += 1
+        else:
+            belum_tuntas += 1
+            bucket["belum"] += 1
+            if total_penugasan == 0:
+                status = "Belum Ada Penugasan (0/0)"
+            else:
+                _, status = _status_progres_riwayat(terisi, total_penugasan)
+            mahasiswa_belum.append(
+                {
+                    "nim": nim,
+                    "nama": nama,
+                    "prodi_kode": prodi_kode,
+                    "prodi_nama": prodi_nama,
+                    "kelas": kelas_kode,
+                    "terisi": terisi,
+                    "total_penugasan": total_penugasan,
+                    "status": status,
+                }
+            )
+
+    return {
+        "semester": target_semester,
+        "akses_terbuka": akses_terbuka(db),
+        "total_mahasiswa": len(mhs_rows),
+        "sudah_tuntas": sudah_tuntas,
+        "belum_tuntas": belum_tuntas,
+        "per_prodi": list(per_prodi.values()),
+        "mahasiswa_belum_tuntas": mahasiswa_belum,
+    }
+
+
+def riwayat_edom_admin(db: Session, semester: str | None = None) -> dict:
+    """Daftar progres pengisian EDOM seluruh mahasiswa untuk satu semester."""
+    target_semester, penugasan_per_kelas, eval_per_nim, mhs_rows = _kumpulkan_progres_mahasiswa(db, semester)
 
     mahasiswa: list[dict] = []
     for nim, nama, kelas_kode, semester_ke, prodi_kode, prodi_nama, prodi_jenjang in mhs_rows:
