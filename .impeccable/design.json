@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T16:05:00+07:00",
+  "title": "Design System: EDOM — Modern Windows 11 Desktop Design System",
+  "extensions": {
+    "colorMeta": {
+      "brand-teal": {
+        "role": "primary",
+        "displayName": "Brand Teal",
+        "canonical": "#0C7D9E",
+        "tonalRamp": ["#042834", "#064559", "#096885", "#0C7D9E", "#128DB0", "#1A97BA", "#B8E1EE", "#E6F4F8"]
+      },
+      "academic-gold": {
+        "role": "secondary",
+        "displayName": "Academic Gold",
+        "canonical": "#FFCC00",
+        "tonalRamp": ["#4A3B00", "#735C00", "#9E7E00", "#CC9F00", "#FFCC00", "#FFD940", "#FFE885", "#FFF5CC"]
+      },
+      "deep-ink-navy": {
+        "role": "neutral",
+        "displayName": "Deep Ink Navy",
+        "canonical": "#0B1F3A",
+        "tonalRamp": ["#061121", "#0B1F3A", "#1E324F", "#334155", "#5B6B82", "#8895A7", "#CBD5E1", "#F1F5F9"]
+      },
+      "cool-mica-canvas": {
+        "role": "neutral",
+        "displayName": "Cool Mica Canvas",
+        "canonical": "#F3F6FA",
+        "tonalRamp": ["#1E2330", "#3F4659", "#697187", "#94A3B8", "#C3C9D9", "#DDE5EE", "#EDF2F7", "#F3F6FA"]
+      },
+      "status-success": {
+        "role": "semantic",
+        "displayName": "Status Success",
+        "canonical": "#15803D",
+        "tonalRamp": ["#052E16", "#14532D", "#166534", "#15803D", "#22C55E", "#86EFAC", "#DCFCE7", "#F0FDF4"]
+      },
+      "status-warning": {
+        "role": "semantic",
+        "displayName": "Status Warning",
+        "canonical": "#B45309",
+        "tonalRamp": ["#451A03", "#78350F", "#92400E", "#B45309", "#D97706", "#FCD34D", "#FEF3C7", "#FFFBEB"]
+      },
+      "status-danger": {
+        "role": "semantic",
+        "displayName": "Status Danger",
+        "canonical": "#DC2626",
+        "tonalRamp": ["#450A0A", "#7F1D1D", "#B91C1C", "#DC2626", "#F87171", "#FECACA", "#FEE2E2", "#FEF2F2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Judul utama portal masuk FormLogin." },
+      "headline": { "displayName": "Headline", "purpose": "Judul halaman pada header shell Admin, Dosen, dan Mahasiswa." },
+      "title": { "displayName": "Title", "purpose": "Judul kartu konten dan judul seksi formulir." },
+      "body": { "displayName": "Body", "purpose": "Teks pertanyaan Kuesioner, isi sel tabel, dan input." },
+      "label": { "displayName": "Label", "purpose": "Header kolom tabel, label input, dan teks badge pil." },
+      "mono": { "displayName": "Mono", "purpose": "Angka metrik KPI, persentase donat Prodi, skor Kompetensi, dan NIM." }
+    },
+    "shadows": [
+      {
+        "name": "login-card-layered",
+        "value": "0 6px 20px rgba(11, 31, 58, 0.14), 0 2px 6px rgba(11, 31, 58, 0.08)",
+        "purpose": "Bayangan lembut bertingkat khusus di belakang kartu masuk tunggal FormLogin."
+      }
+    ],
+    "motion": [
+      {
+        "name": "instant-state",
+        "value": "0ms",
+        "purpose": "Respons warna latar dan border fokus instan pada kontrol GDI+ double-buffered WinForms."
+      }
+    ],
+    "breakpoints": [
+      { "name": "desktop-min", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Tombol aksi utama ber-radius 8px dengan ikon vektor GDI+ opsional.",
+      "html": "<button class=\"ds-btn-primary\">Simpan Penugasan</button>",
+      "css": ".ds-btn-primary { background: #0C7D9E; color: #FFFFFF; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; padding: 9px 16px; border: none; border-radius: 8px; cursor: pointer; } .ds-btn-primary:hover { background: #096885; } .ds-btn-primary:active { background: #064559; } .ds-btn-primary:focus-visible { outline: 2px solid #0B1F3A; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Tombol aksi sekunder seperti Bersihkan atau Kembali.",
+      "html": "<button class=\"ds-btn-secondary\">Bersihkan</button>",
+      "css": ".ds-btn-secondary { background: #F1F5F9; color: #334155; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; padding: 9px 16px; border: 1px solid #DDE5EE; border-radius: 8px; cursor: pointer; } .ds-btn-secondary:hover { background: #E6F4F8; border-color: #0C7D9E; } .ds-btn-secondary:active { background: #D4ECF4; }"
+    },
+    {
+      "name": "Danger Soft Button",
+      "kind": "button",
+      "refersTo": "button-danger-soft",
+      "description": "Tombol hapus destruktif ringan pada layar pengelolaan Admin.",
+      "html": "<button class=\"ds-btn-danger-soft\">Hapus Terpilih</button>",
+      "css": ".ds-btn-danger-soft { background: #FEE2E2; color: #B91C1C; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; padding: 9px 16px; border: 1px solid #FECACA; border-radius: 8px; cursor: pointer; } .ds-btn-danger-soft:hover { background: #FECACA; }"
+    },
+    {
+      "name": "Dashboard KPI Card",
+      "kind": "card",
+      "refersTo": "card-default",
+      "description": "Kartu metrik membulat 10px berbingkai 1px dengan badge ikon lembut pada dashboard Admin.",
+      "html": "<div class=\"ds-card-kpi\"><div class=\"ds-card-kpi-label\">Sudah Tuntas EDOM</div><div class=\"ds-card-kpi-val\">385</div><div class=\"ds-card-kpi-meta\">80% dari total Mahasiswa</div></div>",
+      "css": ".ds-card-kpi { background: #FFFFFF; border: 1px solid #DDE5EE; border-radius: 10px; padding: 14px 16px; font-family: 'DM Sans', 'Segoe UI', sans-serif; } .ds-card-kpi-label { color: #5B6B82; font-size: 12px; font-weight: 700; } .ds-card-kpi-val { color: #0B1F3A; font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 700; margin-top: 4px; } .ds-card-kpi-meta { color: #15803D; font-size: 11px; margin-top: 4px; }"
+    },
+    {
+      "name": "Rounded Input Field",
+      "kind": "input",
+      "refersTo": "input-default",
+      "description": "Input teks membulat 8px dengan latar idle sejuk dan border fokus Brand Teal.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"Masukkan NIM atau NIP\" />",
+      "css": ".ds-input { background: #F8FAFC; color: #0B1F3A; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 13px; padding: 9px 12px; border: 1px solid #DDE5EE; border-radius: 8px; outline: none; } .ds-input::placeholder { color: #94A3B8; } .ds-input:focus { background: #FFFFFF; border-color: #0C7D9E; }"
+    },
+    {
+      "name": "Status Pill Badge",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "Badge status berbentuk pil dengan titik semantik di dalam sel DataGridView.",
+      "html": "<span class=\"ds-pill-success\"><span class=\"ds-pill-dot\"></span>Sudah Terisi</span>",
+      "css": ".ds-pill-success { display: inline-flex; align-items: center; gap: 6px; background: #DCFCE7; color: #15803D; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 999px; } .ds-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: #15803D; }"
+    },
+    {
+      "name": "Admin Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-sidebar-item-active",
+      "description": "Item navigasi sidebar membulat 8px dengan garis aksen Academic Gold saat aktif.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-item is-active\">Dashboard</button><button class=\"ds-nav-item\">Kelola Penugasan</button></nav>",
+      "css": ".ds-nav { background: #0C7D9E; width: 244px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-family: 'DM Sans', 'Segoe UI', sans-serif; } .ds-nav-item { background: transparent; color: #E6F4F8; text-align: left; padding: 11px 14px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; } .ds-nav-item:hover { background: #128DB0; } .ds-nav-item.is-active { background: #1A97BA; color: #FFFFFF; font-weight: 700; box-shadow: inset 0 -3px 0 #FFCC00; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Precision Academic Workspace",
+    "overview": "Sistem desain EDOM mengadopsi bahasa antarmuka Modern Windows 11 Workspace untuk aplikasi desktop VB.NET WinForms di lingkungan Jurusan Teknik Informatika dan Komputer. Seluruh peran—Admin, Dosen, dan Mahasiswa—bekerja di dalam satu kerangka visual yang tenang, responsif terhadap ukuran layar (resizable & maximizable), dan berwibawa secara akademik.\n\nIdentitas warna utama Brand Teal (#0C7D9E) dan aksen Academic Gold (#FFCC00) dipertahankan sepenuhnya, kini dipadukan dengan kanvas sejuk bernuansa Mica (#F3F6FA), kartu putih membulat anti-aliased (10px), tombol dan input modern (8px), badge status berbentuk pil, visualisasi GDI+ kustom (ring donat partisipasi Prodi dan bar progres Kompetensi), serta sistem ikon vektor GDI+ seragam tanpa emoji.",
+    "keyCharacteristics": [
+      "Permukaan kartu putih bersih ber-radius 10px dengan garis tepi 1px (#DDE5EE) di atas kanvas Cool Mica (#F3F6FA).",
+      "Kontrol interaktif modern ber-radius 8px dengan ikon vektor GDI+ (1.65px–1.75px stroke, tanpa emoji) dan status hover, tekan, fokus, serta nonaktif yang jelas.",
+      "Navigasi sidebar Admin berwarna Brand Teal (#0C7D9E) dengan item pil aktif (#1A97BA) dan garis aksen Academic Gold (#FFCC00) setebal 3px di sisi bawah item aktif.",
+      "Visualisasi data GDI+ kustom (ProdiDonutCard dan CompetencyMeterRow) serta badge status pil pada seluruh DataGridView.",
+      "Tipografi DM Sans (fallback Segoe UI Variable / Segoe UI) untuk antarmuka dan IBM Plex Mono (fallback Cascadia Mono / Consolas) untuk angka KPI, NIM, ID, serta skor evaluasi."
+    ],
+    "rules": [
+      {
+        "name": "The Academic Gold Scarcity Rule",
+        "body": "Warna Academic Gold hanya dipakai sebagai penanda aktif tipis (3px) dan tidak pernah dipakai sebagai warna latar tombol atau kartu.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral Canvas Rule",
+        "body": "Seluruh area kerja utama menggunakan Cool Mica Canvas agar kartu putih membulat tampil kontras tanpa memerlukan bayangan berat.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono Score Rule",
+        "body": "Seluruh nilai numerik evaluasi, persentase donat, angka KPI, dan NIM menggunakan IBM Plex Mono agar perbandingan antar-baris selalu presisi.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Kartu, tabel, dan grup kontrol di dalam ruang kerja tidak menggunakan drop shadow; pemisahan visual dicapai melalui perbedaan permukaan dan garis batas 1px.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do gunakan ModTheme dan ModernUi (AttachCardBorder, AttachModernButton, AttachModernInputBox, PaintStatusPillCell, DrawVectorIcon) agar seluruh form konsisten tanpa gaya ad-hoc.",
+      "Do gunakan istilah resmi GLOSSARY.md (Kuesioner, Penugasan, Evaluasi, Kompetensi, Klaster Kinerja, Periode EDOM, Dosen, Mahasiswa, Mata Kuliah, Prodi, Kelas) di seluruh label UI dan pesan dialog.",
+      "Do set UseMnemonic = False pada Label yang menampilkan simbol & (misalnya Kelola Penugasan & Periode EDOM) dan aktifkan EnableDoubleBuffering pada kontainer custom-paint."
+    ],
+    "donts": [
+      "Don't menggunakan karakter emoji Unicode sebagai ikon tombol, navigasi, atau judul bagian; selalu pakai ModernUi.DrawVectorIcon.",
+      "Don't menambahkan garis aksen satu sisi (left accent bar) pada kartu membulat atau drop shadow berat pada kartu ruang kerja.",
+      "Don't memakai istilah terlarang seperti Kuisioner, Paket EDOM, Review, Kategori, Matkul, Dosen Pengampu, atau Responden pada teks UI yang terlihat pengguna."
+    ]
+  }
+}

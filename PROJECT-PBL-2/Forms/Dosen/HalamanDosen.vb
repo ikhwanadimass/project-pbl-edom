@@ -1,3 +1,5 @@
+Imports System.Drawing
+Imports System.Windows.Forms
 Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Modules
 
@@ -6,8 +8,16 @@ Public Class HalamanDosen
     Public Property IdDosen As String   ' diisi dari FormLogin
     Private _isLoggingOut As Boolean = False
 
+    Private _meterProfesional As ModernUi.CompetencyMeterRow
+    Private _meterPedagogik As ModernUi.CompetencyMeterRow
+    Private _meterKepribadian As ModernUi.CompetencyMeterRow
+    Private _meterSosial As ModernUi.CompetencyMeterRow
+
+    Private _klasterLabel As String = "Belum Ada Data"
+
     Private Sub HalamanDosen_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        TerapkanTemaFigma()
+        InisialisasiMeterKompetensi()
+        TerapkanTemaModern()
         ResetHasilTampilan()
         If String.IsNullOrWhiteSpace(IdDosen) Then
             IdDosen = ModSession.UserId
@@ -16,56 +26,145 @@ Public Class HalamanDosen
         LoadSemesterAsync()
     End Sub
 
-    Private Sub TerapkanTemaFigma()
+    Private Sub InisialisasiMeterKompetensi()
+        _meterProfesional = New ModernUi.CompetencyMeterRow("Kompetensi Profesional")
+        _meterPedagogik = New ModernUi.CompetencyMeterRow("Kompetensi Pedagogik")
+        _meterKepribadian = New ModernUi.CompetencyMeterRow("Kompetensi Kepribadian")
+        _meterSosial = New ModernUi.CompetencyMeterRow("Kompetensi Sosial")
+
+        pnlKompetensiList.Controls.Clear()
+        Dim meters As ModernUi.CompetencyMeterRow() = {_meterProfesional, _meterPedagogik, _meterKepribadian, _meterSosial}
+        For i As Integer = meters.Length - 1 To 0 Step -1
+            Dim m = meters(i)
+            m.Dock = DockStyle.Top
+            m.Height = 68
+            pnlKompetensiList.Controls.Add(m)
+        Next
+    End Sub
+
+    Private Sub TerapkanTemaModern()
+        ModTheme.EnableDoubleBuffering(Me)
+        ModTheme.EnableDoubleBuffering(pnlTopHeader)
+        ModTheme.EnableDoubleBuffering(tblWorkspace)
         Me.BackColor = ModTheme.ColorContentBg
+        pnlBody.BackColor = ModTheme.ColorContentBg
+        pnlRightColumn.BackColor = ModTheme.ColorContentBg
+        pnlRightSpacer.BackColor = ModTheme.ColorContentBg
+
+        pnlTopHeader.BackColor = ModTheme.ColorHeader
+        ModTheme.AttachBottomBorder(pnlTopHeader, ModTheme.ColorBorder, 1)
+        AddHandler pnlTopHeader.Paint, Sub(s, e)
+                                           ModernUi.DrawSoftIconBadge(e.Graphics, New Rectangle(22, 16, 42, 42), UiIconKind.AcademicCap, Color.White, ModTheme.ColorPrimary, 10)
+                                       End Sub
+
+        For Each card In New Panel() {pnlMatkulCard, pnlRingkasanCard, pnlKompetensiCard}
+            card.BackColor = ModTheme.ColorCardBg
+            ModTheme.AttachCardBorder(card, ModTheme.ColorBorder, ModTheme.RadiusCard)
+        Next
+
+        AddHandler pnlRingkasanCard.Paint, AddressOf PnlRingkasanCard_Paint
 
         lblJudul.ForeColor = ModTheme.ColorTextPrimary
         lblNamaDosen.ForeColor = ModTheme.ColorTextSecondary
         lblSemester.ForeColor = ModTheme.ColorTextBody
-        lblKetTotal.ForeColor = ModTheme.ColorTextBody
+        lblMatkulTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblMatkulSub.ForeColor = ModTheme.ColorTextSecondary
+        lblKetTotal.ForeColor = ModTheme.ColorTextPrimary
         lblRataTotal.ForeColor = ModTheme.ColorPrimary
+        lblSkalaSuffix.ForeColor = ModTheme.ColorTextSecondary
         lblSkalaTotal.ForeColor = ModTheme.ColorTextSecondary
-
-        grpMatkul.BackColor = ModTheme.ColorCardBg
-        grpMatkul.ForeColor = ModTheme.ColorTextPrimary
-        grpKompetensi.BackColor = ModTheme.ColorCardBg
-        grpKompetensi.ForeColor = ModTheme.ColorTextPrimary
-
-        For Each track In New Panel() {pnlTrackProfesional, pnlTrackPedagogik, pnlTrackKepribadian, pnlTrackSosial}
-            track.BackColor = ModTheme.ColorRowBorder
-        Next
-        For Each fill In New Panel() {pnlFillProfesional, pnlFillPedagogik, pnlFillKepribadian, pnlFillSosial}
-            fill.BackColor = ModTheme.ColorPrimary
-        Next
-
-        For Each lbl In New Label() {lblProfesional, lblPedagogik, lblKepribadian, lblSosial}
-            lbl.ForeColor = ModTheme.ColorTextBody
-        Next
+        lblKompTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblKompSub.ForeColor = ModTheme.ColorTextSecondary
 
         ModTheme.StyleDataGridView(dgvHasil)
-        colRata.DefaultCellStyle.Font = ModTheme.GetMonoFont(9.0F, FontStyle.Bold)
-        colRata.DefaultCellStyle.ForeColor = ModTheme.ColorPrimaryDeep
+        colNo.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        colNo.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
+        colNo.DefaultCellStyle.ForeColor = ModTheme.ColorTextSecondary
+        colNo.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        ModTheme.StyleButtonDanger(btnKeluar)
+        colKelas.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        colKelas.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+
+        colResponden.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        colResponden.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
+        colResponden.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+
+        colRata.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
+        colRata.DefaultCellStyle.Font = ModTheme.GetMonoFont(9.25F, FontStyle.Bold)
+        colRata.DefaultCellStyle.ForeColor = ModTheme.ColorPrimaryDeep
+        colRata.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight
+
+        AddHandler dgvHasil.Paint, AddressOf DgvHasil_PaintEmptyState
+
+        ModTheme.StyleButtonDanger(btnKeluar, UiIconKind.Logout)
 
         ModTheme.ApplyFormThemeFonts(Me)
+        lblJudul.Font = ModTheme.GetDisplayFont(14.0F, FontStyle.Bold)
+        lblRataTotal.Font = ModTheme.GetMonoFont(25.0F, FontStyle.Bold)
+        lblSkalaTotal.Font = ModTheme.GetMonoFont(8.25F, FontStyle.Regular)
+    End Sub
 
-        For Each lblVal In New Label() {lblValProfesional, lblValPedagogik, lblValKepribadian, lblValSosial}
-            lblVal.ForeColor = ModTheme.ColorTextPrimary
-            lblVal.Font = ModTheme.GetMonoFont(9.5F, FontStyle.Bold)
-        Next
+    Private Sub PnlRingkasanCard_Paint(sender As Object, e As PaintEventArgs)
+        Dim p = DirectCast(sender, Panel)
+        Dim fg As Color
+        Dim bg As Color
+        Dim borderCol As Color
+
+        Select Case _klasterLabel.Trim().ToLowerInvariant()
+            Case "baik"
+                fg = ModTheme.ColorSuccess
+                bg = ModTheme.ColorSuccessSoft
+                borderCol = ModTheme.ColorSuccessBorder
+            Case "cukup"
+                fg = ModTheme.ColorWarningText
+                bg = ModTheme.ColorWarningSoft
+                borderCol = ModTheme.ColorWarningBorder
+            Case "kurang"
+                fg = ModTheme.ColorDangerText
+                bg = ModTheme.ColorDangerSoft
+                borderCol = ModTheme.ColorDangerSoftHover
+            Case Else
+                fg = ModTheme.ColorTextSecondary
+                bg = ModTheme.ColorSurfaceSubtle
+                borderCol = ModTheme.ColorBorder
+        End Select
+
+        Dim badgeText As String = $"Klaster: {_klasterLabel}"
+        Using badgeFont As Font = ModTheme.GetUiFont(8.75F, FontStyle.Bold)
+            Dim measured = TextRenderer.MeasureText(e.Graphics, badgeText, badgeFont)
+            Dim pillW As Integer = Math.Max(110, measured.Width + 32)
+            Dim pillH As Integer = 30
+            Dim pillRect As New Rectangle(p.Width - pillW - 20, 56, pillW, pillH)
+            ModernUi.DrawPillBadge(e.Graphics, pillRect, badgeText, fg, bg, borderCol, badgeFont, showDot:=True)
+        End Using
+    End Sub
+
+    Private Sub DgvHasil_PaintEmptyState(sender As Object, e As PaintEventArgs)
+        Dim dgv = DirectCast(sender, DataGridView)
+        If dgv.Rows.Count > 0 Then Return
+        Dim area As New Rectangle(0, dgv.ColumnHeadersHeight, dgv.Width, Math.Max(40, dgv.Height - dgv.ColumnHeadersHeight))
+        Using f As Font = ModTheme.GetUiFont(9.0F, FontStyle.Regular)
+            TextRenderer.DrawText(e.Graphics, "Belum ada hasil Evaluasi pada Periode EDOM terpilih.", f, area, ModTheme.ColorTextMuted, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
+        End Using
     End Sub
 
     Private Sub ResetHasilTampilan()
         dgvHasil.Rows.Clear()
-        For Each fill In New Panel() {pnlFillProfesional, pnlFillPedagogik, pnlFillKepribadian, pnlFillSosial}
-            fill.Width = 0
-        Next
-        For Each lblVal In New Label() {lblValProfesional, lblValPedagogik, lblValKepribadian, lblValSosial}
-            lblVal.Text = "0.00"
-        Next
+        If _meterProfesional IsNot Nothing Then _meterProfesional.SetScore(0.0)
+        If _meterPedagogik IsNot Nothing Then _meterPedagogik.SetScore(0.0)
+        If _meterKepribadian IsNot Nothing Then _meterKepribadian.SetScore(0.0)
+        If _meterSosial IsNot Nothing Then _meterSosial.SetScore(0.0)
+
         lblRataTotal.Text = "0.00"
-        lblSkalaTotal.Text = "/ 100"
+        _klasterLabel = "Belum Ada Data"
+        lblSkalaTotal.Text = "Menunggu hasil inferensi fuzzy Mamdani"
+        PosSuffix()
+        pnlRingkasanCard.Invalidate()
+        dgvHasil.Invalidate()
+    End Sub
+
+    Private Sub PosSuffix()
+        lblSkalaSuffix.Left = lblRataTotal.Right + 6
     End Sub
 
     Private Async Sub LoadSemesterAsync()
@@ -94,10 +193,10 @@ Public Class HalamanDosen
             If ex.StatusCode = 404 Then
                 needFallback = True
             Else
-                MessageBox.Show("Gagal memuat semester: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("Gagal memuat Periode EDOM: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End If
         Catch ex As Exception
-            MessageBox.Show("Gagal memuat semester: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal memuat Periode EDOM: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
 
         If needFallback Then
@@ -185,13 +284,13 @@ Public Class HalamanDosen
                         Dim rata As Double = Val(prop.Value)
                         Select Case kategori
                             Case "profesional"
-                                SetKompetensiScore(pnlTrackProfesional, pnlFillProfesional, lblValProfesional, rata)
+                                _meterProfesional.SetScore(rata)
                             Case "pedagogik"
-                                SetKompetensiScore(pnlTrackPedagogik, pnlFillPedagogik, lblValPedagogik, rata)
+                                _meterPedagogik.SetScore(rata)
                             Case "kepribadian"
-                                SetKompetensiScore(pnlTrackKepribadian, pnlFillKepribadian, lblValKepribadian, rata)
+                                _meterKepribadian.SetScore(rata)
                             Case "sosial"
-                                SetKompetensiScore(pnlTrackSosial, pnlFillSosial, lblValSosial, rata)
+                                _meterSosial.SetScore(rata)
                         End Select
                     Next
                 End If
@@ -199,8 +298,9 @@ Public Class HalamanDosen
                 Dim rataTotalToken = ringkasan("rata_total")
                 Dim rataTotal As Double = If(IsValidJsonToken(rataTotalToken), Val(rataTotalToken), 0.0)
                 lblRataTotal.Text = rataTotal.ToString("0.00")
+                PosSuffix()
 
-                ' Tampilkan hasil fuzzy (label, skor fuzzy, derajat tertinggi)
+                ' Tampilkan hasil fuzzy (Klaster Kinerja, skor fuzzy, derajat tertinggi)
                 Dim fuzzy = TryCast(ringkasan("fuzzy"), JObject)
                 If fuzzy IsNot Nothing Then
                     Dim labelToken = fuzzy("label")
@@ -216,18 +316,22 @@ Public Class HalamanDosen
                             If d > derajatMax Then derajatMax = d
                         Next
                     End If
-                    lblSkalaTotal.Text = $"{label} ({skorFuzzy.ToString("0.000")}, μ={derajatMax.ToString("0.000")})"
+                    _klasterLabel = label
+                    lblSkalaTotal.Text = $"Skor Fuzzy: {skorFuzzy.ToString("0.000")}  •  Derajat keanggotaan μ = {derajatMax.ToString("0.000")}"
                 Else
-                    lblSkalaTotal.Text = "/ 100"
+                    _klasterLabel = "Belum Ada Data"
+                    lblSkalaTotal.Text = "Belum ada klasifikasi fuzzy pada Periode EDOM ini."
                 End If
+                pnlRingkasanCard.Invalidate()
             End If
 
+            dgvHasil.Invalidate()
         Catch ex As ApiService.ApiException
             If ex.StatusCode <> 404 Then
-                MessageBox.Show("Gagal memuat hasil: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                MessageBox.Show("Gagal memuat hasil Evaluasi: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End If
         Catch ex As Exception
-            MessageBox.Show("Gagal memuat hasil: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal memuat hasil Evaluasi: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
 
@@ -235,20 +339,10 @@ Public Class HalamanDosen
         Return token IsNot Nothing AndAlso token.Type <> JTokenType.Null
     End Function
 
-    ''' <summary>
-    ''' Mengatur nilai skor kompetensi, ukuran bar meter datar, warna gradien kategori, dan label skor
-    ''' </summary>
-    Private Sub SetKompetensiScore(trackPanel As Panel, fillPanel As Panel, lblVal As Label, score As Double)
-        lblVal.Text = score.ToString("0.00")
-        Dim clampedScore As Double = Math.Max(0.0, Math.Min(100.0, score))
-        fillPanel.Width = CInt((clampedScore / 100.0) * trackPanel.Width)
-        fillPanel.BackColor = ModTheme.ColorPrimary ' Brand Teal Figma (#0C7D9E) seragam untuk semua bar
-    End Sub
-
     Private Sub btnKeluar_Click(sender As Object, e As EventArgs) Handles btnKeluar.Click
         Dim dialogResult As DialogResult = MessageBox.Show(
             "Apakah Anda yakin ingin keluar dari akun Dosen?",
-            "Konfirmasi Logout",
+            "Konfirmasi Keluar",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question)
 

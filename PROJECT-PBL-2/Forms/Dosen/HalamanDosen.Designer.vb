@@ -17,490 +17,426 @@ Partial Class HalamanDosen
     'Required by the Windows Form Designer
     Private components As System.ComponentModel.IContainer
 
-    'NOTE: The following procedure is required by the Windows Form Designer
-    'It can be modified using the Windows Form Designer.  
-    'Do not modify it using the code editor.
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
-        Dim DataGridViewCellStyle3 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle4 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Me.lblJudul = New System.Windows.Forms.Label()
-        Me.lblNamaDosen = New System.Windows.Forms.Label()
-        Me.lblSemester = New System.Windows.Forms.Label()
+        Me.pnlTopHeader = New System.Windows.Forms.Panel()
+        Me.btnKeluar = New System.Windows.Forms.Button()
         Me.cmbSemester = New System.Windows.Forms.ComboBox()
-        Me.grpMatkul = New System.Windows.Forms.GroupBox()
+        Me.lblSemester = New System.Windows.Forms.Label()
+        Me.lblNamaDosen = New System.Windows.Forms.Label()
+        Me.lblJudul = New System.Windows.Forms.Label()
+        Me.pnlBody = New System.Windows.Forms.Panel()
+        Me.tblWorkspace = New System.Windows.Forms.TableLayoutPanel()
+        Me.pnlMatkulCard = New System.Windows.Forms.Panel()
         Me.dgvHasil = New System.Windows.Forms.DataGridView()
         Me.colNo = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.colMatkul = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.colKelas = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.colResponden = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.colRata = New System.Windows.Forms.DataGridViewTextBoxColumn()
-        Me.grpKompetensi = New System.Windows.Forms.GroupBox()
-        Me.pnlTrackSosial = New System.Windows.Forms.Panel()
-        Me.pnlFillSosial = New System.Windows.Forms.Panel()
-        Me.lblValSosial = New System.Windows.Forms.Label()
-        Me.lblSosial = New System.Windows.Forms.Label()
-        Me.pnlTrackKepribadian = New System.Windows.Forms.Panel()
-        Me.pnlFillKepribadian = New System.Windows.Forms.Panel()
-        Me.lblValKepribadian = New System.Windows.Forms.Label()
-        Me.lblKepribadian = New System.Windows.Forms.Label()
-        Me.pnlTrackPedagogik = New System.Windows.Forms.Panel()
-        Me.pnlFillPedagogik = New System.Windows.Forms.Panel()
-        Me.lblValPedagogik = New System.Windows.Forms.Label()
-        Me.lblPedagogik = New System.Windows.Forms.Label()
-        Me.pnlTrackProfesional = New System.Windows.Forms.Panel()
-        Me.pnlFillProfesional = New System.Windows.Forms.Panel()
-        Me.lblValProfesional = New System.Windows.Forms.Label()
-        Me.lblProfesional = New System.Windows.Forms.Label()
-        Me.lblKetTotal = New System.Windows.Forms.Label()
-        Me.lblRataTotal = New System.Windows.Forms.Label()
+        Me.pnlMatkulHeader = New System.Windows.Forms.Panel()
+        Me.lblMatkulSub = New System.Windows.Forms.Label()
+        Me.lblMatkulTitle = New System.Windows.Forms.Label()
+        Me.pnlRightColumn = New System.Windows.Forms.Panel()
+        Me.pnlKompetensiCard = New System.Windows.Forms.Panel()
+        Me.pnlKompetensiList = New System.Windows.Forms.Panel()
+        Me.lblKompSub = New System.Windows.Forms.Label()
+        Me.lblKompTitle = New System.Windows.Forms.Label()
+        Me.pnlRightSpacer = New System.Windows.Forms.Panel()
+        Me.pnlRingkasanCard = New System.Windows.Forms.Panel()
         Me.lblSkalaTotal = New System.Windows.Forms.Label()
-        Me.btnKeluar = New System.Windows.Forms.Button()
-        Me.grpMatkul.SuspendLayout()
+        Me.lblSkalaSuffix = New System.Windows.Forms.Label()
+        Me.lblRataTotal = New System.Windows.Forms.Label()
+        Me.lblKetTotal = New System.Windows.Forms.Label()
+        Me.pnlTopHeader.SuspendLayout()
+        Me.pnlBody.SuspendLayout()
+        Me.tblWorkspace.SuspendLayout()
+        Me.pnlMatkulCard.SuspendLayout()
         CType(Me.dgvHasil, System.ComponentModel.ISupportInitialize).BeginInit()
-        Me.grpKompetensi.SuspendLayout()
+        Me.pnlMatkulHeader.SuspendLayout()
+        Me.pnlRightColumn.SuspendLayout()
+        Me.pnlKompetensiCard.SuspendLayout()
+        Me.pnlRingkasanCard.SuspendLayout()
         Me.SuspendLayout()
+        '
+        'pnlTopHeader
+        '
+        Me.pnlTopHeader.BackColor = System.Drawing.Color.White
+        Me.pnlTopHeader.Controls.Add(Me.btnKeluar)
+        Me.pnlTopHeader.Controls.Add(Me.cmbSemester)
+        Me.pnlTopHeader.Controls.Add(Me.lblSemester)
+        Me.pnlTopHeader.Controls.Add(Me.lblNamaDosen)
+        Me.pnlTopHeader.Controls.Add(Me.lblJudul)
+        Me.pnlTopHeader.Dock = System.Windows.Forms.DockStyle.Top
+        Me.pnlTopHeader.Location = New System.Drawing.Point(0, 0)
+        Me.pnlTopHeader.Name = "pnlTopHeader"
+        Me.pnlTopHeader.Size = New System.Drawing.Size(1220, 74)
+        Me.pnlTopHeader.TabIndex = 0
         '
         'lblJudul
         '
         Me.lblJudul.AutoSize = True
-        Me.lblJudul.Font = New System.Drawing.Font("Segoe UI", 14.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblJudul.Font = New System.Drawing.Font("Segoe UI", 14.0!, System.Drawing.FontStyle.Bold)
         Me.lblJudul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.lblJudul.Location = New System.Drawing.Point(30, 25)
-        Me.lblJudul.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.lblJudul.Location = New System.Drawing.Point(74, 14)
         Me.lblJudul.Name = "lblJudul"
-        Me.lblJudul.Size = New System.Drawing.Size(219, 29)
+        Me.lblJudul.Size = New System.Drawing.Size(198, 25)
         Me.lblJudul.TabIndex = 0
-        Me.lblJudul.Text = "Hasil EDOM Saya"
+        Me.lblJudul.Text = "Hasil Evaluasi Dosen"
         '
         'lblNamaDosen
         '
         Me.lblNamaDosen.AutoSize = True
-        Me.lblNamaDosen.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblNamaDosen.Font = New System.Drawing.Font("Segoe UI", 8.75!)
         Me.lblNamaDosen.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
-        Me.lblNamaDosen.Location = New System.Drawing.Point(32, 65)
-        Me.lblNamaDosen.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.lblNamaDosen.Location = New System.Drawing.Point(75, 42)
         Me.lblNamaDosen.Name = "lblNamaDosen"
-        Me.lblNamaDosen.Size = New System.Drawing.Size(273, 22)
+        Me.lblNamaDosen.Size = New System.Drawing.Size(102, 15)
         Me.lblNamaDosen.TabIndex = 1
         Me.lblNamaDosen.Text = "Dosen: -"
         '
         'lblSemester
         '
+        Me.lblSemester.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.lblSemester.AutoSize = True
-        Me.lblSemester.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblSemester.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-        Me.lblSemester.Location = New System.Drawing.Point(788, 31)
-        Me.lblSemester.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.lblSemester.Font = New System.Drawing.Font("Segoe UI Semibold", 8.75!, System.Drawing.FontStyle.Bold)
+        Me.lblSemester.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
+        Me.lblSemester.Location = New System.Drawing.Point(746, 29)
         Me.lblSemester.Name = "lblSemester"
-        Me.lblSemester.Size = New System.Drawing.Size(91, 22)
+        Me.lblSemester.Size = New System.Drawing.Size(88, 15)
         Me.lblSemester.TabIndex = 2
-        Me.lblSemester.Text = "Semester:"
+        Me.lblSemester.Text = "Periode EDOM:"
         '
         'cmbSemester
         '
+        Me.cmbSemester.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
         Me.cmbSemester.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cmbSemester.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cmbSemester.Font = New System.Drawing.Font("Segoe UI", 9.5!)
         Me.cmbSemester.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
         Me.cmbSemester.FormattingEnabled = True
-        Me.cmbSemester.Location = New System.Drawing.Point(892, 26)
-        Me.cmbSemester.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.cmbSemester.Location = New System.Drawing.Point(842, 24)
         Me.cmbSemester.Name = "cmbSemester"
-        Me.cmbSemester.Size = New System.Drawing.Size(388, 30)
+        Me.cmbSemester.Size = New System.Drawing.Size(230, 25)
         Me.cmbSemester.TabIndex = 3
         '
-        'grpMatkul
+        'btnKeluar
         '
-        Me.grpMatkul.BackColor = System.Drawing.Color.White
-        Me.grpMatkul.Controls.Add(Me.dgvHasil)
-        Me.grpMatkul.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.grpMatkul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.grpMatkul.Location = New System.Drawing.Point(36, 115)
-        Me.grpMatkul.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.grpMatkul.Name = "grpMatkul"
-        Me.grpMatkul.Padding = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.grpMatkul.Size = New System.Drawing.Size(728, 492)
-        Me.grpMatkul.TabIndex = 4
-        Me.grpMatkul.TabStop = False
-        Me.grpMatkul.Text = "Hasil per mata kuliah"
+        Me.btnKeluar.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.btnKeluar.Cursor = System.Windows.Forms.Cursors.Hand
+        Me.btnKeluar.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
+        Me.btnKeluar.Location = New System.Drawing.Point(1088, 19)
+        Me.btnKeluar.Name = "btnKeluar"
+        Me.btnKeluar.Size = New System.Drawing.Size(108, 36)
+        Me.btnKeluar.TabIndex = 4
+        Me.btnKeluar.Text = "Keluar"
+        '
+        'pnlBody
+        '
+        Me.pnlBody.BackColor = System.Drawing.Color.FromArgb(CType(CType(243, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
+        Me.pnlBody.Controls.Add(Me.tblWorkspace)
+        Me.pnlBody.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.pnlBody.Location = New System.Drawing.Point(0, 74)
+        Me.pnlBody.Name = "pnlBody"
+        Me.pnlBody.Padding = New System.Windows.Forms.Padding(24, 20, 24, 20)
+        Me.pnlBody.Size = New System.Drawing.Size(1220, 646)
+        Me.pnlBody.TabIndex = 1
+        '
+        'tblWorkspace
+        '
+        Me.tblWorkspace.ColumnCount = 2
+        Me.tblWorkspace.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 58.0!))
+        Me.tblWorkspace.ColumnStyles.Add(New System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 42.0!))
+        Me.tblWorkspace.Controls.Add(Me.pnlMatkulCard, 0, 0)
+        Me.tblWorkspace.Controls.Add(Me.pnlRightColumn, 1, 0)
+        Me.tblWorkspace.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.tblWorkspace.Location = New System.Drawing.Point(24, 20)
+        Me.tblWorkspace.Name = "tblWorkspace"
+        Me.tblWorkspace.RowCount = 1
+        Me.tblWorkspace.RowStyles.Add(New System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100.0!))
+        Me.tblWorkspace.Size = New System.Drawing.Size(1172, 606)
+        Me.tblWorkspace.TabIndex = 0
+        '
+        'pnlMatkulCard
+        '
+        Me.pnlMatkulCard.BackColor = System.Drawing.Color.White
+        Me.pnlMatkulCard.Controls.Add(Me.dgvHasil)
+        Me.pnlMatkulCard.Controls.Add(Me.pnlMatkulHeader)
+        Me.pnlMatkulCard.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.pnlMatkulCard.Location = New System.Drawing.Point(0, 0)
+        Me.pnlMatkulCard.Margin = New System.Windows.Forms.Padding(0, 0, 16, 0)
+        Me.pnlMatkulCard.Name = "pnlMatkulCard"
+        Me.pnlMatkulCard.Padding = New System.Windows.Forms.Padding(18, 16, 18, 16)
+        Me.pnlMatkulCard.Size = New System.Drawing.Size(663, 606)
+        Me.pnlMatkulCard.TabIndex = 0
+        '
+        'pnlMatkulHeader
+        '
+        Me.pnlMatkulHeader.Controls.Add(Me.lblMatkulSub)
+        Me.pnlMatkulHeader.Controls.Add(Me.lblMatkulTitle)
+        Me.pnlMatkulHeader.Dock = System.Windows.Forms.DockStyle.Top
+        Me.pnlMatkulHeader.Location = New System.Drawing.Point(18, 16)
+        Me.pnlMatkulHeader.Name = "pnlMatkulHeader"
+        Me.pnlMatkulHeader.Size = New System.Drawing.Size(627, 50)
+        Me.pnlMatkulHeader.TabIndex = 0
+        '
+        'lblMatkulTitle
+        '
+        Me.lblMatkulTitle.AutoSize = True
+        Me.lblMatkulTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 11.0!, System.Drawing.FontStyle.Bold)
+        Me.lblMatkulTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
+        Me.lblMatkulTitle.Location = New System.Drawing.Point(0, 2)
+        Me.lblMatkulTitle.Name = "lblMatkulTitle"
+        Me.lblMatkulTitle.Size = New System.Drawing.Size(218, 20)
+        Me.lblMatkulTitle.TabIndex = 0
+        Me.lblMatkulTitle.Text = "Hasil Evaluasi per Mata Kuliah"
+        '
+        'lblMatkulSub
+        '
+        Me.lblMatkulSub.AutoSize = True
+        Me.lblMatkulSub.Font = New System.Drawing.Font("Segoe UI", 8.25!)
+        Me.lblMatkulSub.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
+        Me.lblMatkulSub.Location = New System.Drawing.Point(1, 24)
+        Me.lblMatkulSub.Name = "lblMatkulSub"
+        Me.lblMatkulSub.Size = New System.Drawing.Size(266, 14)
+        Me.lblMatkulSub.TabIndex = 1
+        Me.lblMatkulSub.Text = "Rincian partisipasi Mahasiswa dan rata-rata nilai per Kelas."
         '
         'dgvHasil
         '
         Me.dgvHasil.AllowUserToAddRows = False
         Me.dgvHasil.AllowUserToDeleteRows = False
         Me.dgvHasil.AllowUserToResizeRows = False
+        Me.dgvHasil.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill
         Me.dgvHasil.BackgroundColor = System.Drawing.Color.White
         Me.dgvHasil.BorderStyle = System.Windows.Forms.BorderStyle.None
-        Me.dgvHasil.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
+        Me.dgvHasil.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing
         Me.dgvHasil.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.colNo, Me.colMatkul, Me.colKelas, Me.colResponden, Me.colRata})
-        Me.dgvHasil.Location = New System.Drawing.Point(18, 38)
-        Me.dgvHasil.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
+        Me.dgvHasil.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.dgvHasil.Location = New System.Drawing.Point(18, 66)
         Me.dgvHasil.MultiSelect = False
         Me.dgvHasil.Name = "dgvHasil"
         Me.dgvHasil.ReadOnly = True
         Me.dgvHasil.RowHeadersVisible = False
-        Me.dgvHasil.RowHeadersWidth = 62
-        Me.dgvHasil.RowTemplate.Height = 24
         Me.dgvHasil.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
-        Me.dgvHasil.Size = New System.Drawing.Size(690, 431)
-        Me.dgvHasil.TabIndex = 0
+        Me.dgvHasil.Size = New System.Drawing.Size(627, 524)
+        Me.dgvHasil.TabIndex = 1
         '
         'colNo
         '
-        DataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
-        Me.colNo.DefaultCellStyle = DataGridViewCellStyle3
+        Me.colNo.FillWeight = 24.0!
         Me.colNo.HeaderText = "No"
-        Me.colNo.MinimumWidth = 8
         Me.colNo.Name = "colNo"
         Me.colNo.ReadOnly = True
-        Me.colNo.Width = 38
         '
         'colMatkul
         '
-        Me.colMatkul.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill
-        Me.colMatkul.HeaderText = "Mata kuliah"
-        Me.colMatkul.MinimumWidth = 8
+        Me.colMatkul.FillWeight = 135.0!
+        Me.colMatkul.HeaderText = "Mata Kuliah"
         Me.colMatkul.Name = "colMatkul"
         Me.colMatkul.ReadOnly = True
         '
         'colKelas
         '
-        DataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
-        Me.colKelas.DefaultCellStyle = DataGridViewCellStyle4
+        Me.colKelas.FillWeight = 52.0!
         Me.colKelas.HeaderText = "Kelas"
-        Me.colKelas.MinimumWidth = 8
         Me.colKelas.Name = "colKelas"
         Me.colKelas.ReadOnly = True
-        Me.colKelas.Width = 65
         '
         'colResponden
         '
-        Me.colResponden.HeaderText = "Responden"
-        Me.colResponden.MinimumWidth = 8
+        Me.colResponden.FillWeight = 62.0!
+        Me.colResponden.HeaderText = "Partisipasi"
         Me.colResponden.Name = "colResponden"
         Me.colResponden.ReadOnly = True
-        Me.colResponden.Width = 85
         '
         'colRata
         '
+        Me.colRata.FillWeight = 56.0!
         Me.colRata.HeaderText = "Rata-rata"
-        Me.colRata.MinimumWidth = 8
         Me.colRata.Name = "colRata"
         Me.colRata.ReadOnly = True
-        Me.colRata.Width = 72
         '
-        'grpKompetensi
+        'pnlRightColumn
         '
-        Me.grpKompetensi.BackColor = System.Drawing.Color.White
-        Me.grpKompetensi.Controls.Add(Me.pnlTrackSosial)
-        Me.grpKompetensi.Controls.Add(Me.lblValSosial)
-        Me.grpKompetensi.Controls.Add(Me.lblSosial)
-        Me.grpKompetensi.Controls.Add(Me.pnlTrackKepribadian)
-        Me.grpKompetensi.Controls.Add(Me.lblValKepribadian)
-        Me.grpKompetensi.Controls.Add(Me.lblKepribadian)
-        Me.grpKompetensi.Controls.Add(Me.pnlTrackPedagogik)
-        Me.grpKompetensi.Controls.Add(Me.lblValPedagogik)
-        Me.grpKompetensi.Controls.Add(Me.lblPedagogik)
-        Me.grpKompetensi.Controls.Add(Me.pnlTrackProfesional)
-        Me.grpKompetensi.Controls.Add(Me.lblValProfesional)
-        Me.grpKompetensi.Controls.Add(Me.lblProfesional)
-        Me.grpKompetensi.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.grpKompetensi.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.grpKompetensi.Location = New System.Drawing.Point(788, 115)
-        Me.grpKompetensi.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.grpKompetensi.Name = "grpKompetensi"
-        Me.grpKompetensi.Padding = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.grpKompetensi.Size = New System.Drawing.Size(495, 492)
-        Me.grpKompetensi.TabIndex = 5
-        Me.grpKompetensi.TabStop = False
-        Me.grpKompetensi.Text = "Rata-rata per kompetensi"
+        Me.pnlRightColumn.BackColor = System.Drawing.Color.FromArgb(CType(CType(243, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
+        Me.pnlRightColumn.Controls.Add(Me.pnlKompetensiCard)
+        Me.pnlRightColumn.Controls.Add(Me.pnlRightSpacer)
+        Me.pnlRightColumn.Controls.Add(Me.pnlRingkasanCard)
+        Me.pnlRightColumn.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.pnlRightColumn.Location = New System.Drawing.Point(679, 0)
+        Me.pnlRightColumn.Margin = New System.Windows.Forms.Padding(0)
+        Me.pnlRightColumn.Name = "pnlRightColumn"
+        Me.pnlRightColumn.Size = New System.Drawing.Size(493, 606)
+        Me.pnlRightColumn.TabIndex = 1
         '
+        'pnlRingkasanCard
         '
-        'pnlTrackSosial
-        '
-        Me.pnlTrackSosial.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
-        Me.pnlTrackSosial.Controls.Add(Me.pnlFillSosial)
-        Me.pnlTrackSosial.Location = New System.Drawing.Point(26, 381)
-        Me.pnlTrackSosial.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pnlTrackSosial.Name = "pnlTrackSosial"
-        Me.pnlTrackSosial.Size = New System.Drawing.Size(444, 16)
-        Me.pnlTrackSosial.TabIndex = 11
-        '
-        'pnlFillSosial
-        '
-        Me.pnlFillSosial.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
-        Me.pnlFillSosial.Location = New System.Drawing.Point(0, 0)
-        Me.pnlFillSosial.Margin = New System.Windows.Forms.Padding(0)
-        Me.pnlFillSosial.Name = "pnlFillSosial"
-        Me.pnlFillSosial.Size = New System.Drawing.Size(0, 16)
-        Me.pnlFillSosial.TabIndex = 0
-        'lblValSosial
-        '
-        Me.lblValSosial.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValSosial.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.lblValSosial.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblValSosial.Name = "lblValSosial"
-        Me.lblValSosial.Location = New System.Drawing.Point(340, 345)
-        Me.lblValSosial.Size = New System.Drawing.Size(130, 26)
-        Me.lblValSosial.TabIndex = 10
-        Me.lblValSosial.Text = "0.00"
-        Me.lblValSosial.TextAlign = System.Drawing.ContentAlignment.MiddleRight
-        '
-        'lblSosial
-        '
-        Me.lblSosial.AutoSize = True
-        Me.lblSosial.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblSosial.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-        Me.lblSosial.Location = New System.Drawing.Point(21, 345)
-        Me.lblSosial.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblSosial.Name = "lblSosial"
-        Me.lblSosial.Size = New System.Drawing.Size(59, 22)
-        Me.lblSosial.TabIndex = 9
-        Me.lblSosial.Text = "Sosial"
-        '
-        '
-        'pnlTrackKepribadian
-        '
-        Me.pnlTrackKepribadian.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
-        Me.pnlTrackKepribadian.Controls.Add(Me.pnlFillKepribadian)
-        Me.pnlTrackKepribadian.Location = New System.Drawing.Point(26, 289)
-        Me.pnlTrackKepribadian.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pnlTrackKepribadian.Name = "pnlTrackKepribadian"
-        Me.pnlTrackKepribadian.Size = New System.Drawing.Size(444, 16)
-        Me.pnlTrackKepribadian.TabIndex = 8
-        '
-        'pnlFillKepribadian
-        '
-        Me.pnlFillKepribadian.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
-        Me.pnlFillKepribadian.Location = New System.Drawing.Point(0, 0)
-        Me.pnlFillKepribadian.Margin = New System.Windows.Forms.Padding(0)
-        Me.pnlFillKepribadian.Name = "pnlFillKepribadian"
-        Me.pnlFillKepribadian.Size = New System.Drawing.Size(0, 16)
-        Me.pnlFillKepribadian.TabIndex = 0
-        'lblValKepribadian
-        '
-        Me.lblValKepribadian.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValKepribadian.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.lblValKepribadian.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblValKepribadian.Name = "lblValKepribadian"
-        Me.lblValKepribadian.Location = New System.Drawing.Point(340, 252)
-        Me.lblValKepribadian.Size = New System.Drawing.Size(130, 26)
-        Me.lblValKepribadian.TabIndex = 7
-        Me.lblValKepribadian.Text = "0.00"
-        Me.lblValKepribadian.TextAlign = System.Drawing.ContentAlignment.MiddleRight
-        '
-        'lblKepribadian
-        '
-        Me.lblKepribadian.AutoSize = True
-        Me.lblKepribadian.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblKepribadian.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-        Me.lblKepribadian.Location = New System.Drawing.Point(21, 252)
-        Me.lblKepribadian.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblKepribadian.Name = "lblKepribadian"
-        Me.lblKepribadian.Size = New System.Drawing.Size(106, 22)
-        Me.lblKepribadian.TabIndex = 6
-        Me.lblKepribadian.Text = "Kepribadian"
-        '
-        '
-        'pnlTrackPedagogik
-        '
-        Me.pnlTrackPedagogik.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
-        Me.pnlTrackPedagogik.Controls.Add(Me.pnlFillPedagogik)
-        Me.pnlTrackPedagogik.Location = New System.Drawing.Point(26, 196)
-        Me.pnlTrackPedagogik.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pnlTrackPedagogik.Name = "pnlTrackPedagogik"
-        Me.pnlTrackPedagogik.Size = New System.Drawing.Size(444, 16)
-        Me.pnlTrackPedagogik.TabIndex = 5
-        '
-        'pnlFillPedagogik
-        '
-        Me.pnlFillPedagogik.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
-        Me.pnlFillPedagogik.Location = New System.Drawing.Point(0, 0)
-        Me.pnlFillPedagogik.Margin = New System.Windows.Forms.Padding(0)
-        Me.pnlFillPedagogik.Name = "pnlFillPedagogik"
-        Me.pnlFillPedagogik.Size = New System.Drawing.Size(0, 16)
-        Me.pnlFillPedagogik.TabIndex = 0
-        'lblValPedagogik
-        '
-        Me.lblValPedagogik.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValPedagogik.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.lblValPedagogik.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblValPedagogik.Name = "lblValPedagogik"
-        Me.lblValPedagogik.Location = New System.Drawing.Point(340, 160)
-        Me.lblValPedagogik.Size = New System.Drawing.Size(130, 26)
-        Me.lblValPedagogik.TabIndex = 4
-        Me.lblValPedagogik.Text = "0.00"
-        Me.lblValPedagogik.TextAlign = System.Drawing.ContentAlignment.MiddleRight
-        '
-        'lblPedagogik
-        '
-        Me.lblPedagogik.AutoSize = True
-        Me.lblPedagogik.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblPedagogik.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-        Me.lblPedagogik.Location = New System.Drawing.Point(21, 160)
-        Me.lblPedagogik.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblPedagogik.Name = "lblPedagogik"
-        Me.lblPedagogik.Size = New System.Drawing.Size(95, 22)
-        Me.lblPedagogik.TabIndex = 3
-        Me.lblPedagogik.Text = "Pedagogik"
-        '
-        '
-        'pnlTrackProfesional
-        '
-        Me.pnlTrackProfesional.BackColor = System.Drawing.Color.FromArgb(232, 236, 242)
-        Me.pnlTrackProfesional.Controls.Add(Me.pnlFillProfesional)
-        Me.pnlTrackProfesional.Location = New System.Drawing.Point(26, 104)
-        Me.pnlTrackProfesional.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.pnlTrackProfesional.Name = "pnlTrackProfesional"
-        Me.pnlTrackProfesional.Size = New System.Drawing.Size(444, 16)
-        Me.pnlTrackProfesional.TabIndex = 2
-        '
-        'pnlFillProfesional
-        '
-        Me.pnlFillProfesional.BackColor = System.Drawing.Color.FromArgb(12, 125, 158)
-        Me.pnlFillProfesional.Location = New System.Drawing.Point(0, 0)
-        Me.pnlFillProfesional.Margin = New System.Windows.Forms.Padding(0)
-        Me.pnlFillProfesional.Name = "pnlFillProfesional"
-        Me.pnlFillProfesional.Size = New System.Drawing.Size(0, 16)
-        Me.pnlFillProfesional.TabIndex = 0
-        'lblValProfesional
-        '
-        Me.lblValProfesional.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblValProfesional.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.lblValProfesional.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblValProfesional.Name = "lblValProfesional"
-        Me.lblValProfesional.Location = New System.Drawing.Point(340, 68)
-        Me.lblValProfesional.Size = New System.Drawing.Size(130, 26)
-        Me.lblValProfesional.TabIndex = 1
-        Me.lblValProfesional.Text = "0.00"
-        Me.lblValProfesional.TextAlign = System.Drawing.ContentAlignment.MiddleRight
-        '
-        'lblProfesional
-        '
-        Me.lblProfesional.AutoSize = True
-        Me.lblProfesional.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblProfesional.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-        Me.lblProfesional.Location = New System.Drawing.Point(21, 68)
-        Me.lblProfesional.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
-        Me.lblProfesional.Name = "lblProfesional"
-        Me.lblProfesional.Size = New System.Drawing.Size(100, 22)
-        Me.lblProfesional.TabIndex = 0
-        Me.lblProfesional.Text = "Profesional"
+        Me.pnlRingkasanCard.BackColor = System.Drawing.Color.White
+        Me.pnlRingkasanCard.Controls.Add(Me.lblSkalaTotal)
+        Me.pnlRingkasanCard.Controls.Add(Me.lblSkalaSuffix)
+        Me.pnlRingkasanCard.Controls.Add(Me.lblRataTotal)
+        Me.pnlRingkasanCard.Controls.Add(Me.lblKetTotal)
+        Me.pnlRingkasanCard.Dock = System.Windows.Forms.DockStyle.Top
+        Me.pnlRingkasanCard.Location = New System.Drawing.Point(0, 0)
+        Me.pnlRingkasanCard.Name = "pnlRingkasanCard"
+        Me.pnlRingkasanCard.Padding = New System.Windows.Forms.Padding(20, 18, 20, 18)
+        Me.pnlRingkasanCard.Size = New System.Drawing.Size(493, 158)
+        Me.pnlRingkasanCard.TabIndex = 0
         '
         'lblKetTotal
         '
         Me.lblKetTotal.AutoSize = True
-        Me.lblKetTotal.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.lblKetTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(52, Byte), Integer), CType(CType(68, Byte), Integer), CType(CType(92, Byte), Integer))
-        Me.lblKetTotal.Location = New System.Drawing.Point(33, 646)
-        Me.lblKetTotal.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.lblKetTotal.Font = New System.Drawing.Font("Segoe UI Semibold", 10.5!, System.Drawing.FontStyle.Bold)
+        Me.lblKetTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
+        Me.lblKetTotal.Location = New System.Drawing.Point(20, 18)
         Me.lblKetTotal.Name = "lblKetTotal"
-        Me.lblKetTotal.Size = New System.Drawing.Size(193, 22)
-        Me.lblKetTotal.TabIndex = 6
-        Me.lblKetTotal.Text = "Rata-rata keseluruhan:"
+        Me.lblKetTotal.Size = New System.Drawing.Size(184, 19)
+        Me.lblKetTotal.TabIndex = 0
+        Me.lblKetTotal.Text = "Ringkasan Klaster Kinerja"
         '
         'lblRataTotal
         '
         Me.lblRataTotal.AutoSize = True
-        Me.lblRataTotal.Font = New System.Drawing.Font("Segoe UI", 14.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblRataTotal.Font = New System.Drawing.Font("Segoe UI", 26.0!, System.Drawing.FontStyle.Bold)
         Me.lblRataTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
-        Me.lblRataTotal.Location = New System.Drawing.Point(232, 637)
-        Me.lblRataTotal.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.lblRataTotal.Location = New System.Drawing.Point(18, 48)
         Me.lblRataTotal.Name = "lblRataTotal"
-        Me.lblRataTotal.Size = New System.Drawing.Size(74, 32)
-        Me.lblRataTotal.TabIndex = 7
+        Me.lblRataTotal.Size = New System.Drawing.Size(96, 48)
+        Me.lblRataTotal.TabIndex = 1
         Me.lblRataTotal.Text = "0.00"
+        '
+        'lblSkalaSuffix
+        '
+        Me.lblSkalaSuffix.AutoSize = True
+        Me.lblSkalaSuffix.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular)
+        Me.lblSkalaSuffix.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
+        Me.lblSkalaSuffix.Location = New System.Drawing.Point(132, 66)
+        Me.lblSkalaSuffix.Name = "lblSkalaSuffix"
+        Me.lblSkalaSuffix.Size = New System.Drawing.Size(42, 19)
+        Me.lblSkalaSuffix.TabIndex = 2
+        Me.lblSkalaSuffix.Text = "/ 100"
         '
         'lblSkalaTotal
         '
         Me.lblSkalaTotal.AutoSize = True
-        Me.lblSkalaTotal.Font = New System.Drawing.Font("Segoe UI", 9.5!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.lblSkalaTotal.Font = New System.Drawing.Font("Segoe UI", 8.5!)
         Me.lblSkalaTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
-        Me.lblSkalaTotal.Location = New System.Drawing.Point(312, 646)
-        Me.lblSkalaTotal.Margin = New System.Windows.Forms.Padding(4, 0, 4, 0)
+        Me.lblSkalaTotal.Location = New System.Drawing.Point(20, 114)
         Me.lblSkalaTotal.Name = "lblSkalaTotal"
-        Me.lblSkalaTotal.Size = New System.Drawing.Size(55, 22)
-        Me.lblSkalaTotal.TabIndex = 8
-        Me.lblSkalaTotal.Text = "/ 3.00"
+        Me.lblSkalaTotal.Size = New System.Drawing.Size(218, 15)
+        Me.lblSkalaTotal.TabIndex = 3
+        Me.lblSkalaTotal.Text = "Menunggu hasil inferensi fuzzy Mamdani"
         '
-        'btnKeluar
+        'pnlRightSpacer
         '
-        Me.btnKeluar.BackColor = System.Drawing.Color.FromArgb(CType(CType(229, Byte), Integer), CType(CType(62, Byte), Integer), CType(CType(62, Byte), Integer))
-        Me.btnKeluar.Cursor = System.Windows.Forms.Cursors.Hand
-        Me.btnKeluar.FlatAppearance.BorderSize = 0
-        Me.btnKeluar.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.btnKeluar.Font = New System.Drawing.Font("Segoe UI Semibold", 9.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.btnKeluar.ForeColor = System.Drawing.Color.White
-        Me.btnKeluar.Location = New System.Drawing.Point(1132, 634)
-        Me.btnKeluar.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.btnKeluar.Name = "btnKeluar"
-        Me.btnKeluar.Size = New System.Drawing.Size(150, 49)
-        Me.btnKeluar.TabIndex = 9
-        Me.btnKeluar.Text = "Keluar"
-        Me.btnKeluar.UseVisualStyleBackColor = False
+        Me.pnlRightSpacer.BackColor = System.Drawing.Color.FromArgb(CType(CType(243, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
+        Me.pnlRightSpacer.Dock = System.Windows.Forms.DockStyle.Top
+        Me.pnlRightSpacer.Location = New System.Drawing.Point(0, 158)
+        Me.pnlRightSpacer.Name = "pnlRightSpacer"
+        Me.pnlRightSpacer.Size = New System.Drawing.Size(493, 16)
+        Me.pnlRightSpacer.TabIndex = 1
+        '
+        'pnlKompetensiCard
+        '
+        Me.pnlKompetensiCard.BackColor = System.Drawing.Color.White
+        Me.pnlKompetensiCard.Controls.Add(Me.pnlKompetensiList)
+        Me.pnlKompetensiCard.Controls.Add(Me.lblKompSub)
+        Me.pnlKompetensiCard.Controls.Add(Me.lblKompTitle)
+        Me.pnlKompetensiCard.Dock = System.Windows.Forms.DockStyle.Fill
+        Me.pnlKompetensiCard.Location = New System.Drawing.Point(0, 174)
+        Me.pnlKompetensiCard.Name = "pnlKompetensiCard"
+        Me.pnlKompetensiCard.Padding = New System.Windows.Forms.Padding(20, 18, 20, 18)
+        Me.pnlKompetensiCard.Size = New System.Drawing.Size(493, 432)
+        Me.pnlKompetensiCard.TabIndex = 2
+        '
+        'lblKompTitle
+        '
+        Me.lblKompTitle.AutoSize = True
+        Me.lblKompTitle.Font = New System.Drawing.Font("Segoe UI Semibold", 11.0!, System.Drawing.FontStyle.Bold)
+        Me.lblKompTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
+        Me.lblKompTitle.Location = New System.Drawing.Point(20, 18)
+        Me.lblKompTitle.Name = "lblKompTitle"
+        Me.lblKompTitle.Size = New System.Drawing.Size(185, 20)
+        Me.lblKompTitle.TabIndex = 0
+        Me.lblKompTitle.Text = "Rata-rata per Kompetensi"
+        '
+        'lblKompSub
+        '
+        Me.lblKompSub.AutoSize = True
+        Me.lblKompSub.Font = New System.Drawing.Font("Segoe UI", 8.25!)
+        Me.lblKompSub.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
+        Me.lblKompSub.Location = New System.Drawing.Point(21, 40)
+        Me.lblKompSub.Name = "lblKompSub"
+        Me.lblKompSub.Size = New System.Drawing.Size(268, 14)
+        Me.lblKompSub.TabIndex = 1
+        Me.lblKompSub.Text = "Skor empat Kompetensi utama pada skala 0–100."
+        '
+        'pnlKompetensiList
+        '
+        Me.pnlKompetensiList.Anchor = CType((((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Bottom) Or System.Windows.Forms.AnchorStyles.Left) Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.pnlKompetensiList.BackColor = System.Drawing.Color.White
+        Me.pnlKompetensiList.Location = New System.Drawing.Point(20, 72)
+        Me.pnlKompetensiList.Name = "pnlKompetensiList"
+        Me.pnlKompetensiList.Size = New System.Drawing.Size(453, 336)
+        Me.pnlKompetensiList.TabIndex = 2
         '
         'HalamanDosen
         '
-        Me.AutoScaleDimensions = New System.Drawing.SizeF(9.0!, 20.0!)
+        Me.AutoScaleDimensions = New System.Drawing.SizeF(7.0!, 15.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(245, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
-        Me.ClientSize = New System.Drawing.Size(1326, 725)
-        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Controls.Add(Me.btnKeluar)
-        Me.Controls.Add(Me.lblSkalaTotal)
-        Me.Controls.Add(Me.lblRataTotal)
-        Me.Controls.Add(Me.lblKetTotal)
-        Me.Controls.Add(Me.grpKompetensi)
-        Me.Controls.Add(Me.grpMatkul)
-        Me.Controls.Add(Me.cmbSemester)
-        Me.Controls.Add(Me.lblSemester)
-        Me.Controls.Add(Me.lblNamaDosen)
-        Me.Controls.Add(Me.lblJudul)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle
-        Me.Margin = New System.Windows.Forms.Padding(4, 5, 4, 5)
-        Me.MaximizeBox = False
+        Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(243, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
+        Me.ClientSize = New System.Drawing.Size(1220, 720)
+        Me.Controls.Add(Me.pnlBody)
+        Me.Controls.Add(Me.pnlTopHeader)
+        Me.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.MinimumSize = New System.Drawing.Size(1024, 640)
         Me.Name = "HalamanDosen"
         Me.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen
-        Me.Text = "HalamanDosen — EDOM Politeknik"
-        Me.grpMatkul.ResumeLayout(False)
+        Me.Text = "Portal Dosen — Evaluasi Dosen Oleh Mahasiswa (EDOM)"
+        Me.pnlTopHeader.ResumeLayout(False)
+        Me.pnlTopHeader.PerformLayout()
+        Me.pnlBody.ResumeLayout(False)
+        Me.tblWorkspace.ResumeLayout(False)
+        Me.pnlMatkulCard.ResumeLayout(False)
         CType(Me.dgvHasil, System.ComponentModel.ISupportInitialize).EndInit()
-        Me.grpKompetensi.ResumeLayout(False)
-        Me.grpKompetensi.PerformLayout()
+        Me.pnlMatkulHeader.ResumeLayout(False)
+        Me.pnlMatkulHeader.PerformLayout()
+        Me.pnlRightColumn.ResumeLayout(False)
+        Me.pnlKompetensiCard.ResumeLayout(False)
+        Me.pnlKompetensiCard.PerformLayout()
+        Me.pnlRingkasanCard.ResumeLayout(False)
+        Me.pnlRingkasanCard.PerformLayout()
         Me.ResumeLayout(False)
-        Me.PerformLayout()
 
     End Sub
 
+    Friend WithEvents pnlTopHeader As Panel
     Friend WithEvents lblJudul As Label
     Friend WithEvents lblNamaDosen As Label
     Friend WithEvents lblSemester As Label
     Friend WithEvents cmbSemester As ComboBox
-    Friend WithEvents grpMatkul As GroupBox
-    Friend WithEvents dgvHasil As DataGridView
-    Friend WithEvents grpKompetensi As GroupBox
-    Friend WithEvents lblProfesional As Label
-    Friend WithEvents lblValProfesional As Label
-    Friend WithEvents pnlTrackProfesional As Panel
-    Friend WithEvents pnlFillProfesional As Panel
-    Friend WithEvents lblPedagogik As Label
-    Friend WithEvents lblValPedagogik As Label
-    Friend WithEvents pnlTrackPedagogik As Panel
-    Friend WithEvents pnlFillPedagogik As Panel
-    Friend WithEvents lblKepribadian As Label
-    Friend WithEvents lblValKepribadian As Label
-    Friend WithEvents pnlTrackKepribadian As Panel
-    Friend WithEvents pnlFillKepribadian As Panel
-    Friend WithEvents lblSosial As Label
-    Friend WithEvents lblValSosial As Label
-    Friend WithEvents pnlTrackSosial As Panel
-    Friend WithEvents pnlFillSosial As Panel
-    Friend WithEvents lblKetTotal As Label
-    Friend WithEvents lblRataTotal As Label
-    Friend WithEvents lblSkalaTotal As Label
     Friend WithEvents btnKeluar As Button
+    Friend WithEvents pnlBody As Panel
+    Friend WithEvents tblWorkspace As TableLayoutPanel
+    Friend WithEvents pnlMatkulCard As Panel
+    Friend WithEvents pnlMatkulHeader As Panel
+    Friend WithEvents lblMatkulTitle As Label
+    Friend WithEvents lblMatkulSub As Label
+    Friend WithEvents dgvHasil As DataGridView
     Friend WithEvents colNo As DataGridViewTextBoxColumn
     Friend WithEvents colMatkul As DataGridViewTextBoxColumn
     Friend WithEvents colKelas As DataGridViewTextBoxColumn
     Friend WithEvents colResponden As DataGridViewTextBoxColumn
     Friend WithEvents colRata As DataGridViewTextBoxColumn
+    Friend WithEvents pnlRightColumn As Panel
+    Friend WithEvents pnlRingkasanCard As Panel
+    Friend WithEvents lblKetTotal As Label
+    Friend WithEvents lblRataTotal As Label
+    Friend WithEvents lblSkalaSuffix As Label
+    Friend WithEvents lblSkalaTotal As Label
+    Friend WithEvents pnlRightSpacer As Panel
+    Friend WithEvents pnlKompetensiCard As Panel
+    Friend WithEvents lblKompTitle As Label
+    Friend WithEvents lblKompSub As Label
+    Friend WithEvents pnlKompetensiList As Panel
 End Class

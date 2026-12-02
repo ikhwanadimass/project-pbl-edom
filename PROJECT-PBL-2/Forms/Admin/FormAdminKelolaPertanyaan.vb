@@ -1,3 +1,5 @@
+Imports System.Drawing
+Imports System.Windows.Forms
 Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Modules
 
@@ -32,7 +34,7 @@ Public Class FormAdminKelolaPertanyaan
     Private Function EnsureAdminAccess() As Boolean
         If Not String.Equals(ModSession.Role, "admin", StringComparison.OrdinalIgnoreCase) Then
             MessageBox.Show(
-                "Akses ditolak. Hanya akun Admin yang dapat mengelola pertanyaan EDOM.",
+                "Akses ditolak. Hanya akun Admin yang dapat mengelola Pertanyaan Kuesioner.",
                 "Akses Ditolak",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning)
@@ -47,7 +49,7 @@ Public Class FormAdminKelolaPertanyaan
             Return
         End If
 
-        TerapkanTemaFigma()
+        TerapkanTemaModern()
         InisialisasiKompetensi()
         ApiService.SetApiKey(AdminApiKey)
         Await LoadActiveKuesionerAsync()
@@ -57,16 +59,19 @@ Public Class FormAdminKelolaPertanyaan
         ApiService.SetApiKey(Nothing)
     End Sub
 
-    Private Sub TerapkanTemaFigma()
+    Private Sub TerapkanTemaModern()
+        ModTheme.EnableDoubleBuffering(Me)
         Me.BackColor = ModTheme.ColorContentBg
         panelSpacer.BackColor = ModTheme.ColorContentBg
 
         panelInputCard.BackColor = ModTheme.ColorCardBg
         panelTabelCard.BackColor = ModTheme.ColorCardBg
-        ModTheme.AttachCardBorder(panelInputCard, ModTheme.ColorBorder)
-        ModTheme.AttachCardBorder(panelTabelCard, ModTheme.ColorBorder)
+        ModTheme.AttachCardBorder(panelInputCard, ModTheme.ColorBorder, ModTheme.RadiusCard)
+        ModTheme.AttachCardBorder(panelTabelCard, ModTheme.ColorBorder, ModTheme.RadiusCard)
+        ModTheme.AttachCardBorder(pnlInfoStatusBox, ModTheme.ColorBorder, ModTheme.RadiusControl)
 
         lblFormPertanyaanTitle.ForeColor = ModTheme.ColorTextPrimary
+        lblFormSubtitle.ForeColor = ModTheme.ColorTextSecondary
         lblTabelTitle.ForeColor = ModTheme.ColorTextPrimary
         lblJumlahPertanyaan.ForeColor = ModTheme.ColorPrimary
 
@@ -74,7 +79,7 @@ Public Class FormAdminKelolaPertanyaan
             lbl.ForeColor = ModTheme.ColorTextBody
         Next
 
-        For Each lbl In New Label() {lblTeksHint, lblInfoStatus, lblFilterKomp, lblCari}
+        For Each lbl In New Label() {lblTeksHint, lblInfoStatus, lblFilterKomp}
             lbl.ForeColor = ModTheme.ColorTextSecondary
         Next
 
@@ -83,25 +88,45 @@ Public Class FormAdminKelolaPertanyaan
             cmb.BackColor = ModTheme.ColorCardBg
         Next
 
-        txtTeksPertanyaan.ForeColor = ModTheme.ColorTextPrimary
-        txtTeksPertanyaan.BackColor = ModTheme.ColorCardBg
-        txtCariPertanyaan.ForeColor = ModTheme.ColorTextPrimary
-        txtCariPertanyaan.BackColor = ModTheme.ColorCardBg
+        ModernUi.AttachModernInputBox(pnlInputTeks, txtTeksPertanyaan, UiIconKind.None, "Tulis pernyataan penilaian untuk Kompetensi terpilih...", ModTheme.RadiusControl)
+        ModernUi.WrapTextBoxInModernContainer(txtCariPertanyaan, UiIconKind.Search, "Cari teks Pertanyaan...", 32)
 
-        ModTheme.StyleButtonPrimary(btnTambah)
-        ModTheme.StyleButtonSuccess(btnUbah)
-        ModTheme.StyleButtonDangerSoft(btnHapus)
-        ModTheme.StyleButtonSecondary(btnReset)
+        ModTheme.StyleButtonPrimary(btnTambah, UiIconKind.Plus)
+        ModTheme.StyleButtonSuccess(btnUbah, UiIconKind.Check)
+        ModTheme.StyleButtonDangerSoft(btnHapus, UiIconKind.Trash)
+        ModTheme.StyleButtonSecondary(btnReset, UiIconKind.Reset)
 
         ModTheme.StyleDataGridView(dgvPertanyaan)
         colNo.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
         colNo.DefaultCellStyle.ForeColor = ModTheme.ColorTextSecondary
         colNo.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
-        colKompetensi.DefaultCellStyle.ForeColor = ModTheme.ColorPrimaryDeep
-        colKompetensi.DefaultCellStyle.Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
+        colNo.DefaultCellStyle.Padding = New Padding(4, 6, 4, 6)
+        colNo.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+        colNo.HeaderCell.Style.Padding = New Padding(4, 8, 4, 8)
+        colKompetensi.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
         colTeks.DefaultCellStyle.WrapMode = DataGridViewTriState.True
+        colTeks.DefaultCellStyle.Padding = New Padding(12, 8, 12, 8)
+
+        AddHandler dgvPertanyaan.CellPainting, AddressOf DgvPertanyaan_CellPainting
+        AddHandler dgvPertanyaan.Paint, AddressOf DgvPertanyaan_PaintEmptyState
 
         ModTheme.ApplyFormThemeFonts(Me)
+    End Sub
+
+    Private Sub DgvPertanyaan_CellPainting(sender As Object, e As DataGridViewCellPaintingEventArgs)
+        If e.RowIndex >= 0 AndAlso e.ColumnIndex = colKompetensi.Index Then
+            Dim kompText As String = Convert.ToString(If(e.Value, ""))
+            ModernUi.PaintStatusPillCell(e, kompText, ModTheme.ColorPrimaryDeep, ModTheme.ColorPrimarySoft, ModTheme.ColorPrimaryTint, showDot:=False)
+        End If
+    End Sub
+
+    Private Sub DgvPertanyaan_PaintEmptyState(sender As Object, e As PaintEventArgs)
+        Dim dgv = DirectCast(sender, DataGridView)
+        If dgv.Rows.Count > 0 Then Return
+        Dim area As New Rectangle(0, dgv.ColumnHeadersHeight, dgv.Width, Math.Max(40, dgv.Height - dgv.ColumnHeadersHeight))
+        Using f As Font = ModTheme.GetUiFont(9.0F, FontStyle.Regular)
+            TextRenderer.DrawText(e.Graphics, "Tidak ada Pertanyaan yang sesuai filter saat ini.", f, area, ModTheme.ColorTextMuted, TextFormatFlags.HorizontalCenter Or TextFormatFlags.VerticalCenter)
+        End Using
     End Sub
 
     Private Sub InisialisasiKompetensi()
@@ -152,6 +177,7 @@ Public Class FormAdminKelolaPertanyaan
                 _allPertanyaan.Clear()
                 RenderTabelPertanyaan()
                 UpdateControlsState()
+                pnlInfoStatusBox.BackColor = ModTheme.ColorWarningBannerBg
                 lblInfoStatus.Text = "Kuesioner aktif belum tersedia di server."
                 lblInfoStatus.ForeColor = ModTheme.ColorWarning
                 Return
@@ -188,9 +214,9 @@ Public Class FormAdminKelolaPertanyaan
             RenderTabelPertanyaan()
             UpdateControlsState()
         Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal memuat pertanyaan EDOM: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal memuat Pertanyaan Kuesioner: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal memuat pertanyaan EDOM: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal memuat Pertanyaan Kuesioner: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Finally
             _isLoading = False
         End Try
@@ -223,7 +249,8 @@ Public Class FormAdminKelolaPertanyaan
         Next
 
         dgvPertanyaan.ClearSelection()
-        lblJumlahPertanyaan.Text = $"{visibleCount} dari {_allPertanyaan.Count} pertanyaan"
+        lblJumlahPertanyaan.Text = $"{visibleCount} dari {_allPertanyaan.Count} Pertanyaan"
+        dgvPertanyaan.Invalidate()
     End Sub
 
     Private Sub UpdateControlsState()
@@ -231,12 +258,15 @@ Public Class FormAdminKelolaPertanyaan
         Dim canEdit As Boolean = hasKuesioner AndAlso Not _activeKuesionerTerkunci
 
         If _activeKuesionerTerkunci Then
-            lblInfoStatus.Text = "Kuesioner ini sudah memiliki responden sehingga pertanyaan tidak dapat diubah."
+            pnlInfoStatusBox.BackColor = ModTheme.ColorWarningBannerBg
+            lblInfoStatus.Text = "Kuesioner ini sudah memiliki Evaluasi Mahasiswa sehingga Pertanyaan terkunci dan tidak dapat diubah."
             lblInfoStatus.ForeColor = ModTheme.ColorWarning
         Else
-            lblInfoStatus.Text = "Klik salah satu baris di tabel untuk mengedit atau menghapus pertanyaan."
+            pnlInfoStatusBox.BackColor = ModTheme.ColorSurfaceSubtle
+            lblInfoStatus.Text = "Pilih salah satu baris pada tabel untuk mengubah atau menghapus Pertanyaan."
             lblInfoStatus.ForeColor = ModTheme.ColorTextSecondary
         End If
+        pnlInfoStatusBox.Invalidate()
 
         cmbKompetensi.Enabled = canEdit
         txtTeksPertanyaan.Enabled = canEdit
@@ -248,10 +278,21 @@ Public Class FormAdminKelolaPertanyaan
 
     Private Sub ResetFormPertanyaan()
         _editingPertanyaanId = Nothing
-        lblFormPertanyaanTitle.Text = "📝 Tambah Pertanyaan"
+        lblFormPertanyaanTitle.Text = "Tambah Pertanyaan"
+        lblFormSubtitle.Text = "Butir penilaian pada Kuesioner aktif (skala 1–5)."
         txtTeksPertanyaan.Clear()
         dgvPertanyaan.ClearSelection()
+        UpdateCharCounter()
         UpdateControlsState()
+    End Sub
+
+    Private Sub UpdateCharCounter()
+        Dim len As Integer = txtTeksPertanyaan.Text.Trim().Length
+        lblTeksHint.Text = $"{len} / 1000 karakter (minimal 5 karakter)."
+    End Sub
+
+    Private Sub txtTeksPertanyaan_TextChanged(sender As Object, e As EventArgs) Handles txtTeksPertanyaan.TextChanged
+        UpdateCharCounter()
     End Sub
 
     Private Sub cmbFilterKompetensi_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbFilterKompetensi.SelectedIndexChanged
@@ -271,7 +312,8 @@ Public Class FormAdminKelolaPertanyaan
         Dim teks As String = Convert.ToString(row.Cells("colTeks").Value)
 
         _editingPertanyaanId = pid
-        lblFormPertanyaanTitle.Text = $"✏️ Edit Pertanyaan #{pid}"
+        lblFormPertanyaanTitle.Text = $"Edit Pertanyaan #{pid}"
+        lblFormSubtitle.Text = "Ubah teks atau Kompetensi, lalu klik Simpan Edit."
 
         For i As Integer = 0 To cmbKompetensi.Items.Count - 1
             Dim item = TryCast(cmbKompetensi.Items(i), KompetensiItem)
@@ -282,6 +324,7 @@ Public Class FormAdminKelolaPertanyaan
         Next
 
         txtTeksPertanyaan.Text = teks
+        UpdateCharCounter()
         UpdateControlsState()
     End Sub
 
@@ -295,7 +338,7 @@ Public Class FormAdminKelolaPertanyaan
         Dim selectedKomp = TryCast(cmbKompetensi.SelectedItem, KompetensiItem)
         Dim teks As String = txtTeksPertanyaan.Text.Trim()
         If selectedKomp Is Nothing OrElse teks.Length < 5 Then
-            MessageBox.Show("Teks pertanyaan wajib diisi minimal 5 karakter.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Teks Pertanyaan wajib diisi minimal 5 karakter.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             txtTeksPertanyaan.Focus()
             Return
         End If
@@ -308,12 +351,12 @@ Public Class FormAdminKelolaPertanyaan
         btnTambah.Enabled = False
         Try
             Await ApiService.PostAsync($"/admin/kuesioner/{_activeKuesionerId.Value}/pertanyaan", payload)
-            MessageBox.Show("Pertanyaan EDOM berhasil ditambahkan.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Pertanyaan Kuesioner berhasil ditambahkan.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Await LoadActiveKuesionerAsync()
         Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal menambahkan pertanyaan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal menambahkan Pertanyaan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal menambahkan pertanyaan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal menambahkan Pertanyaan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Finally
             UpdateControlsState()
         End Try
@@ -322,14 +365,14 @@ Public Class FormAdminKelolaPertanyaan
     Private Async Sub btnUbah_Click(sender As Object, e As EventArgs) Handles btnUbah.Click
         If Not EnsureAdminAccess() Then Return
         If Not _editingPertanyaanId.HasValue OrElse Not _activeKuesionerId.HasValue Then
-            MessageBox.Show("Pilih pertanyaan dari tabel terlebih dahulu untuk diubah.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Pilih Pertanyaan dari tabel terlebih dahulu untuk diubah.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Return
         End If
 
         Dim selectedKomp = TryCast(cmbKompetensi.SelectedItem, KompetensiItem)
         Dim teks As String = txtTeksPertanyaan.Text.Trim()
         If selectedKomp Is Nothing OrElse teks.Length < 5 Then
-            MessageBox.Show("Teks pertanyaan wajib diisi minimal 5 karakter.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+            MessageBox.Show("Teks Pertanyaan wajib diisi minimal 5 karakter.", "Validasi", MessageBoxButtons.OK, MessageBoxIcon.Warning)
             txtTeksPertanyaan.Focus()
             Return
         End If
@@ -342,12 +385,12 @@ Public Class FormAdminKelolaPertanyaan
         btnUbah.Enabled = False
         Try
             Await ApiService.PutAsync($"/admin/pertanyaan/{_editingPertanyaanId.Value}", payload)
-            MessageBox.Show("Pertanyaan EDOM berhasil diperbarui.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Pertanyaan Kuesioner berhasil diperbarui.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Await LoadActiveKuesionerAsync()
         Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal mengubah pertanyaan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal mengubah Pertanyaan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal mengubah pertanyaan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal mengubah Pertanyaan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Finally
             UpdateControlsState()
         End Try
@@ -356,12 +399,12 @@ Public Class FormAdminKelolaPertanyaan
     Private Async Sub btnHapus_Click(sender As Object, e As EventArgs) Handles btnHapus.Click
         If Not EnsureAdminAccess() Then Return
         If Not _editingPertanyaanId.HasValue OrElse Not _activeKuesionerId.HasValue Then
-            MessageBox.Show("Pilih pertanyaan dari tabel yang ingin dihapus.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Pilih Pertanyaan dari tabel yang ingin dihapus.", "Informasi", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Return
         End If
 
         Dim konfirmasi As DialogResult = MessageBox.Show(
-            $"Apakah Anda yakin ingin menghapus pertanyaan #{_editingPertanyaanId.Value}?",
+            $"Apakah Anda yakin ingin menghapus Pertanyaan #{_editingPertanyaanId.Value}?",
             "Konfirmasi Hapus",
             MessageBoxButtons.YesNo,
             MessageBoxIcon.Question)
@@ -371,12 +414,12 @@ Public Class FormAdminKelolaPertanyaan
         btnHapus.Enabled = False
         Try
             Await ApiService.DeleteAsync($"/admin/pertanyaan/{_editingPertanyaanId.Value}")
-            MessageBox.Show("Pertanyaan EDOM berhasil dihapus.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            MessageBox.Show("Pertanyaan Kuesioner berhasil dihapus.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Await LoadActiveKuesionerAsync()
         Catch ex As ApiService.ApiException
-            MessageBox.Show("Gagal menghapus pertanyaan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal menghapus Pertanyaan: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Catch ex As Exception
-            MessageBox.Show("Gagal menghapus pertanyaan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            MessageBox.Show("Gagal menghapus Pertanyaan: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         Finally
             UpdateControlsState()
         End Try

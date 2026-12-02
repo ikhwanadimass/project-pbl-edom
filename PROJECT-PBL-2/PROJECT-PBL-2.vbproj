@@ -126,9 +126,7 @@
       <DependentUpon>FormMahasiswaDashboard.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.vb">
-      <SubType>Form</SubType>
-    </Compile>
+    <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.vb" />
     <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.Designer.vb">
       <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
       <SubType>Form</SubType>
@@ -141,6 +139,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Modules\ModTheme.vb" />
+    <Compile Include="Modules\ModernUi.vb" />
     <Compile Include="Modules\ModSession.vb" />
     <Compile Include="Modules\ModKoneksi.vb" />
     <Compile Include="Modules\ApiService.vb" />

@@ -1,56 +1,66 @@
 Imports System.Drawing
 Imports System.Drawing.Drawing2D
 Imports System.Drawing.Text
+Imports System.Reflection
+Imports System.Runtime.InteropServices
 Imports System.Windows.Forms
 
 Namespace Modules
     Public Module ModTheme
         ' =====================================================================
-        ' Design System Tokens — Extracted from Figma (SIGNET PNJ Design System)
-        ' Primary Brand Teal (#0C7D9E), Gold Accent (#FFCC00), Deep Navy (#0B1F3A),
-        ' Clean Neutral Canvas (#F5F6FA), DM Sans / IBM Plex Mono typography.
+        ' Design System Tokens — EDOM Modern Windows 11 Workspace
+        ' Primary Brand Teal (#0C7D9E), Academic Gold (#FFCC00), Deep Navy (#0B1F3A),
+        ' Cool Mica Canvas (#F3F6FA), DM Sans / IBM Plex Mono typography.
         ' =====================================================================
+
+        Private Const EM_SETCUEBANNER As Integer = &H1501
+
+        <DllImport("user32.dll", CharSet:=CharSet.Unicode)>
+        Private Function SendMessage(hWnd As IntPtr, msg As Integer, wParam As IntPtr, lParam As String) As IntPtr
+        End Function
 
         ' --- Sidebar & Brand Navigation ---
         Public ReadOnly ColorSidebar As Color = ColorTranslator.FromHtml("#0C7D9E")
-        Public ReadOnly ColorSidebarGradientEnd As Color = ColorTranslator.FromHtml("#139AC2")
-        Public ReadOnly ColorSidebarHover As Color = ColorTranslator.FromHtml("#139AC2")
-        Public ReadOnly ColorSidebarActive As Color = ColorTranslator.FromHtml("#3794AF")
-        Public ReadOnly ColorSidebarFooter As Color = ColorTranslator.FromHtml("#00637E")
-        Public ReadOnly ColorSidebarDivider As Color = ColorTranslator.FromHtml("#3896B2")
+        Public ReadOnly ColorSidebarGradientEnd As Color = ColorTranslator.FromHtml("#096885")
+        Public ReadOnly ColorSidebarHover As Color = ColorTranslator.FromHtml("#128DB0")
+        Public ReadOnly ColorSidebarActive As Color = ColorTranslator.FromHtml("#1A97BA")
+        Public ReadOnly ColorSidebarFooter As Color = ColorTranslator.FromHtml("#085C75")
+        Public ReadOnly ColorSidebarDivider As Color = ColorTranslator.FromHtml("#258FAD")
         Public ReadOnly ColorSidebarText As Color = ColorTranslator.FromHtml("#E6F4F8")
         Public ReadOnly ColorSidebarMuted As Color = ColorTranslator.FromHtml("#B8E1EE")
         Public ReadOnly ColorBrandGold As Color = ColorTranslator.FromHtml("#FFCC00")
 
         ' --- Surfaces & Borders ---
         Public ReadOnly ColorHeader As Color = Color.White
-        Public ReadOnly ColorContentBg As Color = ColorTranslator.FromHtml("#F5F6FA")
+        Public ReadOnly ColorContentBg As Color = ColorTranslator.FromHtml("#F3F6FA")
         Public ReadOnly ColorCardBg As Color = Color.White
-        Public ReadOnly ColorSurfaceSubtle As Color = ColorTranslator.FromHtml("#F1F5FA")
-        Public ReadOnly ColorBorder As Color = ColorTranslator.FromHtml("#DDE3EC")
-        Public ReadOnly ColorRowBorder As Color = ColorTranslator.FromHtml("#E8ECF2")
+        Public ReadOnly ColorSurfaceSubtle As Color = ColorTranslator.FromHtml("#F1F5F9")
+        Public ReadOnly ColorInputIdleBg As Color = ColorTranslator.FromHtml("#F8FAFC")
+        Public ReadOnly ColorBorder As Color = ColorTranslator.FromHtml("#DDE5EE")
+        Public ReadOnly ColorRowBorder As Color = ColorTranslator.FromHtml("#EDF2F7")
 
         ' --- Brand Primary & Accents ---
         Public ReadOnly ColorPrimary As Color = ColorTranslator.FromHtml("#0C7D9E")
-        Public ReadOnly ColorPrimaryHover As Color = ColorTranslator.FromHtml("#00637E")
+        Public ReadOnly ColorPrimaryHover As Color = ColorTranslator.FromHtml("#096885")
         Public ReadOnly ColorPrimarySoft As Color = ColorTranslator.FromHtml("#E6F4F8")
-        Public ReadOnly ColorPrimaryTint As Color = ColorTranslator.FromHtml("#DCEFF5")
+        Public ReadOnly ColorPrimaryTint As Color = ColorTranslator.FromHtml("#D4ECF4")
         Public ReadOnly ColorPrimaryDeep As Color = ColorTranslator.FromHtml("#064559")
 
         ' --- Semantic Status Colors ---
         Public ReadOnly ColorSuccess As Color = ColorTranslator.FromHtml("#15803D")
         Public ReadOnly ColorSuccessHover As Color = ColorTranslator.FromHtml("#166534")
         Public ReadOnly ColorSuccessSoft As Color = ColorTranslator.FromHtml("#DCFCE7")
+        Public ReadOnly ColorSuccessBorder As Color = ColorTranslator.FromHtml("#BBF7D0")
 
-        Public ReadOnly ColorWarning As Color = ColorTranslator.FromHtml("#C2410C")
-        Public ReadOnly ColorWarningText As Color = ColorTranslator.FromHtml("#925500")
-        Public ReadOnly ColorWarningSoft As Color = ColorTranslator.FromHtml("#FFF3D6")
-        Public ReadOnly ColorWarningBannerBg As Color = ColorTranslator.FromHtml("#FFF7ED")
-        Public ReadOnly ColorWarningBorder As Color = ColorTranslator.FromHtml("#F3C34D")
+        Public ReadOnly ColorWarning As Color = ColorTranslator.FromHtml("#B45309")
+        Public ReadOnly ColorWarningText As Color = ColorTranslator.FromHtml("#92400E")
+        Public ReadOnly ColorWarningSoft As Color = ColorTranslator.FromHtml("#FEF3C7")
+        Public ReadOnly ColorWarningBannerBg As Color = ColorTranslator.FromHtml("#FFFBEB")
+        Public ReadOnly ColorWarningBorder As Color = ColorTranslator.FromHtml("#FCD34D")
 
-        Public ReadOnly ColorDanger As Color = ColorTranslator.FromHtml("#E53E3E")
-        Public ReadOnly ColorDangerHover As Color = ColorTranslator.FromHtml("#BA1A1A")
-        Public ReadOnly ColorDangerText As Color = ColorTranslator.FromHtml("#BA1A1A")
+        Public ReadOnly ColorDanger As Color = ColorTranslator.FromHtml("#DC2626")
+        Public ReadOnly ColorDangerHover As Color = ColorTranslator.FromHtml("#B91C1C")
+        Public ReadOnly ColorDangerText As Color = ColorTranslator.FromHtml("#B91C1C")
         Public ReadOnly ColorDangerSoft As Color = ColorTranslator.FromHtml("#FEE2E2")
         Public ReadOnly ColorDangerSoftHover As Color = ColorTranslator.FromHtml("#FECACA")
 
@@ -59,10 +69,15 @@ Namespace Modules
 
         ' --- Typography Colors ---
         Public ReadOnly ColorTextPrimary As Color = ColorTranslator.FromHtml("#0B1F3A")
-        Public ReadOnly ColorTextBody As Color = ColorTranslator.FromHtml("#34445C")
+        Public ReadOnly ColorTextBody As Color = ColorTranslator.FromHtml("#334155")
         Public ReadOnly ColorTextSecondary As Color = ColorTranslator.FromHtml("#5B6B82")
         Public ReadOnly ColorTextMuted As Color = ColorTranslator.FromHtml("#737780")
-        Public ReadOnly ColorTextPlaceholder As Color = ColorTranslator.FromHtml("#9CA3AF")
+        Public ReadOnly ColorTextPlaceholder As Color = ColorTranslator.FromHtml("#94A3B8")
+
+        ' --- Radius & Spacing Constants ---
+        Public Const RadiusCard As Integer = 10
+        Public Const RadiusControl As Integer = 8
+        Public Const RadiusLoginCard As Integer = 16
 
         ' --- Typography Resolution (DM Sans / IBM Plex Mono with clean Win11 fallbacks) ---
         Private _fontFamilyUi As String = Nothing
@@ -132,7 +147,29 @@ Namespace Modules
             Return New Font(FontFamilyMono, size, style, GraphicsUnit.Point)
         End Function
 
-        ' --- Reusable WinForms Styling Helpers ---
+        ' --- WinForms Quality Helpers ---
+
+        Public Sub EnableDoubleBuffering(ctrl As Control)
+            If ctrl Is Nothing Then Return
+            Try
+                Dim prop As PropertyInfo = GetType(Control).GetProperty(
+                    "DoubleBuffered",
+                    BindingFlags.Instance Or BindingFlags.NonPublic)
+                If prop IsNot Nothing Then
+                    prop.SetValue(ctrl, True, Nothing)
+                End If
+            Catch
+            End Try
+        End Sub
+
+        Public Sub SetCueBanner(tb As TextBox, placeholder As String)
+            If tb Is Nothing Then Return
+            If tb.IsHandleCreated Then
+                SendMessage(tb.Handle, EM_SETCUEBANNER, New IntPtr(1), placeholder)
+            Else
+                AddHandler tb.HandleCreated, Sub(s, ev) SendMessage(tb.Handle, EM_SETCUEBANNER, New IntPtr(1), placeholder)
+            End If
+        End Sub
 
         Public Sub ApplyFormThemeFonts(root As Control)
             If root Is Nothing Then Return
@@ -157,20 +194,55 @@ Namespace Modules
             Next
         End Sub
 
-        Public Sub AttachCardBorder(panel As Panel, Optional borderColor As Color? = Nothing)
+        ''' <summary>
+        ''' Renders an anti-aliased Windows 11 rounded card with hairline border while keeping BackColor solid for child controls.
+        ''' </summary>
+        Public Sub AttachCardBorder(panel As Panel, Optional borderColor As Color? = Nothing, Optional radius As Integer = RadiusCard)
             If panel Is Nothing Then Return
+            EnableDoubleBuffering(panel)
             Dim col As Color = If(borderColor.HasValue, borderColor.Value, ColorBorder)
+            Dim r As Integer = Math.Max(0, radius)
+
+            AddHandler panel.Resize, Sub(s, e) DirectCast(s, Control).Invalidate()
             AddHandler panel.Paint, Sub(s, e)
                                         Dim p As Panel = DirectCast(s, Panel)
-                                        Using pen As New Pen(col, 1)
-                                            e.Graphics.DrawRectangle(pen, 0, 0, p.Width - 1, p.Height - 1)
-                                        End Using
+                                        If p.Width <= 2 OrElse p.Height <= 2 Then Return
+                                        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias
+                                        e.Graphics.PixelOffsetMode = PixelOffsetMode.HighQuality
+
+                                        If r > 0 Then
+                                            Dim outerBg As Color = If(p.Parent IsNot Nothing AndAlso p.Parent.BackColor <> Color.Transparent, p.Parent.BackColor, ColorContentBg)
+                                            Dim fullRect As New Rectangle(-1, -1, p.Width + 2, p.Height + 2)
+                                            Dim cardRect As New Rectangle(0, 0, p.Width - 1, p.Height - 1)
+
+                                            Using maskPath As New GraphicsPath(FillMode.Alternate)
+                                                maskPath.AddRectangle(fullRect)
+                                                Using innerPath As GraphicsPath = CreateRoundedPath(cardRect, r)
+                                                    maskPath.AddPath(innerPath, False)
+                                                End Using
+                                                Using bgBrush As New SolidBrush(outerBg)
+                                                    e.Graphics.FillPath(bgBrush, maskPath)
+                                                End Using
+                                            End Using
+
+                                            Using borderPath As GraphicsPath = CreateRoundedPath(cardRect, r)
+                                                Using pen As New Pen(col, 1.0F)
+                                                    e.Graphics.DrawPath(pen, borderPath)
+                                                End Using
+                                            End Using
+                                        Else
+                                            Using pen As New Pen(col, 1.0F)
+                                                e.Graphics.DrawRectangle(pen, 0, 0, p.Width - 1, p.Height - 1)
+                                            End Using
+                                        End If
                                     End Sub
         End Sub
 
         Public Sub AttachBottomBorder(panel As Panel, Optional borderColor As Color? = Nothing, Optional thickness As Integer = 1)
             If panel Is Nothing Then Return
+            EnableDoubleBuffering(panel)
             Dim col As Color = If(borderColor.HasValue, borderColor.Value, ColorBorder)
+            AddHandler panel.Resize, Sub(s, e) DirectCast(s, Control).Invalidate()
             AddHandler panel.Paint, Sub(s, e)
                                         Dim p As Panel = DirectCast(s, Panel)
                                         Using pen As New Pen(col, thickness)
@@ -182,7 +254,9 @@ Namespace Modules
 
         Public Sub AttachTopBorder(panel As Panel, Optional borderColor As Color? = Nothing, Optional thickness As Integer = 1)
             If panel Is Nothing Then Return
+            EnableDoubleBuffering(panel)
             Dim col As Color = If(borderColor.HasValue, borderColor.Value, ColorBorder)
+            AddHandler panel.Resize, Sub(s, e) DirectCast(s, Control).Invalidate()
             AddHandler panel.Paint, Sub(s, e)
                                         Dim p As Panel = DirectCast(s, Panel)
                                         Using pen As New Pen(col, thickness)
@@ -193,6 +267,7 @@ Namespace Modules
 
         Public Sub StyleDataGridView(dgv As DataGridView)
             If dgv Is Nothing Then Return
+            EnableDoubleBuffering(dgv)
 
             dgv.BackgroundColor = ColorCardBg
             dgv.BorderStyle = BorderStyle.None
@@ -201,18 +276,19 @@ Namespace Modules
             dgv.EnableHeadersVisualStyles = False
             dgv.GridColor = ColorRowBorder
             dgv.RowHeadersVisible = False
+            dgv.AllowUserToResizeRows = False
 
             dgv.ColumnHeadersDefaultCellStyle = New DataGridViewCellStyle With {
                 .Alignment = DataGridViewContentAlignment.MiddleLeft,
                 .BackColor = ColorSurfaceSubtle,
                 .ForeColor = ColorTextSecondary,
-                .Font = GetUiFont(8.5F, FontStyle.Bold),
+                .Font = GetUiFont(8.25F, FontStyle.Bold),
                 .SelectionBackColor = ColorSurfaceSubtle,
                 .SelectionForeColor = ColorTextSecondary,
-                .Padding = New Padding(10, 6, 10, 6),
+                .Padding = New Padding(12, 8, 12, 8),
                 .WrapMode = DataGridViewTriState.True
             }
-            dgv.ColumnHeadersHeight = 40
+            dgv.ColumnHeadersHeight = 42
             dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing
 
             dgv.DefaultCellStyle = New DataGridViewCellStyle With {
@@ -222,87 +298,70 @@ Namespace Modules
                 .Font = GetUiFont(9.0F, FontStyle.Regular),
                 .SelectionBackColor = ColorPrimarySoft,
                 .SelectionForeColor = ColorTextPrimary,
-                .Padding = New Padding(10, 4, 10, 4),
+                .Padding = New Padding(12, 6, 12, 6),
                 .WrapMode = DataGridViewTriState.False
             }
 
             dgv.AlternatingRowsDefaultCellStyle = New DataGridViewCellStyle With {
-                .BackColor = ColorCardBg,
+                .BackColor = ColorTranslator.FromHtml("#FAFBFD"),
                 .ForeColor = ColorTextPrimary,
                 .SelectionBackColor = ColorPrimarySoft,
                 .SelectionForeColor = ColorTextPrimary
             }
 
-            If dgv.RowTemplate.Height < 38 Then
-                dgv.RowTemplate.Height = 40
+            If dgv.RowTemplate.Height < 42 Then
+                dgv.RowTemplate.Height = 44
             End If
         End Sub
 
-        Public Sub StyleButtonPrimary(btn As Button)
-            If btn Is Nothing Then Return
-            btn.FlatStyle = FlatStyle.Flat
-            btn.FlatAppearance.BorderSize = 0
-            btn.FlatAppearance.MouseOverBackColor = ColorPrimaryHover
-            btn.FlatAppearance.MouseDownBackColor = ColorPrimaryDeep
-            btn.BackColor = ColorPrimary
-            btn.ForeColor = Color.White
-            btn.Cursor = Cursors.Hand
-            btn.UseVisualStyleBackColor = False
+        Public Sub StyleButtonPrimary(btn As Button, Optional icon As UiIconKind = UiIconKind.None)
+            ModernUi.AttachModernButton(btn, ModernButtonVariant.Primary, icon, RadiusControl)
         End Sub
 
-        Public Sub StyleButtonSecondary(btn As Button)
-            If btn Is Nothing Then Return
-            btn.FlatStyle = FlatStyle.Flat
-            btn.FlatAppearance.BorderSize = 1
-            btn.FlatAppearance.BorderColor = ColorBorder
-            btn.FlatAppearance.MouseOverBackColor = ColorPrimarySoft
-            btn.FlatAppearance.MouseDownBackColor = ColorPrimaryTint
-            btn.BackColor = ColorSurfaceSubtle
-            btn.ForeColor = ColorTextBody
-            btn.Cursor = Cursors.Hand
-            btn.UseVisualStyleBackColor = False
+        Public Sub StyleButtonSecondary(btn As Button, Optional icon As UiIconKind = UiIconKind.None)
+            ModernUi.AttachModernButton(btn, ModernButtonVariant.Secondary, icon, RadiusControl)
         End Sub
 
-        Public Sub StyleButtonSuccess(btn As Button)
-            If btn Is Nothing Then Return
-            btn.FlatStyle = FlatStyle.Flat
-            btn.FlatAppearance.BorderSize = 0
-            btn.FlatAppearance.MouseOverBackColor = ColorSuccessHover
-            btn.FlatAppearance.MouseDownBackColor = ColorSuccessHover
-            btn.BackColor = ColorSuccess
-            btn.ForeColor = Color.White
-            btn.Cursor = Cursors.Hand
-            btn.UseVisualStyleBackColor = False
+        Public Sub StyleButtonSuccess(btn As Button, Optional icon As UiIconKind = UiIconKind.None)
+            ModernUi.AttachModernButton(btn, ModernButtonVariant.Success, icon, RadiusControl)
         End Sub
 
-        Public Sub StyleButtonDanger(btn As Button)
-            If btn Is Nothing Then Return
-            btn.FlatStyle = FlatStyle.Flat
-            btn.FlatAppearance.BorderSize = 0
-            btn.FlatAppearance.MouseOverBackColor = ColorDangerHover
-            btn.FlatAppearance.MouseDownBackColor = ColorDangerHover
-            btn.BackColor = ColorDanger
-            btn.ForeColor = Color.White
-            btn.Cursor = Cursors.Hand
-            btn.UseVisualStyleBackColor = False
+        Public Sub StyleButtonDanger(btn As Button, Optional icon As UiIconKind = UiIconKind.None)
+            ModernUi.AttachModernButton(btn, ModernButtonVariant.Danger, icon, RadiusControl)
         End Sub
 
-        Public Sub StyleButtonDangerSoft(btn As Button)
-            If btn Is Nothing Then Return
-            btn.FlatStyle = FlatStyle.Flat
-            btn.FlatAppearance.BorderSize = 1
-            btn.FlatAppearance.BorderColor = ColorDangerSoftHover
-            btn.FlatAppearance.MouseOverBackColor = ColorDangerSoftHover
-            btn.FlatAppearance.MouseDownBackColor = ColorDangerSoftHover
-            btn.BackColor = ColorDangerSoft
-            btn.ForeColor = ColorDangerText
-            btn.Cursor = Cursors.Hand
-            btn.UseVisualStyleBackColor = False
+        Public Sub StyleButtonDangerSoft(btn As Button, Optional icon As UiIconKind = UiIconKind.None)
+            ModernUi.AttachModernButton(btn, ModernButtonVariant.DangerSoft, icon, RadiusControl)
         End Sub
 
         Public Function CreateRoundedPath(rect As Rectangle, radius As Integer) As GraphicsPath
             Dim path As New GraphicsPath()
-            Dim d As Integer = radius * 2
+            If radius <= 0 OrElse rect.Width <= 0 OrElse rect.Height <= 0 Then
+                path.AddRectangle(rect)
+                Return path
+            End If
+
+            Dim maxRadius As Integer = Math.Min(rect.Width, rect.Height) \ 2
+            Dim r As Integer = Math.Min(radius, Math.Max(1, maxRadius))
+            Dim d As Integer = r * 2
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90)
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90)
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90)
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90)
+            path.CloseFigure()
+            Return path
+        End Function
+
+        Public Function CreateRoundedPathF(rect As RectangleF, radius As Single) As GraphicsPath
+            Dim path As New GraphicsPath()
+            If radius <= 0.0F OrElse rect.Width <= 0.0F OrElse rect.Height <= 0.0F Then
+                path.AddRectangle(rect)
+                Return path
+            End If
+
+            Dim maxRadius As Single = Math.Min(rect.Width, rect.Height) / 2.0F
+            Dim r As Single = Math.Min(radius, Math.Max(0.5F, maxRadius))
+            Dim d As Single = r * 2.0F
             path.AddArc(rect.X, rect.Y, d, d, 180, 90)
             path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90)
             path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90)
