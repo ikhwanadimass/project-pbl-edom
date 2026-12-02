@@ -39,15 +39,15 @@ def test_kuesioner_awal_27_butir(client):
 
 def test_alur_pengisian_dan_hasil(client):
     pid = buat_penugasan(client)
-    assert jawab(client, pid, "2507411056", 3).status_code == 201
-    assert jawab(client, pid, "2507411057", 3).status_code == 201
+    assert jawab(client, pid, "2507411056", 5).status_code == 201
+    assert jawab(client, pid, "2507411057", 5).status_code == 201
     assert jawab(client, pid, "2507411003", 1).status_code == 201
 
     h = client.get(f"/hasil/penugasan/{pid}", headers=DOSEN).json()
     assert h["responden"] == "3/3"
     assert h["distribusi_klaster"] == {"Kurang": 1, "Cukup": 0, "Baik": 2}
-    assert h["rata_kompetensi"]["pedagogik"] == pytest.approx(2.33, abs=0.01)
-    assert h["fuzzy"]["label"] == "Cukup"
+    assert h["rata_kompetensi"]["pedagogik"] == pytest.approx(73.33, abs=0.01)
+    assert h["fuzzy"]["label"] == "Baik"
 
     d = client.get("/hasil/dosen/197501", headers=DOSEN, params={"semester": "2026/2027 - Ganjil"}).json()
     assert d["nama_dosen"] == "Dr. Budi"
@@ -164,8 +164,8 @@ def test_semester_tidak_valid(client):
 
 
 def test_endpoint_fuzzy(client):
-    r = client.post("/fuzzy/hitung", json={"skor": {"pedagogik": 3.0, "profesional": 2.8, "kepribadian": 3.0, "sosial": 2.9}})
+    r = client.post("/fuzzy/hitung", json={"skor": {"pedagogik": 90.0, "profesional": 85.0, "kepribadian": 95.0, "sosial": 88.0}})
     assert r.status_code == 200 and r.json()["label"] == "Baik"
-    assert client.post("/fuzzy/hitung", json={"skor": {"pedagogik": 4}}).status_code == 422
+    assert client.post("/fuzzy/hitung", json={"skor": {"pedagogik": 105}}).status_code == 422
     assert len(client.get("/fuzzy/aturan").json()) == 81
     assert client.get("/fuzzy/config").json()["klaster_kode"] == {"Kurang": 1, "Cukup": 3, "Baik": 4}

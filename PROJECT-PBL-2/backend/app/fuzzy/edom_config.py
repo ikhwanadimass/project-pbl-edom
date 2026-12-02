@@ -16,14 +16,14 @@ KOMPETENSI = ("pedagogik", "profesional", "kepribadian", "sosial")
 LABELS = ("Kurang", "Cukup", "Baik")  # urut rendah -> tinggi
 KLASTER_KODE = {"Kurang": 1, "Cukup": 3, "Baik": 4}
 
-# Himpunan trapesium (a, b, c, d) di universe 1..3.
+# Himpunan trapesium (a, b, c, d) di universe 0..100.
 HIMPUNAN = {
-    "Kurang": (1.0, 1.0, 1.0, 2.0),
-    "Cukup": (1.0, 2.0, 2.0, 3.0),
-    "Baik": (2.0, 3.0, 3.0, 3.0),
+    "Kurang": (0.0, 0.0, 25.0, 50.0),
+    "Cukup": (25.0, 50.0, 50.0, 75.0),
+    "Baik": (50.0, 75.0, 100.0, 100.0),
 }
 
-UNIVERSE_MIN, UNIVERSE_MAX, UNIVERSE_POINTS = 1.0, 3.0, 201
+UNIVERSE_MIN, UNIVERSE_MAX, UNIVERSE_POINTS = 0.0, 100.0, 201
 
 _LEVEL = {"Kurang": 1, "Cukup": 2, "Baik": 3}
 

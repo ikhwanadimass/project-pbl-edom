@@ -12,16 +12,18 @@ def skor(v):
 
 
 def test_trapmf_bentuk():
-    assert trapmf(1, 1, 1, 1, 2) == 1
-    assert trapmf(1.5, 1, 1, 1, 2) == pytest.approx(0.5)
-    assert trapmf(2, 1, 2, 2, 3) == 1
-    assert trapmf(2.5, 1, 2, 2, 3) == pytest.approx(0.5)
-    assert trapmf(3, 2, 3, 3, 3) == 1
-    assert trapmf(1, 2, 3, 3, 3) == 0
+    assert trapmf(0, 0, 0, 25, 50) == 1
+    assert trapmf(25, 0, 0, 25, 50) == 1
+    assert trapmf(37.5, 0, 0, 25, 50) == pytest.approx(0.5)
+    assert trapmf(50, 25, 50, 50, 75) == 1
+    assert trapmf(62.5, 25, 50, 50, 75) == pytest.approx(0.5)
+    assert trapmf(75, 50, 75, 100, 100) == 1
+    assert trapmf(100, 50, 75, 100, 100) == 1
+    assert trapmf(25, 50, 75, 100, 100) == 0
 
 
-def test_himpunan_membentuk_partisi_1_sampai_3():
-    for x in np.linspace(1, 3, 81):
+def test_himpunan_membentuk_partisi_0_sampai_100():
+    for x in np.linspace(0, 100, 101):
         total = sum(trapmf(x, *HIMPUNAN[l]) for l in LABELS)
         assert total == pytest.approx(1.0)
 
@@ -45,7 +47,7 @@ def test_aturan_monoton():
 
 @pytest.mark.parametrize(
     "nilai,label,kode",
-    [(1, "Kurang", 1), (2, "Cukup", 3), (3, "Baik", 4)],
+    [(20, "Kurang", 1), (50, "Cukup", 3), (90, "Baik", 4)],
 )
 def test_skor_seragam(nilai, label, kode):
     r = hitung_fuzzy(skor(nilai))
@@ -56,33 +58,33 @@ def test_klaster_tidak_turun_saat_satu_kompetensi_naik():
     """Yang dijamin monoton adalah klaster. Skor centroid boleh bergoyang sangat kecil
     di dalam satu klaster (efek pemotongan himpunan pada defuzzifikasi centroid)."""
     urut = {l: i for i, l in enumerate(LABELS)}
-    for base, var in itertools.product((1.0, 2.0, 3.0), KOMPETENSI):
+    for base, var in itertools.product((20.0, 50.0, 90.0), KOMPETENSI):
         prev_l, prev_z = -1, 0.0
-        for x in np.linspace(1, 3, 41):
+        for x in np.linspace(0, 100, 41):
             r = hitung_fuzzy({**skor(base), var: float(x)})
             assert urut[r["label"]] >= prev_l
-            assert r["skor_fuzzy"] >= prev_z - 0.05
+            assert r["skor_fuzzy"] >= prev_z - 1.5
             prev_l, prev_z = urut[r["label"]], r["skor_fuzzy"]
 
 
 def test_semua_kombinasi_menghasilkan_klaster_valid():
-    for combo in itertools.product([1, 2, 3], repeat=4):
+    for combo in itertools.product([20, 40, 60, 80, 100], repeat=4):
         r = hitung_fuzzy(dict(zip(KOMPETENSI, map(float, combo))))
         assert r["klaster"] in (1, 3, 4)
-        assert 1 <= r["skor_fuzzy"] <= 3
+        assert 0 <= r["skor_fuzzy"] <= 100
 
 
 def test_contoh_campuran():
     # Aturan berbasis rata-rata level: satu kompetensi lemah di antara tiga yang baik
     # masih Baik, dua kompetensi lemah menurunkan ke Cukup.
-    satu = hitung_fuzzy({"pedagogik": 3.0, "profesional": 3.0, "kepribadian": 3.0, "sosial": 1.0})
-    dua = hitung_fuzzy({"pedagogik": 3.0, "profesional": 3.0, "kepribadian": 1.0, "sosial": 1.0})
+    satu = hitung_fuzzy({"pedagogik": 100.0, "profesional": 100.0, "kepribadian": 100.0, "sosial": 20.0})
+    dua = hitung_fuzzy({"pedagogik": 100.0, "profesional": 100.0, "kepribadian": 20.0, "sosial": 20.0})
     assert satu["label"] == "Baik"
     assert dua["label"] == "Cukup"
 
 
 def test_detail_trace():
-    r = hitung_fuzzy({"pedagogik": 2.5, "profesional": 3.0, "kepribadian": 1.5, "sosial": 2.0}, detail=True)
+    r = hitung_fuzzy({"pedagogik": 62.5, "profesional": 90.0, "kepribadian": 37.5, "sosial": 50.0}, detail=True)
     assert set(r["fuzzifikasi"]) == set(KOMPETENSI)
     assert r["fuzzifikasi"]["pedagogik"]["Cukup"] == pytest.approx(0.5)
     assert r["aturan_aktif"] and r["aturan_aktif"][0]["kekuatan"] >= r["aturan_aktif"][-1]["kekuatan"]
@@ -90,8 +92,8 @@ def test_detail_trace():
 
 def test_input_tidak_valid():
     with pytest.raises(ValueError):
-        get_engine().infer(skor(4))
+        get_engine().infer(skor(101))
     with pytest.raises(ValueError):
-        get_engine().infer({"pedagogik": 3})
+        get_engine().infer({"pedagogik": 80})
     with pytest.raises(ValueError):
         get_engine().infer(skor(float("nan")))

@@ -68,7 +68,7 @@ def test_e2e_admin_penugasan_mahasiswa_evaluasi_hingga_hasil_dosen(client: TestC
     assert r_other.status_code == 200
     assert all(item["id"] != pid for item in r_other.json())
 
-    # 3. Mahasiswa mengambil kuesioner aktif & mengirim evaluasi (semua nilai 3 = Baik)
+    # 3. Mahasiswa mengambil kuesioner aktif & mengirim evaluasi (semua nilai 5 = Sangat Baik -> 100.0)
     r_q = client.get(f"/penugasan/{pid}/kuesioner")
     assert r_q.status_code == 200
     pertanyaan_ids = [
@@ -84,7 +84,7 @@ def test_e2e_admin_penugasan_mahasiswa_evaluasi_hingga_hasil_dosen(client: TestC
         json={
             "nim": "2507411056",
             "saran": "Penyampaian materi sangat jelas",
-            "jawaban": [{"pertanyaan_id": qid, "nilai": 3} for qid in pertanyaan_ids],
+            "jawaban": [{"pertanyaan_id": qid, "nilai": 5} for qid in pertanyaan_ids],
         },
     )
     assert r_eval.status_code == 201, r_eval.text
@@ -106,14 +106,14 @@ def test_e2e_admin_penugasan_mahasiswa_evaluasi_hingga_hasil_dosen(client: TestC
 
     row_pbo = next(m for m in hasil["per_matkul"] if m["id"] == pid)
     assert row_pbo["responden"] == "1/2"
-    assert row_pbo["rata_total"] == 3.0
+    assert row_pbo["rata_total"] == 100.0
 
-    assert hasil["ringkasan"]["rata_total"] == 3.0
+    assert hasil["ringkasan"]["rata_total"] == 100.0
     for komp in ("pedagogik", "profesional", "kepribadian", "sosial"):
-        assert hasil["ringkasan"]["rata_kompetensi"][komp] == 3.0
+        assert hasil["ringkasan"]["rata_kompetensi"][komp] == 100.0
     assert hasil["ringkasan"]["fuzzy"]["label"] == "Baik"
 
-    # 5. Mahasiswa kedua di kelas TI-3C mengisi dengan nilai 1 -> rata-rata menjadi 2.0 (Klaster Cukup)
+    # 5. Mahasiswa kedua di kelas TI-3C mengisi dengan nilai 1 (20.0) -> rata-rata menjadi 60.0 (Klaster Cukup)
     mhs2_login = _login(client, "2507411057")
     mhs2_headers = {"Authorization": f"Bearer {mhs2_login['access_token']}"}
     r_eval2 = client.post(
@@ -132,5 +132,5 @@ def test_e2e_admin_penugasan_mahasiswa_evaluasi_hingga_hasil_dosen(client: TestC
     hasil2 = r_hasil2.json()
     row_pbo2 = next(m for m in hasil2["per_matkul"] if m["id"] == pid)
     assert row_pbo2["responden"] == "2/2"
-    assert row_pbo2["rata_total"] == 2.0
+    assert row_pbo2["rata_total"] == 60.0
     assert hasil2["ringkasan"]["fuzzy"]["label"] == "Cukup"

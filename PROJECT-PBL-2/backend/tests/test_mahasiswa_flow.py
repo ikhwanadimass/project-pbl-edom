@@ -61,9 +61,11 @@ def test_akses_ditutup_menahan_evaluasi_baru_namun_review_tetap_bisa_dibuka(clie
     assert kuesioner_resp.status_code == 200
     kuesioner_data = kuesioner_resp.json()
     assert kuesioner_data["skala"] == [
-        {"nilai": 1, "label": "Kurang"},
-        {"nilai": 2, "label": "Cukup"},
-        {"nilai": 3, "label": "Baik"},
+        {"nilai": 1, "label": "Sangat Buruk"},
+        {"nilai": 2, "label": "Buruk"},
+        {"nilai": 3, "label": "Cukup"},
+        {"nilai": 4, "label": "Baik"},
+        {"nilai": 5, "label": "Sangat Baik"},
     ]
     ids = [p["id"] for k in kuesioner_data["kuesioner"]["kompetensi"] for p in k["pertanyaan"]]
 

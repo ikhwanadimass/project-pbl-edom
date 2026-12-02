@@ -65,7 +65,7 @@ Public Class HalamanDosen
             lblVal.Text = "0.00"
         Next
         lblRataTotal.Text = "0.00"
-        lblSkalaTotal.Text = "/ 3.00"
+        lblSkalaTotal.Text = "/ 100"
     End Sub
 
     Private Async Sub LoadSemesterAsync()
@@ -218,7 +218,7 @@ Public Class HalamanDosen
                     End If
                     lblSkalaTotal.Text = $"{label} ({skorFuzzy.ToString("0.000")}, μ={derajatMax.ToString("0.000")})"
                 Else
-                    lblSkalaTotal.Text = "/ 3.00"
+                    lblSkalaTotal.Text = "/ 100"
                 End If
             End If
 
@@ -240,8 +240,8 @@ Public Class HalamanDosen
     ''' </summary>
     Private Sub SetKompetensiScore(trackPanel As Panel, fillPanel As Panel, lblVal As Label, score As Double)
         lblVal.Text = score.ToString("0.00")
-        Dim clampedScore As Double = Math.Max(1.0, Math.Min(3.0, score))
-        fillPanel.Width = CInt(((clampedScore - 1.0) / 2.0) * trackPanel.Width)
+        Dim clampedScore As Double = Math.Max(0.0, Math.Min(100.0, score))
+        fillPanel.Width = CInt((clampedScore / 100.0) * trackPanel.Width)
         fillPanel.BackColor = ModTheme.ColorPrimary ' Brand Teal Figma (#0C7D9E) seragam untuk semua bar
     End Sub
 

@@ -22,9 +22,11 @@ from .models import (
 
 AKSES_KEY = "kuisioner_open"
 SKALA = [
-    {"nilai": 1, "label": "Kurang"},
-    {"nilai": 2, "label": "Cukup"},
-    {"nilai": 3, "label": "Baik"},
+    {"nilai": 1, "label": "Sangat Buruk"},
+    {"nilai": 2, "label": "Buruk"},
+    {"nilai": 3, "label": "Cukup"},
+    {"nilai": 4, "label": "Baik"},
+    {"nilai": 5, "label": "Sangat Baik"},
 ]
 
 
@@ -151,7 +153,7 @@ def ringkas(per_eval: dict[int, dict[str, list[int]]]) -> dict:
             "fuzzy": None,
             "distribusi_klaster": distribusi,
         }
-    eval_means = {eid: {k: fmean(v) for k, v in d.items()} for eid, d in per_eval.items()}
+    eval_means = {eid: {k: fmean(v) * 20.0 for k, v in d.items()} for eid, d in per_eval.items()}
     rata: dict[str, float] = {}
     for k in KOMPETENSI:
         vals = [m[k] for m in eval_means.values() if k in m]

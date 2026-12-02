@@ -75,7 +75,7 @@ class AksesIn(BaseModel):
 # ---------- Mahasiswa: pengisian ----------
 class JawabanIn(BaseModel):
     pertanyaan_id: int
-    nilai: int = Field(ge=1, le=3)
+    nilai: int = Field(ge=1, le=5)
 
 
 class EvaluasiIn(BaseModel):
@@ -102,7 +102,7 @@ class LoginOut(BaseModel):
 # ---------- Fuzzy ----------
 class HitungIn(BaseModel):
     skor: dict[str, float] = Field(
-        examples=[{"pedagogik": 2.7, "profesional": 2.5, "kepribadian": 2.8, "sosial": 2.6}]
+        examples=[{"pedagogik": 85.0, "profesional": 78.0, "kepribadian": 90.0, "sosial": 82.0}]
     )
     detail: bool = False
 
@@ -112,6 +112,6 @@ class HitungIn(BaseModel):
         if set(v) != set(KOMPETENSI):
             raise ValueError(f"skor harus berisi tepat kunci: {', '.join(KOMPETENSI)}")
         for k, x in v.items():
-            if not 1 <= x <= 3:
-                raise ValueError(f"skor '{k}' harus di antara 1 dan 3")
+            if not 0 <= x <= 100:
+                raise ValueError(f"skor '{k}' harus di antara 0 dan 100")
         return v

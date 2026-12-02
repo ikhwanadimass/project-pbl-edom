@@ -28,15 +28,15 @@ def config():
         "agregasi": "max",
         "defuzzifikasi": "centroid",
         "titik_universe": UNIVERSE_POINTS,
-        "jumlah_aturan": len(get_engine().rules),
-    }
+            "jumlah_aturan": len(get_engine().rules),
+        }
 
 
-@router.get("/aturan", summary="Seluruh basis aturan (81 aturan)")
-def aturan():
-    return [r.as_dict() for r in get_engine().rules]
+    @router.get("/aturan", summary="Seluruh basis aturan (81 aturan)")
+    def aturan():
+        return [r.as_dict() for r in get_engine().rules]
 
 
-@router.post("/hitung", summary="Hitung klaster dari rata-rata skor 4 kompetensi")
-def hitung(body: HitungIn):
-    return hitung_fuzzy(body.skor, detail=body.detail)
+    @router.post("/hitung", summary="Hitung klaster dari rata-rata skor 4 kompetensi")
+    def hitung(body: HitungIn):
+        return hitung_fuzzy(body.skor, detail=body.detail)

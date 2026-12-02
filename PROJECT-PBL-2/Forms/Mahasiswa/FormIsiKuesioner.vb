@@ -28,9 +28,9 @@ Namespace Forms.Mahasiswa
             Public Property RadioButtons As New List(Of RadioButton)
         End Class
 
-        Private Const SkalaStartX As Integer = 560
-        Private Const SkalaColStep As Integer = 120
-        Private Const SkalaColWidth As Integer = 110
+        Private Const SkalaStartX As Integer = 468
+        Private Const SkalaColStep As Integer = 100
+        Private Const SkalaColWidth As Integer = 96
 
         Private ReadOnly _skalaList As New List(Of SkalaItem)
         Private ReadOnly listPertanyaan As New List(Of ButirPertanyaan)
@@ -249,7 +249,7 @@ Namespace Forms.Mahasiswa
                 .Font = ModTheme.GetUiFont(8.25!, FontStyle.Bold),
                 .ForeColor = ModTheme.ColorTextSecondary,
                 .Location = New Point(12, 9),
-                .Size = New Size(450, 20),
+                .Size = New Size(444, 20),
                 .TextAlign = ContentAlignment.MiddleLeft
             }
             pnlMatrixHeader.Controls.Add(lblTitleCol)
@@ -257,7 +257,7 @@ Namespace Forms.Mahasiswa
             For i As Integer = 0 To _skalaList.Count - 1
                 Dim lblSkala As New Label With {
                     .Text = _skalaList(i).Label.ToUpperInvariant(),
-                    .Font = ModTheme.GetUiFont(8.25!, FontStyle.Bold),
+                    .Font = ModTheme.GetUiFont(7.75!, FontStyle.Bold),
                     .ForeColor = ModTheme.ColorTextSecondary,
                     .Location = New Point(SkalaStartX + (i * SkalaColStep), 8),
                     .Size = New Size(SkalaColWidth, 20),
@@ -284,7 +284,7 @@ Namespace Forms.Mahasiswa
                 .Font = ModTheme.GetUiFont(9.0!, FontStyle.Regular),
                 .ForeColor = ModTheme.ColorTextPrimary,
                 .Location = New Point(12, 8),
-                .Size = New Size(455, 46),
+                .Size = New Size(444, 46),
                 .TextAlign = ContentAlignment.MiddleLeft
             }
             pnlItem.Controls.Add(lblTeks)
@@ -294,7 +294,7 @@ Namespace Forms.Mahasiswa
                 Dim rb As New RadioButton With {
                     .Text = skalaItem.Label,
                     .Tag = skalaItem.Nilai,
-                    .Font = ModTheme.GetUiFont(8.5!, FontStyle.Regular),
+                    .Font = ModTheme.GetUiFont(8.0!, FontStyle.Regular),
                     .ForeColor = ModTheme.ColorTextSecondary,
                     .Location = New Point(SkalaStartX + (i * SkalaColStep), 19),
                     .Size = New Size(SkalaColWidth, 24),
