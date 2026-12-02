@@ -26,7 +26,7 @@ Menggabungkan alur operasional evaluasi akademik per **Penugasan** (kombinasi **
 
 - **Antarmuka**: Aplikasi desktop VB.NET WinForms (`PROJECT-PBL-2.vbproj`) dengan form terpisah untuk login (`FormLogin`), Admin (`FormUtamaAdmin`, `FormAdminDashboard`, `FormAdminKelolaEdom`, `FormAdminKelolaPertanyaan`, `FormAdminRiwayatEdom`), Dosen (`HalamanDosen`), dan Mahasiswa (`FormMahasiswaDashboard`, `FormIsiKuesioner`).
 - **Gerbang Data**: Seluruh baca-tulis data operasional dari WinForms melewati backend REST API FastAPI (`PROJECT-PBL-2/backend`), sesuai [ADR 0001](docs/adr/0001-fastapi-single-data-gateway.md).
-- **Skala Penilaian**: Setiap **Pertanyaan** di dalam **Kuesioner** dinilai dengan skala 1 sampai 3 (`Kurang`, `Cukup`, `Baik`), disertai saran opsional pada setiap **Evaluasi**.
+- **Skala Penilaian**: Setiap **Pertanyaan** di dalam **Kuesioner** dinilai dengan skala 1 sampai 5 (`Sangat Buruk`, `Buruk`, `Cukup`, `Baik`, `Sangat Baik`) dan diagregasi menjadi **Skor Kompetensi** (0–100) untuk inferensi fuzzy Mamdani, disertai saran opsional pada setiap **Evaluasi**.
 
 ## Capabilities and Constraints
 
@@ -42,7 +42,7 @@ Menggabungkan alur operasional evaluasi akademik per **Penugasan** (kombinasi **
 ## Evidence on Hand
 
 - Kamus domain dan istilah baku: [GLOSSARY.md](GLOSSARY.md)
-- Keputusan arsitektur backend & database: [docs/adr/0001-fastapi-single-data-gateway.md](docs/adr/0001-fastapi-single-data-gateway.md) dan [docs/adr/0002-dual-database-sqlserver-mysql.md](docs/adr/0002-dual-database-sqlserver-mysql.md)
+- Keputusan arsitektur backend, database, dan logika fuzzy: [docs/adr/0001-fastapi-single-data-gateway.md](docs/adr/0001-fastapi-single-data-gateway.md), [docs/adr/0002-dual-database-sqlserver-mysql.md](docs/adr/0002-dual-database-sqlserver-mysql.md), dan [docs/adr/0003-skala-5-normalisasi-100-dan-agregasi-fuzzy.md](docs/adr/0003-skala-5-normalisasi-100-dan-agregasi-fuzzy.md)
 - Skema dan data contoh database: [PROJECT-PBL-2/backend/database/db_pbl.sql](PROJECT-PBL-2/backend/database/db_pbl.sql) dan [PROJECT-PBL-2/backend/database/db_pbl_mysql.sql](PROJECT-PBL-2/backend/database/db_pbl_mysql.sql)
 - Belum ada bukti visual atau `DESIGN.md` yang terdokumentasi; testimoni, metrik kepuasan, atau klaim eksternal tidak tersedia dan tidak boleh dibuat-buat.
 

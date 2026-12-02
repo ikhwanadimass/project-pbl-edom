@@ -139,10 +139,10 @@ def kumpulkan(db: Session, penugasan_ids: list[int]) -> dict[int, dict[int, dict
 def ringkas(per_eval: dict[int, dict[str, list[int]]]) -> dict:
     """Ringkas sekumpulan evaluasi (tiap responden berbobot sama).
 
-    1. rata-rata per kompetensi per responden
+    1. Skor Kompetensi (0-100) per kompetensi per responden: fmean(nilai 1..5) * 20
     2. rata-rata antar responden per kompetensi  -> input fuzzy kelompok
     3. inferensi Mamdani -> skor_fuzzy + klaster
-    Setiap responden juga diinferensi sendiri untuk distribusi klaster.
+    Setiap responden juga diinferensi sendiri untuk statistik distribusi klaster.
     """
     distribusi = {l: 0 for l in LABELS}
     if not per_eval:

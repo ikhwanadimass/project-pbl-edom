@@ -5,22 +5,23 @@ kode klaster) ada di file ini.
 """
 from functools import lru_cache
 from itertools import product
+from typing import Any
 
 import numpy as np
 
 from .mamdani import FuzzySet, MamdaniEngine, Rule
 
-# Variabel input = rata-rata skor tiap kompetensi (skala 1-3)
+# Variabel input = rata-rata Skor Kompetensi (skala 0-100)
 KOMPETENSI = ("pedagogik", "profesional", "kepribadian", "sosial")
 
 LABELS = ("Kurang", "Cukup", "Baik")  # urut rendah -> tinggi
 KLASTER_KODE = {"Kurang": 1, "Cukup": 3, "Baik": 4}
 
-# Himpunan trapesium (a, b, c, d) di universe 0..100.
+# Himpunan trapesium (a, b, c, d) di universe 0..100 (selaras fmean(1..5) * 20 -> 20..100).
 HIMPUNAN = {
-    "Kurang": (0.0, 0.0, 25.0, 50.0),
-    "Cukup": (25.0, 50.0, 50.0, 75.0),
-    "Baik": (50.0, 75.0, 100.0, 100.0),
+    "Kurang": (0.0, 0.0, 40.0, 55.0),
+    "Cukup": (40.0, 55.0, 65.0, 80.0),
+    "Baik": (65.0, 80.0, 100.0, 100.0),
 }
 
 UNIVERSE_MIN, UNIVERSE_MAX, UNIVERSE_POINTS = 0.0, 100.0, 201
@@ -62,10 +63,10 @@ def get_engine() -> MamdaniEngine:
     )
 
 
-def hitung_fuzzy(skor: dict[str, float], detail: bool = False) -> dict:
-    """skor: {'pedagogik': 2.7, 'profesional': 2.5, 'kepribadian': 2.8, 'sosial': 2.6}"""
+def hitung_fuzzy(skor: dict[str, float], detail: bool = False) -> dict[str, Any]:
+    """skor: {'pedagogik': 85.0, 'profesional': 78.0, 'kepribadian': 90.0, 'sosial': 82.0}"""
     res = get_engine().infer(skor)
-    out = {
+    out: dict[str, Any] = {
         "skor_fuzzy": round(res.crisp, 3),
         "klaster": KLASTER_KODE[res.label],
         "label": res.label,

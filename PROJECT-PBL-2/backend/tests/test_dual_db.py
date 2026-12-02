@@ -63,6 +63,9 @@ def test_sql_scripts_include_complete_idempotent_seeds():
         assert "2026/2027-ganjil" in content
         assert "kuisioner_open" in content
         assert "toleransi terhadap keberagaman mahasiswa" in content
+        assert "check (nilai between 1 and 5)" in content
+        assert "check (nilai between 1 and 3)" not in content
+        assert "check_constraints" in content
 
 
 def test_env_example_documents_both_dialects():
@@ -100,7 +103,8 @@ def test_fastapi_lifespan_startup_and_health(tmp_path, monkeypatch):
         assert db.query(Kompetensi).count() == 4
         assert db.query(Pertanyaan).count() == 27
         assert db.scalar(select(Kuesioner).where(Kuesioner.status == "aktif")) is not None
-        assert db.get(Pengaturan, "kuisioner_open").value == "true"
+        pengaturan = db.get(Pengaturan, "kuisioner_open")
+        assert pengaturan is not None and pengaturan.value == "true"
         assert db.query(User).count() >= 3
 
     test_engine.dispose()

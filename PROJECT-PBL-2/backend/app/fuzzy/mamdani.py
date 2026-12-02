@@ -110,5 +110,5 @@ class MamdaniEngine:
 
         derajat = {s.label: float(s.mu(crisp)) for s in self.output_sets}
         # max() mengambil yang pertama bila seri -> label yang lebih rendah (konservatif)
-        label = max(derajat, key=derajat.get)
+        label = max(derajat, key=lambda k: derajat[k])
         return InferenceResult(crisp, label, derajat, strength, fuzz, fired)

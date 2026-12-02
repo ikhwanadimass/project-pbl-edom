@@ -67,7 +67,7 @@ CREATE TABLE dbo.edom (
     kelas               VARCHAR(30)   NOT NULL,
     semester            VARCHAR(30)   NOT NULL,
     kategori_kompetensi VARCHAR(30)   NOT NULL,
-    nilai               INT           NOT NULL CONSTRAINT CK_edom_nilai CHECK (nilai BETWEEN 1 AND 3),
+    nilai               INT           NOT NULL CONSTRAINT CK_edom_nilai CHECK (nilai BETWEEN 1 AND 5),
     total_mhs           INT           NOT NULL
 );
 GO
@@ -157,7 +157,7 @@ BEGIN
         id            INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_jawaban PRIMARY KEY,
         evaluasi_id   INT NOT NULL CONSTRAINT FK_jawaban_evaluasi   REFERENCES dbo.evaluasi (id),
         pertanyaan_id INT NOT NULL CONSTRAINT FK_jawaban_pertanyaan REFERENCES dbo.pertanyaan (id),
-        nilai         INT NOT NULL CONSTRAINT ck_jawaban_nilai CHECK (nilai BETWEEN 1 AND 3),
+        nilai         INT NOT NULL CONSTRAINT ck_jawaban_nilai CHECK (nilai BETWEEN 1 AND 5),
         CONSTRAINT UQ_jawaban_evaluasi_pertanyaan UNIQUE (evaluasi_id, pertanyaan_id)
     );
     CREATE INDEX ix_jawaban_evaluasi_id   ON dbo.jawaban (evaluasi_id);
@@ -253,27 +253,44 @@ END
 GO
 
 /* ---------------------------------------------------------------------------
-   MIGRASI SKALA PENILAIAN 5 -> 3
-   Mapping lama: 1-2 -> 1 (Kurang), 3 -> 2 (Cukup), 4-5 -> 3 (Baik).
+   MIGRASI SKALA PENILAIAN 3 -> 5 (idempoten)
+   Hanya berjalan jika constraint lama (BETWEEN 1 AND 3) masih terpasang.
+   Mapping lama: 1 -> 1, 2 -> 3, 3 -> 5 (selaras _migrate_jawaban_scale SQLite).
    --------------------------------------------------------------------------- */
-IF OBJECT_ID(N'dbo.CK_edom_nilai', N'C') IS NOT NULL
+IF EXISTS (
+    SELECT 1
+    FROM sys.check_constraints cc
+    JOIN sys.tables t ON t.object_id = cc.parent_object_id
+    WHERE t.name = N'edom'
+      AND cc.name = N'CK_edom_nilai'
+      AND cc.definition LIKE N'%3%'
+      AND cc.definition NOT LIKE N'%5%'
+)
+BEGIN
     ALTER TABLE dbo.edom DROP CONSTRAINT CK_edom_nilai;
-GO
-UPDATE dbo.edom
-SET nilai = CASE WHEN nilai <= 2 THEN 1 WHEN nilai = 3 THEN 2 ELSE 3 END;
-GO
-ALTER TABLE dbo.edom
-    ADD CONSTRAINT CK_edom_nilai CHECK (nilai BETWEEN 1 AND 3);
+    UPDATE dbo.edom
+    SET nilai = CASE nilai WHEN 1 THEN 1 WHEN 2 THEN 3 WHEN 3 THEN 5 ELSE nilai END;
+    ALTER TABLE dbo.edom
+        ADD CONSTRAINT CK_edom_nilai CHECK (nilai BETWEEN 1 AND 5);
+END
 GO
 
-IF OBJECT_ID(N'dbo.ck_jawaban_nilai', N'C') IS NOT NULL
+IF EXISTS (
+    SELECT 1
+    FROM sys.check_constraints cc
+    JOIN sys.tables t ON t.object_id = cc.parent_object_id
+    WHERE t.name = N'jawaban'
+      AND cc.name = N'ck_jawaban_nilai'
+      AND cc.definition LIKE N'%3%'
+      AND cc.definition NOT LIKE N'%5%'
+)
+BEGIN
     ALTER TABLE dbo.jawaban DROP CONSTRAINT ck_jawaban_nilai;
-GO
-UPDATE dbo.jawaban
-SET nilai = CASE WHEN nilai <= 2 THEN 1 WHEN nilai = 3 THEN 2 ELSE 3 END;
-GO
-ALTER TABLE dbo.jawaban
-    ADD CONSTRAINT ck_jawaban_nilai CHECK (nilai BETWEEN 1 AND 3);
+    UPDATE dbo.jawaban
+    SET nilai = CASE nilai WHEN 1 THEN 1 WHEN 2 THEN 3 WHEN 3 THEN 5 ELSE nilai END;
+    ALTER TABLE dbo.jawaban
+        ADD CONSTRAINT ck_jawaban_nilai CHECK (nilai BETWEEN 1 AND 5);
+END
 GO
 
 /* ---------------------------------------------------------------------------

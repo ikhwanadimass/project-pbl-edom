@@ -12,14 +12,16 @@ def skor(v):
 
 
 def test_trapmf_bentuk():
-    assert trapmf(0, 0, 0, 25, 50) == 1
-    assert trapmf(25, 0, 0, 25, 50) == 1
-    assert trapmf(37.5, 0, 0, 25, 50) == pytest.approx(0.5)
-    assert trapmf(50, 25, 50, 50, 75) == 1
-    assert trapmf(62.5, 25, 50, 50, 75) == pytest.approx(0.5)
-    assert trapmf(75, 50, 75, 100, 100) == 1
-    assert trapmf(100, 50, 75, 100, 100) == 1
-    assert trapmf(25, 50, 75, 100, 100) == 0
+    assert trapmf(0, 0, 0, 40, 55) == 1
+    assert trapmf(40, 0, 0, 40, 55) == 1
+    assert trapmf(47.5, 0, 0, 40, 55) == pytest.approx(0.5)
+    assert trapmf(55, 40, 55, 65, 80) == 1
+    assert trapmf(60, 40, 55, 65, 80) == 1
+    assert trapmf(65, 40, 55, 65, 80) == 1
+    assert trapmf(72.5, 40, 55, 65, 80) == pytest.approx(0.5)
+    assert trapmf(80, 65, 80, 100, 100) == 1
+    assert trapmf(100, 65, 80, 100, 100) == 1
+    assert trapmf(40, 65, 80, 100, 100) == 0
 
 
 def test_himpunan_membentuk_partisi_0_sampai_100():
@@ -47,7 +49,13 @@ def test_aturan_monoton():
 
 @pytest.mark.parametrize(
     "nilai,label,kode",
-    [(20, "Kurang", 1), (50, "Cukup", 3), (90, "Baik", 4)],
+    [
+        (20, "Kurang", 1),
+        (40, "Kurang", 1),
+        (60, "Cukup", 3),
+        (80, "Baik", 4),
+        (100, "Baik", 4),
+    ],
 )
 def test_skor_seragam(nilai, label, kode):
     r = hitung_fuzzy(skor(nilai))
@@ -58,7 +66,7 @@ def test_klaster_tidak_turun_saat_satu_kompetensi_naik():
     """Yang dijamin monoton adalah klaster. Skor centroid boleh bergoyang sangat kecil
     di dalam satu klaster (efek pemotongan himpunan pada defuzzifikasi centroid)."""
     urut = {l: i for i, l in enumerate(LABELS)}
-    for base, var in itertools.product((20.0, 50.0, 90.0), KOMPETENSI):
+    for base, var in itertools.product((20.0, 60.0, 90.0), KOMPETENSI):
         prev_l, prev_z = -1, 0.0
         for x in np.linspace(0, 100, 41):
             r = hitung_fuzzy({**skor(base), var: float(x)})
@@ -84,9 +92,12 @@ def test_contoh_campuran():
 
 
 def test_detail_trace():
-    r = hitung_fuzzy({"pedagogik": 62.5, "profesional": 90.0, "kepribadian": 37.5, "sosial": 50.0}, detail=True)
+    r = hitung_fuzzy({"pedagogik": 72.5, "profesional": 90.0, "kepribadian": 47.5, "sosial": 60.0}, detail=True)
     assert set(r["fuzzifikasi"]) == set(KOMPETENSI)
     assert r["fuzzifikasi"]["pedagogik"]["Cukup"] == pytest.approx(0.5)
+    assert r["fuzzifikasi"]["pedagogik"]["Baik"] == pytest.approx(0.5)
+    assert r["fuzzifikasi"]["kepribadian"]["Kurang"] == pytest.approx(0.5)
+    assert r["fuzzifikasi"]["kepribadian"]["Cukup"] == pytest.approx(0.5)
     assert r["aturan_aktif"] and r["aturan_aktif"][0]["kekuatan"] >= r["aturan_aktif"][-1]["kekuatan"]
 
 

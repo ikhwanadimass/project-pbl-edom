@@ -80,8 +80,44 @@ CREATE TABLE IF NOT EXISTS edom (
     nilai               INT          NOT NULL,
     total_mhs           INT          NOT NULL,
     PRIMARY KEY (id),
-    CONSTRAINT ck_edom_nilai CHECK (nilai BETWEEN 1 AND 3)
+    CONSTRAINT ck_edom_nilai CHECK (nilai BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Migrasi idempoten skala 1-3 -> 1-5 untuk tabel edom pada MySQL 8.0+ / MariaDB 10.5+ yang sudah ada.
+SET @edom_old_scale := (
+    SELECT COUNT(*)
+    FROM INFORMATION_SCHEMA.CHECK_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND CONSTRAINT_NAME = 'ck_edom_nilai'
+      AND CHECK_CLAUSE LIKE '%3%'
+      AND CHECK_CLAUSE NOT LIKE '%5%'
+);
+SET @sql_drop_ck_edom := IF(
+    @edom_old_scale > 0,
+    'ALTER TABLE edom DROP CONSTRAINT ck_edom_nilai',
+    'SELECT 1'
+);
+PREPARE stmt_drop_ck_edom FROM @sql_drop_ck_edom;
+EXECUTE stmt_drop_ck_edom;
+DEALLOCATE PREPARE stmt_drop_ck_edom;
+
+SET @sql_mig_edom := IF(
+    @edom_old_scale > 0,
+    'UPDATE edom SET nilai = CASE nilai WHEN 1 THEN 1 WHEN 2 THEN 3 WHEN 3 THEN 5 ELSE nilai END',
+    'SELECT 1'
+);
+PREPARE stmt_mig_edom FROM @sql_mig_edom;
+EXECUTE stmt_mig_edom;
+DEALLOCATE PREPARE stmt_mig_edom;
+
+SET @sql_add_ck_edom := IF(
+    @edom_old_scale > 0,
+    'ALTER TABLE edom ADD CONSTRAINT ck_edom_nilai CHECK (nilai BETWEEN 1 AND 5)',
+    'SELECT 1'
+);
+PREPARE stmt_add_ck_edom FROM @sql_add_ck_edom;
+EXECUTE stmt_add_ck_edom;
+DEALLOCATE PREPARE stmt_add_ck_edom;
 
 /* ---------------------------------------------------------------------------
    B. TABEL BACKEND PYTHON (cocok dengan app/models.py)
@@ -160,13 +196,49 @@ CREATE TABLE IF NOT EXISTS jawaban (
     pertanyaan_id INT NOT NULL,
     nilai         INT NOT NULL,
     PRIMARY KEY (id),
-    CONSTRAINT ck_jawaban_nilai CHECK (nilai BETWEEN 1 AND 3),
+    CONSTRAINT ck_jawaban_nilai CHECK (nilai BETWEEN 1 AND 5),
     CONSTRAINT uq_jawaban_evaluasi_pertanyaan UNIQUE (evaluasi_id, pertanyaan_id),
     INDEX ix_jawaban_evaluasi_id   (evaluasi_id),
     INDEX ix_jawaban_pertanyaan_id (pertanyaan_id),
     CONSTRAINT fk_jawaban_evaluasi   FOREIGN KEY (evaluasi_id)   REFERENCES evaluasi (id),
     CONSTRAINT fk_jawaban_pertanyaan FOREIGN KEY (pertanyaan_id) REFERENCES pertanyaan (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Migrasi idempoten skala 1-3 -> 1-5 untuk tabel jawaban pada MySQL 8.0+ / MariaDB 10.5+ yang sudah ada.
+SET @jawaban_old_scale := (
+    SELECT COUNT(*)
+    FROM INFORMATION_SCHEMA.CHECK_CONSTRAINTS
+    WHERE CONSTRAINT_SCHEMA = DATABASE()
+      AND CONSTRAINT_NAME = 'ck_jawaban_nilai'
+      AND CHECK_CLAUSE LIKE '%3%'
+      AND CHECK_CLAUSE NOT LIKE '%5%'
+);
+SET @sql_drop_ck_jawaban := IF(
+    @jawaban_old_scale > 0,
+    'ALTER TABLE jawaban DROP CONSTRAINT ck_jawaban_nilai',
+    'SELECT 1'
+);
+PREPARE stmt_drop_ck_jawaban FROM @sql_drop_ck_jawaban;
+EXECUTE stmt_drop_ck_jawaban;
+DEALLOCATE PREPARE stmt_drop_ck_jawaban;
+
+SET @sql_mig_jawaban := IF(
+    @jawaban_old_scale > 0,
+    'UPDATE jawaban SET nilai = CASE nilai WHEN 1 THEN 1 WHEN 2 THEN 3 WHEN 3 THEN 5 ELSE nilai END',
+    'SELECT 1'
+);
+PREPARE stmt_mig_jawaban FROM @sql_mig_jawaban;
+EXECUTE stmt_mig_jawaban;
+DEALLOCATE PREPARE stmt_mig_jawaban;
+
+SET @sql_add_ck_jawaban := IF(
+    @jawaban_old_scale > 0,
+    'ALTER TABLE jawaban ADD CONSTRAINT ck_jawaban_nilai CHECK (nilai BETWEEN 1 AND 5)',
+    'SELECT 1'
+);
+PREPARE stmt_add_ck_jawaban FROM @sql_add_ck_jawaban;
+EXECUTE stmt_add_ck_jawaban;
+DEALLOCATE PREPARE stmt_add_ck_jawaban;
 
 -- Pengaturan global, mis. kuisioner_open = true/false (tombol buka/tutup akses)
 CREATE TABLE IF NOT EXISTS pengaturan (

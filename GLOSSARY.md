@@ -38,14 +38,14 @@ _Avoid_: Paket EDOM, paket kuisioner
 
 **Kompetensi**:
 Salah satu dari empat dimensi penilaian kinerja mengajar (**Pedagogik**, **Profesional**, **Kepribadian**, dan **Sosial**) yang menjadi aspek pengelompokan **Pertanyaan** dan variabel penilaian.
-_Avoid_: Kategori, aspek penilaian
+_Avoid_: Kategori, aspek penilaian, unsur penilaian
 
 **Kuesioner**:
 Himpunan **Pertanyaan** terstruktur per **Kompetensi** yang berlaku untuk seluruh **Penugasan** pada satu semester.
 _Avoid_: Kuisioner, angket, form pertanyaan
 
 **Pertanyaan**:
-Satu butir pernyataan penilaian di dalam **Kuesioner** yang termasuk ke dalam tepat satu **Kompetensi** dan dinilai dengan skala 1 sampai 3 (`Kurang`, `Cukup`, `Baik`).
+Satu butir pernyataan penilaian di dalam **Kuesioner** yang termasuk ke dalam tepat satu **Kompetensi** dan dinilai dengan skala 1 sampai 5 (`Sangat Buruk`, `Buruk`, `Cukup`, `Baik`, `Sangat Baik`).
 _Avoid_: Soal, butir kuisioner
 
 **Evaluasi**:
@@ -53,9 +53,13 @@ Satu pengajuan penilaian yang dikirim oleh satu **Mahasiswa** untuk satu **Penug
 _Avoid_: Review, submission, isian
 
 **Jawaban**:
-Nilai skala 1 sampai 3 yang diberikan **Mahasiswa** terhadap satu **Pertanyaan** di dalam sebuah **Evaluasi**.
+Nilai skala 1 sampai 5 yang diberikan **Mahasiswa** terhadap satu **Pertanyaan** di dalam sebuah **Evaluasi**.
 _Avoid_: Skor butir, rating
 
+**Skor Kompetensi**:
+Nilai agregat berskala 0 sampai 100 dari himpunan **Jawaban** pada satu **Kompetensi** yang menjadi masukan penilaian mutu mengajar.
+_Avoid_: Crisp input, nilai unsur, skor kategori
+
 **Klaster Kinerja**:
-Kategori akhir mutu mengajar **Dosen** (`Kurang`, `Cukup`, atau `Baik`) yang dihasilkan dari inferensi fuzzy Mamdani atas rata-rata nilai empat **Kompetensi**.
+Kategori akhir mutu mengajar **Dosen** (`Kurang`, `Cukup`, atau `Baik`) yang dihasilkan dari inferensi fuzzy Mamdani atas rata-rata **Skor Kompetensi** pada empat **Kompetensi**.
 _Avoid_: Grade, predikat, skor akhir
