@@ -82,7 +82,7 @@ Namespace Forms.Mahasiswa
             Me.lblTitle.AutoSize = True
             Me.lblTitle.Font = New System.Drawing.Font("Segoe UI", 13.0!, System.Drawing.FontStyle.Bold)
             Me.lblTitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-            Me.lblTitle.Location = New System.Drawing.Point(74, 15)
+            Me.lblTitle.Location = New System.Drawing.Point(24, 15)
             Me.lblTitle.Name = "lblTitle"
             Me.lblTitle.Size = New System.Drawing.Size(346, 25)
             Me.lblTitle.TabIndex = 0
@@ -93,7 +93,7 @@ Namespace Forms.Mahasiswa
             Me.lblSubtitle.AutoSize = True
             Me.lblSubtitle.Font = New System.Drawing.Font("Segoe UI", 8.25!)
             Me.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
-            Me.lblSubtitle.Location = New System.Drawing.Point(75, 43)
+            Me.lblSubtitle.Location = New System.Drawing.Point(25, 43)
             Me.lblSubtitle.Name = "lblSubtitle"
             Me.lblSubtitle.Size = New System.Drawing.Size(320, 14)
             Me.lblSubtitle.TabIndex = 1

@@ -309,9 +309,9 @@ Namespace Modules
                         bg = If(state.IsPressed, ModTheme.ColorPrimaryDeep, If(state.IsHovered, ModTheme.ColorPrimaryHover, ModTheme.ColorPrimary))
                         fg = Color.White
                     Case ModernButtonVariant.Secondary
-                        bg = If(state.IsPressed, ModTheme.ColorPrimaryTint, If(state.IsHovered, ModTheme.ColorPrimarySoft, ModTheme.ColorSurfaceSubtle))
+                        bg = If(state.IsPressed, Color.FromArgb(226, 232, 240), If(state.IsHovered, Color.FromArgb(235, 240, 247), ModTheme.ColorSurfaceSubtle))
                         fg = ModTheme.ColorTextBody
-                        borderCol = If(state.IsHovered, ModTheme.ColorPrimary, ModTheme.ColorBorder)
+                        borderCol = If(state.IsHovered, Color.FromArgb(196, 207, 220), ModTheme.ColorBorder)
                     Case ModernButtonVariant.Success
                         bg = If(state.IsPressed, ModTheme.ColorSuccessHover, If(state.IsHovered, ModTheme.ColorSuccessHover, ModTheme.ColorSuccess))
                         fg = Color.White
@@ -319,11 +319,11 @@ Namespace Modules
                         bg = If(state.IsPressed, ModTheme.ColorDangerHover, If(state.IsHovered, ModTheme.ColorDangerHover, ModTheme.ColorDanger))
                         fg = Color.White
                     Case ModernButtonVariant.DangerSoft
-                        bg = If(state.IsPressed, ModTheme.ColorDangerSoftHover, If(state.IsHovered, ModTheme.ColorDangerSoftHover, ModTheme.ColorDangerSoft))
+                        bg = If(state.IsPressed, ModTheme.ColorDangerSoftHover, If(state.IsHovered, Color.FromArgb(254, 215, 215), ModTheme.ColorDangerSoft))
                         fg = ModTheme.ColorDangerText
                         borderCol = ModTheme.ColorDangerSoftHover
                     Case ModernButtonVariant.GhostOnDark
-                        bg = If(state.IsPressed, ModTheme.ColorDangerHover, If(state.IsHovered, ModTheme.ColorDanger, ModTheme.ColorSidebarFooter))
+                        bg = If(state.IsPressed, ModTheme.ColorPrimaryDeep, If(state.IsHovered, Color.FromArgb(11, 108, 136), ModTheme.ColorSidebarFooter))
                         fg = Color.White
                     Case Else
                         bg = ModTheme.ColorPrimary

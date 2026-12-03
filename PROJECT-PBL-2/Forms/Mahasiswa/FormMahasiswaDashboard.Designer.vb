@@ -102,7 +102,7 @@ Namespace Forms.Mahasiswa
             Me.lblTitleHeader.AutoSize = True
             Me.lblTitleHeader.Font = New System.Drawing.Font("Segoe UI", 13.5!, System.Drawing.FontStyle.Bold)
             Me.lblTitleHeader.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-            Me.lblTitleHeader.Location = New System.Drawing.Point(74, 14)
+            Me.lblTitleHeader.Location = New System.Drawing.Point(24, 14)
             Me.lblTitleHeader.Name = "lblTitleHeader"
             Me.lblTitleHeader.Size = New System.Drawing.Size(348, 25)
             Me.lblTitleHeader.TabIndex = 0
@@ -113,7 +113,7 @@ Namespace Forms.Mahasiswa
             Me.lblSubHeader.AutoSize = True
             Me.lblSubHeader.Font = New System.Drawing.Font("Segoe UI", 8.25!)
             Me.lblSubHeader.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
-            Me.lblSubHeader.Location = New System.Drawing.Point(75, 42)
+            Me.lblSubHeader.Location = New System.Drawing.Point(25, 42)
             Me.lblSubHeader.Name = "lblSubHeader"
             Me.lblSubHeader.Size = New System.Drawing.Size(356, 14)
             Me.lblSubHeader.TabIndex = 1
@@ -134,9 +134,9 @@ Namespace Forms.Mahasiswa
             Me.lblInfoHariIni.BackColor = System.Drawing.Color.Transparent
             Me.lblInfoHariIni.Font = New System.Drawing.Font("Segoe UI Semibold", 8.5!, System.Drawing.FontStyle.Bold)
             Me.lblInfoHariIni.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
-            Me.lblInfoHariIni.Location = New System.Drawing.Point(34, 0)
+            Me.lblInfoHariIni.Location = New System.Drawing.Point(16, 0)
             Me.lblInfoHariIni.Name = "lblInfoHariIni"
-            Me.lblInfoHariIni.Size = New System.Drawing.Size(322, 36)
+            Me.lblInfoHariIni.Size = New System.Drawing.Size(334, 36)
             Me.lblInfoHariIni.TabIndex = 0
             Me.lblInfoHariIni.Text = "Mahasiswa"
             Me.lblInfoHariIni.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
@@ -183,9 +183,9 @@ Namespace Forms.Mahasiswa
             Me.lblAlertText.BackColor = System.Drawing.Color.Transparent
             Me.lblAlertText.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
             Me.lblAlertText.ForeColor = System.Drawing.Color.FromArgb(CType(CType(180, Byte), Integer), CType(CType(83, Byte), Integer), CType(CType(9, Byte), Integer))
-            Me.lblAlertText.Location = New System.Drawing.Point(42, 0)
+            Me.lblAlertText.Location = New System.Drawing.Point(16, 0)
             Me.lblAlertText.Name = "lblAlertText"
-            Me.lblAlertText.Size = New System.Drawing.Size(1074, 46)
+            Me.lblAlertText.Size = New System.Drawing.Size(1100, 46)
             Me.lblAlertText.TabIndex = 0
             Me.lblAlertText.Text = "Silakan pilih Periode EDOM terlebih dahulu."
             Me.lblAlertText.TextAlign = System.Drawing.ContentAlignment.MiddleLeft

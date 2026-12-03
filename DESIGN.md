@@ -102,7 +102,7 @@ components:
     rounded: "{rounded.control}"
     padding: "8px 16px"
   button-secondary-hover:
-    backgroundColor: "{colors.brand-teal-soft}"
+    backgroundColor: "#EBF0F7"
     textColor: "{colors.slate-body}"
   button-success:
     backgroundColor: "{colors.status-success}"
@@ -166,7 +166,7 @@ Identitas warna utama **Brand Teal** (`brand-teal`) dan aksen **Academic Gold** 
 
 **Key Characteristics:**
 - Permukaan kartu putih bersih ber-radius `10px` dengan garis tepi 1px (`#DDE5EE`) di atas kanvas Cool Mica (`#F3F6FA`).
-- Kontrol interaktif modern ber-radius `8px` dengan ikon vektor GDI+ (`1.65px–1.75px` stroke, tanpa emoji) dan status hover, tekan, fokus, serta nonaktif yang jelas.
+- Kontrol interaktif modern ber-radius `8px` berbasis tipografi bersih (tanpa ikon dekoratif berlebih) dengan respons hover minimal dan tenang.
 - Navigasi sidebar Admin berwarna Brand Teal (`#0C7D9E`) dengan item pil aktif (`#1A97BA`) dan garis aksen Academic Gold (`#FFCC00`) setebal 3px di sisi bawah item aktif.
 - Visualisasi data GDI+ kustom (`ProdiDonutCard` dan `CompetencyMeterRow`) serta badge status pil pada seluruh `DataGridView`.
 - Tipografi `DM Sans` (fallback `Segoe UI Variable` / `Segoe UI`) untuk antarmuka dan `IBM Plex Mono` (fallback `Cascadia Mono` / `Consolas`) untuk angka KPI, NIM, ID, serta skor evaluasi.
@@ -224,7 +224,7 @@ Palet warna mempertahankan identitas Brand Teal dan Academic Gold sebagai fondas
 
 Seluruh layar operasional menggunakan struktur layout responsif (`Dock`, `Anchor`, dan `TableLayoutPanel`) dengan ukuran jendela fleksibel:
 
-- **Portal Masuk (`FormLogin`)**: Kartu tunggal terpusat yang ringkas dan bersih (`412×408px` dengan radius `16px`) di atas kanvas Cool Mica (`#F3F6FA`), berisi judul, subjudul, input NIM/NIP dan Password berikon vektor, opsi tampilkan password, serta tombol primer Brand Teal.
+- **Portal Masuk (`FormLogin`)**: Kartu tunggal terpusat yang ringkas dan bersih (`412×408px` dengan radius `16px`) di atas kanvas Cool Mica (`#F3F6FA`), berisi judul, subjudul, input NIM/NIP dan Password yang bersih, opsi tampilkan password, serta tombol primer Brand Teal.
 - **Shell Admin (`FormUtamaAdmin`)**: Membuka `Maximized` dengan sidebar tetap `244px`, header putih `72px` berisi judul + subjudul halaman dan chip identitas pengguna, serta kanvas konten ber-padding `20×18px`.
 - **Dashboard Admin (`FormAdminDashboard`)**: 4 kartu KPI dalam `TableLayoutPanel` 4 kolom proporsional, diikuti 4 kartu `ProdiDonutCard` (`TI`, `TMJ`, `TMD`, `RKS`) dan kartu tabel daftar Mahasiswa belum tuntas.
 - **Manajemen Admin (`FormAdminKelolaEdom`, `FormAdminKelolaPertanyaan`, `FormAdminRiwayatEdom`)**: Tata letak 2 kolom (kartu kontrol/filter di kiri, jarak `16px`, kartu tabel fleksibel di kanan).
@@ -252,24 +252,24 @@ Bahasa bentuk sistem menerapkan kelengkungan konsisten khas Windows 11 yang diga
 Seluruh komponen dikelola terpusat melalui `Modules\ModTheme.vb` dan `Modules\ModernUi.vb` dengan *double buffering* untuk mencegah kedipan render.
 
 ### Buttons
-- **Shape:** Membulat `8px` (`ModernUi.AttachModernButton`) dengan ikon vektor GDI+ opsional (`14×14px`, stroke `1.7px`) dan cincin fokus keyboard.
-- **Variants:** `Primary` (`#0C7D9E`), `Secondary` (`#F1F5F9` berborder `#DDE5EE`), `Success` (`#15803D`), `Danger` (`#DC2626`), `DangerSoft` (`#FEE2E2` berteks `#B91C1C`), dan `GhostOnDark` untuk tombol Keluar di footer sidebar.
+- **Shape:** Membulat `8px` (`ModernUi.AttachModernButton`) berbasis teks bersih dengan respons hover netral/tenang dan cincin fokus keyboard.
+- **Variants:** `Primary` (`#0C7D9E`), `Secondary` (`#F1F5F9` berborder `#DDE5EE`, hover lembut `#EBF0F7`), `Success` (`#15803D`), `Danger` (`#DC2626`, termasuk tombol `Keluar` yang konsisten di halaman Admin, Dosen, dan Mahasiswa), `DangerSoft` (`#FEE2E2` berteks `#B91C1C`), dan `GhostOnDark`.
 
 ### Cards / Containers
 - **Corner Style:** `10px` anti-aliased di seluruh dashboard; `16px` pada kartu `FormLogin`.
-- **Background & Border:** Putih (`#FFFFFF`) dengan hairline `1px` (`#DDE5EE`); tanpa garis aksen satu sisi pada kartu membulat.
+- **Background & Border:** Putih (`#FFFFFF`) dengan hairline `1px` (`#DDE5EE`); tanpa garis aksen satu sisi maupun badge ikon dekoratif pada kartu KPI.
 
 ### Inputs / Fields
-- **Style:** Pembungkus `8px` (`ModernUi.AttachModernInputBox` / `WrapTextBoxInModernContainer`) berlatar `#F8FAFC` saat diam, beralih ke `#FFFFFF` dengan border `1.5px` Brand Teal (`#0C7D9E`) saat fokus, disertai ikon vektor awalan (misalnya `Search`, `User`, `Lock`) dan *cue banner* native Windows.
+- **Style:** Pembungkus `8px` (`ModernUi.AttachModernInputBox` / `WrapTextBoxInModernContainer`) berlatar `#F8FAFC` saat diam, beralih ke `#FFFFFF` dengan border `1.5px` Brand Teal (`#0C7D9E`) saat fokus, hanya memakai ikon vektor fungsional `Search` pada kolom pencarian dan *cue banner* native Windows.
 
 ### Navigation
-- **Sidebar Admin (`FormUtamaAdmin`):** Latar Brand Teal (`#0C7D9E`) dengan tombol membulat `8px`, ikon vektor GDI+, hover `#128DB0`, aktif `#1A97BA` beraksen garis bawah Academic Gold `3px` dan ikon emas.
-- **Header Dosen & Mahasiswa:** Bilah putih `74px` dengan emblem `AcademicCap` Brand Teal `42×42px`, judul + subjudul, chip identitas pil, serta tombol Keluar modern.
+- **Sidebar Admin (`FormUtamaAdmin`):** Latar Brand Teal (`#0C7D9E`) tanpa logo dekoratif besar di header brand, dengan tombol membulat `8px`, ikon navigasi subtil, hover transparan halus, aktif `#1A97BA` beraksen garis bawah Academic Gold `3px`.
+- **Header Dosen & Mahasiswa:** Bilah putih `74px` berbasis tipografi bersih (judul + subjudul, chip identitas pil tanpa ikon berlebih, serta tombol Keluar).
 
 ### Data Visualizations & DataGridView
 - **ProdiDonutCard (`FormAdminDashboard`):** Cincin donat GDI+ anti-aliased dengan ujung busur membulat, persentase tengah berfont `IBM Plex Mono`, dan legenda `Sudah` vs `Belum`.
 - **CompetencyMeterRow (`HalamanDosen`):** Bar progres kapsul membulat dengan skor `IBM Plex Mono` rata kanan.
-- **DataGridView (`StyleDataGridView` + `PaintStatusPillCell` + `PaintActionButtonCell`):** Baris tinggi `44px–46px`, header `#F1F5F9`, sorotan baris terpilih `#E6F4F8` menyatu penuh di belakang badge status pil dan tombol aksi berikon vektor, serta pesan *empty state* terpusat saat data kosong.
+- **DataGridView (`StyleDataGridView` + `PaintStatusPillCell` + `PaintActionButtonCell`):** Baris tinggi `44px–46px`, header `#F1F5F9`, sorotan baris terpilih `#E6F4F8` menyatu penuh di belakang badge status pil dan tombol aksi teks bersih, serta pesan *empty state* terpusat saat data kosong.
 
 ## Do's and Don'ts
 

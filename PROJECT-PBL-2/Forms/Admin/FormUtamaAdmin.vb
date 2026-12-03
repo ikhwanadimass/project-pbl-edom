@@ -40,10 +40,10 @@ Public Class FormUtamaAdmin
         ' Sesuaikan lebar chip agar teks tidak terpotong
         Using g = Me.CreateGraphics()
             Dim textSize = TextRenderer.MeasureText(g, lblUserInfo.Text, lblUserInfo.Font)
-            Dim desiredW As Integer = Math.Max(210, Math.Min(420, textSize.Width + 54))
+            Dim desiredW As Integer = Math.Max(190, Math.Min(440, textSize.Width + 44))
             pnlUserChip.Width = desiredW
             pnlUserChip.Left = panelHeader.ClientSize.Width - desiredW - 24
-            lblUserInfo.Width = desiredW - 42
+            lblUserInfo.Width = desiredW - 28
         End Using
         pnlUserChip.Invalidate()
     End Sub
@@ -73,7 +73,6 @@ Public Class FormUtamaAdmin
         ModTheme.AttachTopBorder(panelNavBottom, ModTheme.ColorSidebarDivider, 1)
         ModTheme.AttachBottomBorder(panelHeader, ModTheme.ColorBorder, 1)
 
-        AddHandler panelBrand.Paint, AddressOf PanelBrand_Paint
         AddHandler pnlUserChip.Paint, AddressOf PnlUserChip_Paint
         AddHandler panelHeader.Resize, Sub(s, e)
                                            pnlUserChip.Left = panelHeader.ClientSize.Width - pnlUserChip.Width - 24
@@ -101,16 +100,11 @@ Public Class FormUtamaAdmin
             AddHandler navBtn.Paint, AddressOf NavButton_Paint
         Next
 
-        ModernUi.AttachModernButton(btnLogout, ModernButtonVariant.GhostOnDark, UiIconKind.Logout, ModTheme.RadiusControl)
+        ModTheme.StyleButtonDanger(btnLogout)
 
         ModTheme.ApplyFormThemeFonts(Me)
         lblBrandTitle.Font = ModTheme.GetDisplayFont(13.0F, FontStyle.Bold)
         lblPageTitle.Font = ModTheme.GetDisplayFont(14.5F, FontStyle.Bold)
-    End Sub
-
-    Private Sub PanelBrand_Paint(sender As Object, e As PaintEventArgs)
-        Dim badgeRect As New Rectangle(16, 20, 42, 42)
-        ModernUi.DrawSoftIconBadge(e.Graphics, badgeRect, UiIconKind.AcademicCap, Color.White, Color.FromArgb(42, 255, 255, 255), 10)
     End Sub
 
     Private Sub PnlUserChip_Paint(sender As Object, e As PaintEventArgs)
@@ -132,8 +126,6 @@ Public Class FormUtamaAdmin
                 g.DrawPath(borderPen, path)
             End Using
         End Using
-
-        ModernUi.DrawVectorIcon(g, UiIconKind.User, New RectangleF(13.0F, (p.Height - 14.0F) / 2.0F, 14.0F, 14.0F), ModTheme.ColorPrimary, 1.7F)
     End Sub
 
     Private Sub NavButton_Paint(sender As Object, e As PaintEventArgs)
@@ -151,7 +143,7 @@ Public Class FormUtamaAdmin
         Dim rect As New Rectangle(0, 0, btn.Width - 1, btn.Height - 1)
 
         If isActive OrElse isHovered Then
-            Dim fillCol As Color = If(isActive, ModTheme.ColorSidebarActive, ModTheme.ColorSidebarHover)
+            Dim fillCol As Color = If(isActive, ModTheme.ColorSidebarActive, Color.FromArgb(20, 255, 255, 255))
             Using path = ModTheme.CreateRoundedPath(rect, ModTheme.RadiusControl)
                 Using fillBrush As New SolidBrush(fillCol)
                     g.FillPath(fillBrush, path)
@@ -171,8 +163,8 @@ Public Class FormUtamaAdmin
         Dim fg As Color = If(isActive, Color.White, ModTheme.ColorSidebarText)
         Dim iconKind As UiIconKind = If(_navIcons.ContainsKey(btn), _navIcons(btn), UiIconKind.None)
         If iconKind <> UiIconKind.None Then
-            Dim iconColor As Color = If(isActive, ModTheme.ColorBrandGold, ModTheme.ColorSidebarText)
-            ModernUi.DrawVectorIcon(g, iconKind, New RectangleF(14.0F, (btn.Height - 16.0F) / 2.0F, 16.0F, 16.0F), iconColor, 1.7F)
+            Dim iconColor As Color = If(isActive, Color.White, ModTheme.ColorSidebarMuted)
+            ModernUi.DrawVectorIcon(g, iconKind, New RectangleF(14.0F, (btn.Height - 16.0F) / 2.0F, 16.0F, 16.0F), iconColor, 1.6F)
         End If
 
         Dim textRect As New Rectangle(42, 0, btn.Width - 52, btn.Height)

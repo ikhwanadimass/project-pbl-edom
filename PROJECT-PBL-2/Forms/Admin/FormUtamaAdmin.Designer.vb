@@ -70,7 +70,7 @@ Partial Class FormUtamaAdmin
         Me.lblBrandTitle.BackColor = System.Drawing.Color.Transparent
         Me.lblBrandTitle.Font = New System.Drawing.Font("Segoe UI", 13.5!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblBrandTitle.ForeColor = System.Drawing.Color.White
-        Me.lblBrandTitle.Location = New System.Drawing.Point(68, 20)
+        Me.lblBrandTitle.Location = New System.Drawing.Point(18, 20)
         Me.lblBrandTitle.Name = "lblBrandTitle"
         Me.lblBrandTitle.Size = New System.Drawing.Size(112, 25)
         Me.lblBrandTitle.TabIndex = 0
@@ -82,7 +82,7 @@ Partial Class FormUtamaAdmin
         Me.lblBrandSubtitle.BackColor = System.Drawing.Color.Transparent
         Me.lblBrandSubtitle.Font = New System.Drawing.Font("Segoe UI", 8.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblBrandSubtitle.ForeColor = System.Drawing.Color.FromArgb(CType(CType(184, Byte), Integer), CType(CType(225, Byte), Integer), CType(CType(238, Byte), Integer))
-        Me.lblBrandSubtitle.Location = New System.Drawing.Point(69, 46)
+        Me.lblBrandSubtitle.Location = New System.Drawing.Point(19, 46)
         Me.lblBrandSubtitle.Name = "lblBrandSubtitle"
         Me.lblBrandSubtitle.Size = New System.Drawing.Size(126, 14)
         Me.lblBrandSubtitle.TabIndex = 1
@@ -241,12 +241,12 @@ Partial Class FormUtamaAdmin
         Me.lblUserInfo.BackColor = System.Drawing.Color.Transparent
         Me.lblUserInfo.Font = New System.Drawing.Font("Segoe UI Semibold", 8.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.lblUserInfo.ForeColor = System.Drawing.Color.FromArgb(CType(CType(51, Byte), Integer), CType(CType(65, Byte), Integer), CType(CType(85, Byte), Integer))
-        Me.lblUserInfo.Location = New System.Drawing.Point(34, 0)
+        Me.lblUserInfo.Location = New System.Drawing.Point(14, 0)
         Me.lblUserInfo.Name = "lblUserInfo"
-        Me.lblUserInfo.Size = New System.Drawing.Size(268, 36)
+        Me.lblUserInfo.Size = New System.Drawing.Size(284, 36)
         Me.lblUserInfo.TabIndex = 0
         Me.lblUserInfo.Text = "Admin | 2026/2027-Ganjil"
-        Me.lblUserInfo.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+        Me.lblUserInfo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         '
         'panelKonten
         '

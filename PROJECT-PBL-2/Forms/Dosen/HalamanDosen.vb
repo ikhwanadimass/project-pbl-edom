@@ -53,9 +53,6 @@ Public Class HalamanDosen
 
         pnlTopHeader.BackColor = ModTheme.ColorHeader
         ModTheme.AttachBottomBorder(pnlTopHeader, ModTheme.ColorBorder, 1)
-        AddHandler pnlTopHeader.Paint, Sub(s, e)
-                                           ModernUi.DrawSoftIconBadge(e.Graphics, New Rectangle(22, 16, 42, 42), UiIconKind.AcademicCap, Color.White, ModTheme.ColorPrimary, 10)
-                                       End Sub
 
         For Each card In New Panel() {pnlMatkulCard, pnlRingkasanCard, pnlKompetensiCard}
             card.BackColor = ModTheme.ColorCardBg
@@ -96,7 +93,7 @@ Public Class HalamanDosen
 
         AddHandler dgvHasil.Paint, AddressOf DgvHasil_PaintEmptyState
 
-        ModTheme.StyleButtonDanger(btnKeluar, UiIconKind.Logout)
+        ModTheme.StyleButtonDanger(btnKeluar)
 
         ModTheme.ApplyFormThemeFonts(Me)
         lblJudul.Font = ModTheme.GetDisplayFont(14.0F, FontStyle.Bold)

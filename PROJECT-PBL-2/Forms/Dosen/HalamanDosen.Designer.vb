@@ -78,7 +78,7 @@ Partial Class HalamanDosen
         Me.lblJudul.AutoSize = True
         Me.lblJudul.Font = New System.Drawing.Font("Segoe UI", 14.0!, System.Drawing.FontStyle.Bold)
         Me.lblJudul.ForeColor = System.Drawing.Color.FromArgb(CType(CType(11, Byte), Integer), CType(CType(31, Byte), Integer), CType(CType(58, Byte), Integer))
-        Me.lblJudul.Location = New System.Drawing.Point(74, 14)
+        Me.lblJudul.Location = New System.Drawing.Point(24, 14)
         Me.lblJudul.Name = "lblJudul"
         Me.lblJudul.Size = New System.Drawing.Size(198, 25)
         Me.lblJudul.TabIndex = 0
@@ -89,7 +89,7 @@ Partial Class HalamanDosen
         Me.lblNamaDosen.AutoSize = True
         Me.lblNamaDosen.Font = New System.Drawing.Font("Segoe UI", 8.75!)
         Me.lblNamaDosen.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
-        Me.lblNamaDosen.Location = New System.Drawing.Point(75, 42)
+        Me.lblNamaDosen.Location = New System.Drawing.Point(25, 42)
         Me.lblNamaDosen.Name = "lblNamaDosen"
         Me.lblNamaDosen.Size = New System.Drawing.Size(102, 15)
         Me.lblNamaDosen.TabIndex = 1

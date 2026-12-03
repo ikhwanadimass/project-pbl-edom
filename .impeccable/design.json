@@ -78,7 +78,7 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Tombol aksi utama ber-radius 8px dengan ikon vektor GDI+ opsional.",
+      "description": "Tombol aksi utama ber-radius 8px berbasis teks bersih.",
       "html": "<button class=\"ds-btn-primary\">Simpan Penugasan</button>",
       "css": ".ds-btn-primary { background: #0C7D9E; color: #FFFFFF; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; padding: 9px 16px; border: none; border-radius: 8px; cursor: pointer; } .ds-btn-primary:hover { background: #096885; } .ds-btn-primary:active { background: #064559; } .ds-btn-primary:focus-visible { outline: 2px solid #0B1F3A; outline-offset: 2px; }"
     },
@@ -88,7 +88,7 @@
       "refersTo": "button-secondary",
       "description": "Tombol aksi sekunder seperti Bersihkan atau Kembali.",
       "html": "<button class=\"ds-btn-secondary\">Bersihkan</button>",
-      "css": ".ds-btn-secondary { background: #F1F5F9; color: #334155; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; padding: 9px 16px; border: 1px solid #DDE5EE; border-radius: 8px; cursor: pointer; } .ds-btn-secondary:hover { background: #E6F4F8; border-color: #0C7D9E; } .ds-btn-secondary:active { background: #D4ECF4; }"
+      "css": ".ds-btn-secondary { background: #F1F5F9; color: #334155; font-family: 'DM Sans', 'Segoe UI', sans-serif; font-size: 13px; font-weight: 700; padding: 9px 16px; border: 1px solid #DDE5EE; border-radius: 8px; cursor: pointer; } .ds-btn-secondary:hover { background: #EBF0F7; border-color: #C4CFDC; } .ds-btn-secondary:active { background: #E2E8F0; }"
     },
     {
       "name": "Danger Soft Button",
@@ -102,7 +102,7 @@
       "name": "Dashboard KPI Card",
       "kind": "card",
       "refersTo": "card-default",
-      "description": "Kartu metrik membulat 10px berbingkai 1px dengan badge ikon lembut pada dashboard Admin.",
+      "description": "Kartu metrik membulat 10px berbingkai 1px yang bersih dan tipografis pada dashboard Admin.",
       "html": "<div class=\"ds-card-kpi\"><div class=\"ds-card-kpi-label\">Sudah Tuntas EDOM</div><div class=\"ds-card-kpi-val\">385</div><div class=\"ds-card-kpi-meta\">80% dari total Mahasiswa</div></div>",
       "css": ".ds-card-kpi { background: #FFFFFF; border: 1px solid #DDE5EE; border-radius: 10px; padding: 14px 16px; font-family: 'DM Sans', 'Segoe UI', sans-serif; } .ds-card-kpi-label { color: #5B6B82; font-size: 12px; font-weight: 700; } .ds-card-kpi-val { color: #0B1F3A; font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 700; margin-top: 4px; } .ds-card-kpi-meta { color: #15803D; font-size: 11px; margin-top: 4px; }"
     },
@@ -128,7 +128,7 @@
       "refersTo": "nav-sidebar-item-active",
       "description": "Item navigasi sidebar membulat 8px dengan garis aksen Academic Gold saat aktif.",
       "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-item is-active\">Dashboard</button><button class=\"ds-nav-item\">Kelola Penugasan</button></nav>",
-      "css": ".ds-nav { background: #0C7D9E; width: 244px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-family: 'DM Sans', 'Segoe UI', sans-serif; } .ds-nav-item { background: transparent; color: #E6F4F8; text-align: left; padding: 11px 14px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; } .ds-nav-item:hover { background: #128DB0; } .ds-nav-item.is-active { background: #1A97BA; color: #FFFFFF; font-weight: 700; box-shadow: inset 0 -3px 0 #FFCC00; }"
+      "css": ".ds-nav { background: #0C7D9E; width: 244px; padding: 12px; display: flex; flex-direction: column; gap: 6px; font-family: 'DM Sans', 'Segoe UI', sans-serif; } .ds-nav-item { background: transparent; color: #E6F4F8; text-align: left; padding: 11px 14px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; } .ds-nav-item:hover { background: rgba(255, 255, 255, 0.08); } .ds-nav-item.is-active { background: #1A97BA; color: #FFFFFF; font-weight: 700; box-shadow: inset 0 -3px 0 #FFCC00; }"
     }
   ],
   "narrative": {
@@ -136,7 +136,7 @@
     "overview": "Sistem desain EDOM mengadopsi bahasa antarmuka Modern Windows 11 Workspace untuk aplikasi desktop VB.NET WinForms di lingkungan Jurusan Teknik Informatika dan Komputer. Seluruh peran—Admin, Dosen, dan Mahasiswa—bekerja di dalam satu kerangka visual yang tenang, responsif terhadap ukuran layar (resizable & maximizable), dan berwibawa secara akademik.\n\nIdentitas warna utama Brand Teal (#0C7D9E) dan aksen Academic Gold (#FFCC00) dipertahankan sepenuhnya, kini dipadukan dengan kanvas sejuk bernuansa Mica (#F3F6FA), kartu putih membulat anti-aliased (10px), tombol dan input modern (8px), badge status berbentuk pil, visualisasi GDI+ kustom (ring donat partisipasi Prodi dan bar progres Kompetensi), serta sistem ikon vektor GDI+ seragam tanpa emoji.",
     "keyCharacteristics": [
       "Permukaan kartu putih bersih ber-radius 10px dengan garis tepi 1px (#DDE5EE) di atas kanvas Cool Mica (#F3F6FA).",
-      "Kontrol interaktif modern ber-radius 8px dengan ikon vektor GDI+ (1.65px–1.75px stroke, tanpa emoji) dan status hover, tekan, fokus, serta nonaktif yang jelas.",
+      "Kontrol interaktif modern ber-radius 8px berbasis tipografi bersih (tanpa ikon dekoratif berlebih) dengan respons hover minimal dan tenang.",
       "Navigasi sidebar Admin berwarna Brand Teal (#0C7D9E) dengan item pil aktif (#1A97BA) dan garis aksen Academic Gold (#FFCC00) setebal 3px di sisi bawah item aktif.",
       "Visualisasi data GDI+ kustom (ProdiDonutCard dan CompetencyMeterRow) serta badge status pil pada seluruh DataGridView.",
       "Tipografi DM Sans (fallback Segoe UI Variable / Segoe UI) untuk antarmuka dan IBM Plex Mono (fallback Cascadia Mono / Consolas) untuk angka KPI, NIM, ID, serta skor evaluasi."

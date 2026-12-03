@@ -126,7 +126,9 @@
       <DependentUpon>FormMahasiswaDashboard.vb</DependentUpon>
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.vb" />
+    <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.vb">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\Mahasiswa\FormIsiKuesioner.Designer.vb">
       <DependentUpon>FormIsiKuesioner.vb</DependentUpon>
       <SubType>Form</SubType>

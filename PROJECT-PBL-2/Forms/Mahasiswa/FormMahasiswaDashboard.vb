@@ -49,10 +49,10 @@ Namespace Forms.Mahasiswa
         Private Sub SesuaikanLebarStudentChip()
             Using g = Me.CreateGraphics()
                 Dim measured = TextRenderer.MeasureText(g, lblInfoHariIni.Text, lblInfoHariIni.Font)
-                Dim desiredW As Integer = Math.Max(220, Math.Min(460, measured.Width + 52))
+                Dim desiredW As Integer = Math.Max(190, Math.Min(460, measured.Width + 32))
                 pnlStudentChip.Width = desiredW
                 pnlStudentChip.Left = btnLogout.Left - desiredW - 14
-                lblInfoHariIni.Width = desiredW - 42
+                lblInfoHariIni.Width = desiredW - 32
             End Using
             pnlStudentChip.Invalidate()
         End Sub
@@ -70,9 +70,6 @@ Namespace Forms.Mahasiswa
 
             pnlTopHeader.BackColor = ModTheme.ColorHeader
             ModTheme.AttachBottomBorder(pnlTopHeader, ModTheme.ColorBorder, 1)
-            AddHandler pnlTopHeader.Paint, Sub(s, e)
-                                               ModernUi.DrawSoftIconBadge(e.Graphics, New Rectangle(22, 16, 42, 42), UiIconKind.AcademicCap, Color.White, ModTheme.ColorPrimary, 10)
-                                           End Sub
             AddHandler pnlTopHeader.Resize, Sub(s, e)
                                                 pnlStudentChip.Left = btnLogout.Left - pnlStudentChip.Width - 14
                                             End Sub
@@ -86,9 +83,6 @@ Namespace Forms.Mahasiswa
             pnlAlertWarning.BackColor = ModTheme.ColorWarningBannerBg
             lblAlertText.ForeColor = ModTheme.ColorWarning
             ModTheme.AttachCardBorder(pnlAlertWarning, ModTheme.ColorWarningBorder, ModTheme.RadiusCard)
-            AddHandler pnlAlertWarning.Paint, Sub(s, e)
-                                                  ModernUi.DrawVectorIcon(e.Graphics, UiIconKind.AlertTriangle, New RectangleF(16.0F, 15.0F, 16.0F, 16.0F), ModTheme.ColorWarning, 1.75F)
-                                              End Sub
 
             ModTheme.AttachCardBorder(pnlProgresBadge, ModTheme.ColorPrimaryTint, ModTheme.RadiusControl)
 
@@ -101,7 +95,7 @@ Namespace Forms.Mahasiswa
             lblTableSub.ForeColor = ModTheme.ColorTextSecondary
             cboTahunAkademik.ForeColor = ModTheme.ColorTextPrimary
 
-            ModTheme.StyleButtonDanger(btnLogout, UiIconKind.Logout)
+            ModTheme.StyleButtonDanger(btnLogout)
             ModTheme.StyleDataGridView(dgvEdom)
             dgvEdom.RowTemplate.Height = 46
             colNo.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
@@ -131,8 +125,6 @@ Namespace Forms.Mahasiswa
                     g.DrawPath(borderPen, path)
                 End Using
             End Using
-
-            ModernUi.DrawVectorIcon(g, UiIconKind.User, New RectangleF(13.0F, (p.Height - 14.0F) / 2.0F, 14.0F, 14.0F), ModTheme.ColorPrimary, 1.7F)
         End Sub
 
         Private Sub DgvEdom_PaintEmptyState(sender As Object, e As PaintEventArgs)
@@ -342,12 +334,12 @@ Namespace Forms.Mahasiswa
                 Dim isBelumTerisi As Boolean = String.Equals(Convert.ToString(dgvEdom.Rows(e.RowIndex).Cells(3).Value), "Belum Terisi", StringComparison.OrdinalIgnoreCase)
                 If isBelumTerisi Then
                     If _isAksesTerbuka Then
-                        ModernUi.PaintActionButtonCell(e, "Isi Kuesioner", UiIconKind.Edit, isPrimary:=True, isDisabled:=False)
+                        ModernUi.PaintActionButtonCell(e, "Isi Kuesioner", UiIconKind.None, isPrimary:=True, isDisabled:=False)
                     Else
-                        ModernUi.PaintActionButtonCell(e, "Akses Ditutup", UiIconKind.Lock, isPrimary:=False, isDisabled:=True)
+                        ModernUi.PaintActionButtonCell(e, "Akses Ditutup", UiIconKind.None, isPrimary:=False, isDisabled:=True)
                     End If
                 Else
-                    ModernUi.PaintActionButtonCell(e, "Lihat Evaluasi", UiIconKind.Eye, isPrimary:=False, isDisabled:=False)
+                    ModernUi.PaintActionButtonCell(e, "Lihat Evaluasi", UiIconKind.None, isPrimary:=False, isDisabled:=False)
                 End If
             End If
         End Sub

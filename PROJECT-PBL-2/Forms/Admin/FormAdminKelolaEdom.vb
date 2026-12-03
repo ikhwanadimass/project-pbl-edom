@@ -85,11 +85,11 @@ Public Class FormAdminKelolaEdom
             cmb.BackColor = ModTheme.ColorCardBg
         Next
 
-        ModTheme.StyleButtonPrimary(btnSimpan, UiIconKind.Plus)
-        ModTheme.StyleButtonDangerSoft(btnHapus, UiIconKind.Trash)
-        ModTheme.StyleButtonSecondary(btnReset, UiIconKind.Reset)
-        ModTheme.StyleButtonSuccess(btnBukaAkses, UiIconKind.Unlock)
-        ModTheme.StyleButtonDanger(btnTutupAkses, UiIconKind.Lock)
+        ModTheme.StyleButtonPrimary(btnSimpan)
+        ModTheme.StyleButtonDangerSoft(btnHapus)
+        ModTheme.StyleButtonSecondary(btnReset)
+        ModTheme.StyleButtonSuccess(btnBukaAkses)
+        ModTheme.StyleButtonDanger(btnTutupAkses)
 
         ModTheme.StyleDataGridView(dgvEdom)
         colId.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)

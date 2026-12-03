@@ -91,10 +91,10 @@ Public Class FormAdminKelolaPertanyaan
         ModernUi.AttachModernInputBox(pnlInputTeks, txtTeksPertanyaan, UiIconKind.None, "Tulis pernyataan penilaian untuk Kompetensi terpilih...", ModTheme.RadiusControl)
         ModernUi.WrapTextBoxInModernContainer(txtCariPertanyaan, UiIconKind.Search, "Cari teks Pertanyaan...", 32)
 
-        ModTheme.StyleButtonPrimary(btnTambah, UiIconKind.Plus)
-        ModTheme.StyleButtonSuccess(btnUbah, UiIconKind.Check)
-        ModTheme.StyleButtonDangerSoft(btnHapus, UiIconKind.Trash)
-        ModTheme.StyleButtonSecondary(btnReset, UiIconKind.Reset)
+        ModTheme.StyleButtonPrimary(btnTambah)
+        ModTheme.StyleButtonSuccess(btnUbah)
+        ModTheme.StyleButtonDangerSoft(btnHapus)
+        ModTheme.StyleButtonSecondary(btnReset)
 
         ModTheme.StyleDataGridView(dgvPertanyaan)
         colNo.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)

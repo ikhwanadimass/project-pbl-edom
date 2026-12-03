@@ -26,8 +26,8 @@ Public Class FormLogin
         chkShowPassword.ForeColor = ModTheme.ColorTextSecondary
         lblFooter.ForeColor = ModTheme.ColorTextMuted
 
-        ModernUi.AttachModernInputBox(pnlInputId, txtIdentifier, UiIconKind.User, "Masukkan NIM atau NIP", ModTheme.RadiusControl)
-        ModernUi.AttachModernInputBox(pnlInputPwd, txtPassword, UiIconKind.Lock, "Masukkan password", ModTheme.RadiusControl)
+        ModernUi.AttachModernInputBox(pnlInputId, txtIdentifier, UiIconKind.None, "Masukkan NIM atau NIP", ModTheme.RadiusControl)
+        ModernUi.AttachModernInputBox(pnlInputPwd, txtPassword, UiIconKind.None, "Masukkan password", ModTheme.RadiusControl)
         ModTheme.StyleButtonPrimary(btnLogin)
 
         ModTheme.ApplyFormThemeFonts(Me)

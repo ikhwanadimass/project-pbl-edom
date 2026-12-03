@@ -8,7 +8,6 @@ Public Class FormAdminDashboard
 
     Private dataTableMhs As DataTable
     Private _prodiCards As Dictionary(Of String, ModernUi.ProdiDonutCard)
-    Private _isAksesTerbuka As Boolean = False
 
     Private Sub FormAdminDashboard_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         InisialisasiKartuProdi()
@@ -54,18 +53,6 @@ Public Class FormAdminDashboard
             ModTheme.AttachCardBorder(card, ModTheme.ColorBorder, ModTheme.RadiusCard)
         Next
 
-        ' Ikon badge lembut di sudut kanan atas masing-masing kartu KPI
-        AttachKpiIcon(cardTotalMhs, UiIconKind.Users, ModTheme.ColorPrimary, ModTheme.ColorPrimarySoft)
-        AttachKpiIcon(cardSudah, UiIconKind.CheckCircle, ModTheme.ColorSuccess, ModTheme.ColorSuccessSoft)
-        AttachKpiIcon(cardBelum, UiIconKind.Clock, ModTheme.ColorDanger, ModTheme.ColorDangerSoft)
-        AddHandler cardAkses.Paint, Sub(s, e)
-                                        Dim p = DirectCast(s, Panel)
-                                        Dim iconKind = If(_isAksesTerbuka, UiIconKind.Unlock, UiIconKind.Lock)
-                                        Dim fg = If(_isAksesTerbuka, ModTheme.ColorSuccess, ModTheme.ColorDanger)
-                                        Dim bg = If(_isAksesTerbuka, ModTheme.ColorSuccessSoft, ModTheme.ColorDangerSoft)
-                                        ModernUi.DrawSoftIconBadge(e.Graphics, New Rectangle(p.Width - 46, 14, 32, 32), iconKind, fg, bg, 8)
-                                    End Sub
-
         For Each lblTitle In New Label() {lblTotalMhsTitle, lblSudahTitle, lblBelumTitle, lblAksesTitle, lblTabelSub}
             lblTitle.ForeColor = ModTheme.ColorTextSecondary
         Next
@@ -95,13 +82,6 @@ Public Class FormAdminDashboard
         lblSudahVal.Font = ModTheme.GetMonoFont(17.5F, FontStyle.Bold)
         lblBelumVal.Font = ModTheme.GetMonoFont(17.5F, FontStyle.Bold)
         lblAksesVal.Font = ModTheme.GetDisplayFont(15.0F, FontStyle.Bold)
-    End Sub
-
-    Private Sub AttachKpiIcon(card As Panel, icon As UiIconKind, fg As Color, bg As Color)
-        AddHandler card.Paint, Sub(s, e)
-                                   Dim p = DirectCast(s, Panel)
-                                   ModernUi.DrawSoftIconBadge(e.Graphics, New Rectangle(p.Width - 46, 14, 32, 32), icon, fg, bg, 8)
-                               End Sub
     End Sub
 
     Private Sub DgvBelumIsi_CellPainting(sender As Object, e As DataGridViewCellPaintingEventArgs)
@@ -159,7 +139,6 @@ Public Class FormAdminDashboard
     End Sub
 
     Private Sub UpdateAksesLabel(terbuka As Boolean)
-        _isAksesTerbuka = terbuka
         If terbuka Then
             lblAksesVal.Text = "TERBUKA"
             lblAksesVal.ForeColor = ModTheme.ColorSuccess
@@ -169,7 +148,6 @@ Public Class FormAdminDashboard
             lblAksesVal.ForeColor = ModTheme.ColorDangerText
             lblAksesMeta.Text = "Pengisian baru sementara ditahan"
         End If
-        cardAkses.Invalidate()
     End Sub
 
     Private Async Sub MuatDashboardAsync()

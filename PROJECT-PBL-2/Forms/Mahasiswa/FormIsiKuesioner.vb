@@ -223,10 +223,10 @@ Namespace Forms.Mahasiswa
                             g.FillEllipse(dotBrush, dotRect)
                         End Using
                     ElseIf isHovered Then
-                        Using fillBrush As New SolidBrush(ModTheme.ColorPrimarySoft)
+                        Using fillBrush As New SolidBrush(Color.White)
                             g.FillEllipse(fillBrush, circleRect)
                         End Using
-                        Using ringPen As New Pen(ModTheme.ColorPrimary, 1.75F)
+                        Using ringPen As New Pen(ColorTranslator.FromHtml("#94A3B8"), 1.75F)
                             g.DrawEllipse(ringPen, circleRect)
                         End Using
                     ElseIf _isReadOnly Then
@@ -256,7 +256,6 @@ Namespace Forms.Mahasiswa
         Private _tabButtons As Button()
         Private _flowPanels As FlowLayoutPanel()
         Private _activeTabIndex As Integer = 0
-        Private _hoveredTabIndex As Integer = -1
 
         Public Sub New()
             InitializeComponent()
@@ -351,14 +350,6 @@ Namespace Forms.Mahasiswa
                 ModTheme.EnableDoubleBuffering(btn)
 
                 AddHandler btn.Click, Sub(s, e) PilihTabKompetensi(idx)
-                AddHandler btn.MouseEnter, Sub(s, e)
-                                               _hoveredTabIndex = idx
-                                               btn.Invalidate()
-                                           End Sub
-                AddHandler btn.MouseLeave, Sub(s, e)
-                                               If _hoveredTabIndex = idx Then _hoveredTabIndex = -1
-                                               btn.Invalidate()
-                                           End Sub
                 AddHandler btn.Paint, AddressOf KompTabButton_Paint
 
                 _tabButtons(i) = btn
@@ -378,13 +369,12 @@ Namespace Forms.Mahasiswa
             End Using
 
             Dim isActive As Boolean = (idx = _activeTabIndex)
-            Dim isHovered As Boolean = (idx = _hoveredTabIndex)
 
             Dim totalInTab As Integer = listPertanyaan.Where(Function(p) p.KompIndex = idx).Count()
             Dim filledInTab As Integer = listPertanyaan.Where(Function(p) p.KompIndex = idx AndAlso p.SelectedScore > 0).Count()
             Dim isComplete As Boolean = (totalInTab > 0 AndAlso filledInTab = totalInTab)
 
-            Dim bg As Color = If(isActive, ModTheme.ColorPrimary, If(isHovered, ModTheme.ColorPrimarySoft, ModTheme.ColorCardBg))
+            Dim bg As Color = If(isActive, ModTheme.ColorPrimary, ModTheme.ColorCardBg)
             Dim borderCol As Color = If(isActive, ModTheme.ColorPrimary, If(isComplete, ModTheme.ColorSuccessBorder, ModTheme.ColorBorder))
             Dim fg As Color = If(isActive, Color.White, ModTheme.ColorTextPrimary)
 
@@ -471,9 +461,6 @@ Namespace Forms.Mahasiswa
             ModTheme.AttachTopBorder(pnlBottomBar, ModTheme.ColorBorder, 1)
             ModTheme.AttachCardBorder(pnlMatrixCard, ModTheme.ColorBorder, ModTheme.RadiusCard)
 
-            AddHandler pnlHeader.Paint, Sub(s, e)
-                                            ModernUi.DrawSoftIconBadge(e.Graphics, New Rectangle(22, 18, 42, 42), UiIconKind.Book, Color.White, ModTheme.ColorPrimary, 10)
-                                        End Sub
             AddHandler pnlMatrixHeaderHost.Paint, AddressOf PnlMatrixHeaderHost_Paint
             AddHandler pnlMatrixHeaderHost.Resize, Sub(s, e) pnlMatrixHeaderHost.Invalidate()
 
@@ -482,8 +469,8 @@ Namespace Forms.Mahasiswa
             lblDosenInfo.ForeColor = ModTheme.ColorPrimary
             lblMatkulInfo.ForeColor = ModTheme.ColorTextSecondary
 
-            ModTheme.StyleButtonPrimary(btnSimpan, UiIconKind.Send)
-            ModTheme.StyleButtonSecondary(btnBatal, UiIconKind.ArrowLeft)
+            ModTheme.StyleButtonPrimary(btnSimpan)
+            ModTheme.StyleButtonSecondary(btnBatal)
 
             ModTheme.ApplyFormThemeFonts(Me)
             lblTitle.Font = ModTheme.GetDisplayFont(13.0F, FontStyle.Bold)
