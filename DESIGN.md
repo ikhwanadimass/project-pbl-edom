@@ -228,7 +228,7 @@ Seluruh layar operasional menggunakan struktur layout responsif (`Dock`, `Anchor
 - **Shell Admin (`FormUtamaAdmin`)**: Membuka `Maximized` dengan sidebar tetap `244px`, header putih `72px` berisi judul + subjudul halaman dan chip identitas pengguna, serta kanvas konten ber-padding `20×18px`.
 - **Dashboard Admin (`FormAdminDashboard`)**: 4 kartu KPI dalam `TableLayoutPanel` 4 kolom proporsional, diikuti 4 kartu `ProdiDonutCard` (`TI`, `TMJ`, `TMD`, `RKS`) dan kartu tabel daftar Mahasiswa belum tuntas.
 - **Manajemen Admin (`FormAdminKelolaEdom`, `FormAdminKelolaPertanyaan`, `FormAdminRiwayatEdom`)**: Tata letak 2 kolom (kartu kontrol/filter di kiri, jarak `16px`, kartu tabel fleksibel di kanan).
-- **Portal Dosen (`HalamanDosen`)**: Jendela *resizable* & *maximizable* (`MinimumSize 1024×640`) dengan header seragam `74px` dan ruang kerja 2 kolom (`58%` tabel per Mata Kuliah di kiri, `42%` kartu ringkasan Klaster Kinerja + 4 bar Kompetensi di kanan).
+- **Portal Dosen (`HalamanDosen`)**: Jendela *resizable* & *maximizable* (`MinimumSize 1024×640`) dengan header seragam `74px` dan ruang kerja 2 kolom (`58%` tabel per Mata Kuliah di kiri, `42%` kartu ringkasan hasil Evaluasi & status mutu mengajar + 4 bar Kompetensi di kanan).
 - **Portal Mahasiswa (`FormMahasiswaDashboard` & `FormIsiKuesioner`)**: Header seragam `74px–78px`, toolbar Periode EDOM + jadwal + badge progres, tabel Penugasan ber-aksi cepat, serta formulir Kuesioner dengan 4 tab Kompetensi berprogres langsung dan matriks pertanyaan responsif.
 
 ## Elevation & Depth
