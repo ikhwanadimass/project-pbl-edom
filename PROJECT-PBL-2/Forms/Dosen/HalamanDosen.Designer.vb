@@ -292,7 +292,7 @@ Partial Class HalamanDosen
         Me.lblKetTotal.Name = "lblKetTotal"
         Me.lblKetTotal.Size = New System.Drawing.Size(184, 19)
         Me.lblKetTotal.TabIndex = 0
-        Me.lblKetTotal.Text = "Ringkasan Klaster Kinerja"
+        Me.lblKetTotal.Text = "Ringkasan Hasil Evaluasi"
         '
         'lblRataTotal
         '
@@ -325,7 +325,7 @@ Partial Class HalamanDosen
         Me.lblSkalaTotal.Name = "lblSkalaTotal"
         Me.lblSkalaTotal.Size = New System.Drawing.Size(218, 15)
         Me.lblSkalaTotal.TabIndex = 3
-        Me.lblSkalaTotal.Text = "Menunggu hasil inferensi fuzzy Mamdani"
+        Me.lblSkalaTotal.Text = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini."
         '
         'pnlRightSpacer
         '

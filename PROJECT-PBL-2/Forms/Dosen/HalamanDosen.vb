@@ -98,7 +98,7 @@ Public Class HalamanDosen
         ModTheme.ApplyFormThemeFonts(Me)
         lblJudul.Font = ModTheme.GetDisplayFont(14.0F, FontStyle.Bold)
         lblRataTotal.Font = ModTheme.GetMonoFont(25.0F, FontStyle.Bold)
-        lblSkalaTotal.Font = ModTheme.GetMonoFont(8.25F, FontStyle.Regular)
+        lblSkalaTotal.Font = ModTheme.GetUiFont(8.5F, FontStyle.Regular)
     End Sub
 
     Private Sub PnlRingkasanCard_Paint(sender As Object, e As PaintEventArgs)
@@ -126,12 +126,13 @@ Public Class HalamanDosen
                 borderCol = ModTheme.ColorBorder
         End Select
 
-        Dim badgeText As String = $"Klaster: {_klasterLabel}"
-        Using badgeFont As Font = ModTheme.GetUiFont(8.75F, FontStyle.Bold)
-            Dim measured = TextRenderer.MeasureText(e.Graphics, badgeText, badgeFont)
-            Dim pillW As Integer = Math.Max(110, measured.Width + 32)
-            Dim pillH As Integer = 30
-            Dim pillRect As New Rectangle(p.Width - pillW - 20, 56, pillW, pillH)
+        Dim badgeText As String = If(String.IsNullOrWhiteSpace(_klasterLabel), "Belum Ada Data", _klasterLabel.Trim())
+        Using badgeFont As Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
+            Dim flags As TextFormatFlags = TextFormatFlags.VerticalCenter Or TextFormatFlags.SingleLine Or TextFormatFlags.NoPrefix
+            Dim measured = TextRenderer.MeasureText(e.Graphics, badgeText, badgeFont, New Size(Integer.MaxValue, Integer.MaxValue), flags)
+            Dim pillW As Integer = measured.Width + 30
+            Dim pillH As Integer = 28
+            Dim pillRect As New Rectangle(p.Width - pillW - 20, 57, pillW, pillH)
             ModernUi.DrawPillBadge(e.Graphics, pillRect, badgeText, fg, bg, borderCol, badgeFont, showDot:=True)
         End Using
     End Sub
@@ -154,7 +155,7 @@ Public Class HalamanDosen
 
         lblRataTotal.Text = "0.00"
         _klasterLabel = "Belum Ada Data"
-        lblSkalaTotal.Text = "Menunggu hasil inferensi fuzzy Mamdani"
+        lblSkalaTotal.Text = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini."
         PosSuffix()
         pnlRingkasanCard.Invalidate()
         dgvHasil.Invalidate()
@@ -297,27 +298,22 @@ Public Class HalamanDosen
                 lblRataTotal.Text = rataTotal.ToString("0.00")
                 PosSuffix()
 
-                ' Tampilkan hasil fuzzy (Klaster Kinerja, skor fuzzy, derajat tertinggi)
+                ' Tampilkan status hasil Evaluasi dari backend FastAPI dan jumlah Evaluasi Mahasiswa yang masuk
+                Dim jumlahEvaluasi As Integer = If(IsValidJsonToken(ringkasan("jumlah_responden")), CInt(Val(ringkasan("jumlah_responden"))), 0)
+                Dim jumlahMatkul As Integer = dgvHasil.Rows.Count
                 Dim fuzzy = TryCast(ringkasan("fuzzy"), JObject)
-                If fuzzy IsNot Nothing Then
+                If fuzzy IsNot Nothing AndAlso jumlahEvaluasi > 0 Then
                     Dim labelToken = fuzzy("label")
-                    Dim label As String = If(IsValidJsonToken(labelToken), labelToken.ToString(), "-")
-                    Dim skorToken = fuzzy("skor_fuzzy")
-                    Dim skorFuzzy As Double = If(IsValidJsonToken(skorToken), Val(skorToken), 0.0)
-                    Dim derajat = TryCast(fuzzy("derajat"), JObject)
-                    Dim derajatMax As Double = 0.0
-                    If derajat IsNot Nothing Then
-                        For Each prop In derajat
-                            If Not IsValidJsonToken(prop.Value) Then Continue For
-                            Dim d As Double = Val(prop.Value)
-                            If d > derajatMax Then derajatMax = d
-                        Next
-                    End If
+                    Dim label As String = If(IsValidJsonToken(labelToken), labelToken.ToString().Trim(), "Belum Ada Data")
                     _klasterLabel = label
-                    lblSkalaTotal.Text = $"Skor Fuzzy: {skorFuzzy.ToString("0.000")}  •  Derajat keanggotaan μ = {derajatMax.ToString("0.000")}"
+                    If jumlahMatkul > 0 Then
+                        lblSkalaTotal.Text = $"Berdasarkan {jumlahEvaluasi} Evaluasi Mahasiswa pada {jumlahMatkul} Mata Kuliah."
+                    Else
+                        lblSkalaTotal.Text = $"Berdasarkan {jumlahEvaluasi} Evaluasi Mahasiswa pada Periode EDOM ini."
+                    End If
                 Else
                     _klasterLabel = "Belum Ada Data"
-                    lblSkalaTotal.Text = "Belum ada klasifikasi fuzzy pada Periode EDOM ini."
+                    lblSkalaTotal.Text = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini."
                 End If
                 pnlRingkasanCard.Invalidate()
             End If
