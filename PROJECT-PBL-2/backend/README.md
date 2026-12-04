@@ -100,6 +100,11 @@ Tanpa `DATABASE_URL`, backend otomatis memakai SQLite dan membuat file `edom.db`
 python -m uvicorn app.main:app --reload
 ```
 
+
+```powershell
+python -m uvicorn app.main:app --reload --env-file .env
+```
+
 ### Langkah 2: Pastikan berhasil
 
 Terminal menampilkan:

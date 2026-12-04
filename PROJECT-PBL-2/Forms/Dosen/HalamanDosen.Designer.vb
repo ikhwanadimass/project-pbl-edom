@@ -33,7 +33,9 @@ Partial Class HalamanDosen
         Me.colMatkul = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.colKelas = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.colResponden = New System.Windows.Forms.DataGridViewTextBoxColumn()
-        Me.colRata = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.colSkor = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.colKlaster = New System.Windows.Forms.DataGridViewTextBoxColumn()
+        Me.colDerajat = New System.Windows.Forms.DataGridViewTextBoxColumn()
         Me.pnlMatkulHeader = New System.Windows.Forms.Panel()
         Me.lblMatkulSub = New System.Windows.Forms.Label()
         Me.lblMatkulTitle = New System.Windows.Forms.Label()
@@ -44,9 +46,10 @@ Partial Class HalamanDosen
         Me.lblKompTitle = New System.Windows.Forms.Label()
         Me.pnlRightSpacer = New System.Windows.Forms.Panel()
         Me.pnlRingkasanCard = New System.Windows.Forms.Panel()
+        Me.lblDerajatTotal = New System.Windows.Forms.Label()
         Me.lblSkalaTotal = New System.Windows.Forms.Label()
         Me.lblSkalaSuffix = New System.Windows.Forms.Label()
-        Me.lblRataTotal = New System.Windows.Forms.Label()
+        Me.lblSkorTotal = New System.Windows.Forms.Label()
         Me.lblKetTotal = New System.Windows.Forms.Label()
         Me.pnlTopHeader.SuspendLayout()
         Me.pnlBody.SuspendLayout()
@@ -199,7 +202,7 @@ Partial Class HalamanDosen
         Me.lblMatkulSub.Name = "lblMatkulSub"
         Me.lblMatkulSub.Size = New System.Drawing.Size(266, 14)
         Me.lblMatkulSub.TabIndex = 1
-        Me.lblMatkulSub.Text = "Rincian partisipasi Mahasiswa dan rata-rata nilai per Kelas."
+        Me.lblMatkulSub.Text = "Rincian partisipasi Mahasiswa, skor, klaster, dan derajat keanggotaan per Kelas."
         '
         'dgvHasil
         '
@@ -210,7 +213,7 @@ Partial Class HalamanDosen
         Me.dgvHasil.BackgroundColor = System.Drawing.Color.White
         Me.dgvHasil.BorderStyle = System.Windows.Forms.BorderStyle.None
         Me.dgvHasil.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing
-        Me.dgvHasil.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.colNo, Me.colMatkul, Me.colKelas, Me.colResponden, Me.colRata})
+        Me.dgvHasil.Columns.AddRange(New System.Windows.Forms.DataGridViewColumn() {Me.colNo, Me.colMatkul, Me.colKelas, Me.colResponden, Me.colSkor, Me.colKlaster, Me.colDerajat})
         Me.dgvHasil.Dock = System.Windows.Forms.DockStyle.Fill
         Me.dgvHasil.Location = New System.Drawing.Point(18, 66)
         Me.dgvHasil.MultiSelect = False
@@ -230,31 +233,45 @@ Partial Class HalamanDosen
         '
         'colMatkul
         '
-        Me.colMatkul.FillWeight = 135.0!
+        Me.colMatkul.FillWeight = 104.0!
         Me.colMatkul.HeaderText = "Mata Kuliah"
         Me.colMatkul.Name = "colMatkul"
         Me.colMatkul.ReadOnly = True
         '
         'colKelas
         '
-        Me.colKelas.FillWeight = 52.0!
+        Me.colKelas.FillWeight = 44.0!
         Me.colKelas.HeaderText = "Kelas"
         Me.colKelas.Name = "colKelas"
         Me.colKelas.ReadOnly = True
         '
         'colResponden
         '
-        Me.colResponden.FillWeight = 62.0!
+        Me.colResponden.FillWeight = 54.0!
         Me.colResponden.HeaderText = "Partisipasi"
         Me.colResponden.Name = "colResponden"
         Me.colResponden.ReadOnly = True
         '
-        'colRata
+        'colSkor
         '
-        Me.colRata.FillWeight = 56.0!
-        Me.colRata.HeaderText = "Rata-rata"
-        Me.colRata.Name = "colRata"
-        Me.colRata.ReadOnly = True
+        Me.colSkor.FillWeight = 44.0!
+        Me.colSkor.HeaderText = "Skor"
+        Me.colSkor.Name = "colSkor"
+        Me.colSkor.ReadOnly = True
+        '
+        'colKlaster
+        '
+        Me.colKlaster.FillWeight = 58.0!
+        Me.colKlaster.HeaderText = "Klaster"
+        Me.colKlaster.Name = "colKlaster"
+        Me.colKlaster.ReadOnly = True
+        '
+        'colDerajat
+        '
+        Me.colDerajat.FillWeight = 132.0!
+        Me.colDerajat.HeaderText = "Derajat (μ)"
+        Me.colDerajat.Name = "colDerajat"
+        Me.colDerajat.ReadOnly = True
         '
         'pnlRightColumn
         '
@@ -272,15 +289,16 @@ Partial Class HalamanDosen
         'pnlRingkasanCard
         '
         Me.pnlRingkasanCard.BackColor = System.Drawing.Color.White
+        Me.pnlRingkasanCard.Controls.Add(Me.lblDerajatTotal)
         Me.pnlRingkasanCard.Controls.Add(Me.lblSkalaTotal)
         Me.pnlRingkasanCard.Controls.Add(Me.lblSkalaSuffix)
-        Me.pnlRingkasanCard.Controls.Add(Me.lblRataTotal)
+        Me.pnlRingkasanCard.Controls.Add(Me.lblSkorTotal)
         Me.pnlRingkasanCard.Controls.Add(Me.lblKetTotal)
         Me.pnlRingkasanCard.Dock = System.Windows.Forms.DockStyle.Top
         Me.pnlRingkasanCard.Location = New System.Drawing.Point(0, 0)
         Me.pnlRingkasanCard.Name = "pnlRingkasanCard"
         Me.pnlRingkasanCard.Padding = New System.Windows.Forms.Padding(20, 18, 20, 18)
-        Me.pnlRingkasanCard.Size = New System.Drawing.Size(493, 158)
+        Me.pnlRingkasanCard.Size = New System.Drawing.Size(493, 180)
         Me.pnlRingkasanCard.TabIndex = 0
         '
         'lblKetTotal
@@ -294,16 +312,16 @@ Partial Class HalamanDosen
         Me.lblKetTotal.TabIndex = 0
         Me.lblKetTotal.Text = "Ringkasan Hasil Evaluasi"
         '
-        'lblRataTotal
+        'lblSkorTotal
         '
-        Me.lblRataTotal.AutoSize = True
-        Me.lblRataTotal.Font = New System.Drawing.Font("Segoe UI", 26.0!, System.Drawing.FontStyle.Bold)
-        Me.lblRataTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
-        Me.lblRataTotal.Location = New System.Drawing.Point(18, 48)
-        Me.lblRataTotal.Name = "lblRataTotal"
-        Me.lblRataTotal.Size = New System.Drawing.Size(96, 48)
-        Me.lblRataTotal.TabIndex = 1
-        Me.lblRataTotal.Text = "0.00"
+        Me.lblSkorTotal.AutoSize = True
+        Me.lblSkorTotal.Font = New System.Drawing.Font("Segoe UI", 26.0!, System.Drawing.FontStyle.Bold)
+        Me.lblSkorTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(12, Byte), Integer), CType(CType(125, Byte), Integer), CType(CType(158, Byte), Integer))
+        Me.lblSkorTotal.Location = New System.Drawing.Point(18, 48)
+        Me.lblSkorTotal.Name = "lblSkorTotal"
+        Me.lblSkorTotal.Size = New System.Drawing.Size(96, 48)
+        Me.lblSkorTotal.TabIndex = 1
+        Me.lblSkorTotal.Text = "-"
         '
         'lblSkalaSuffix
         '
@@ -312,26 +330,37 @@ Partial Class HalamanDosen
         Me.lblSkalaSuffix.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
         Me.lblSkalaSuffix.Location = New System.Drawing.Point(132, 66)
         Me.lblSkalaSuffix.Name = "lblSkalaSuffix"
-        Me.lblSkalaSuffix.Size = New System.Drawing.Size(42, 19)
+        Me.lblSkalaSuffix.Size = New System.Drawing.Size(34, 19)
         Me.lblSkalaSuffix.TabIndex = 2
-        Me.lblSkalaSuffix.Text = "/ 100"
+        Me.lblSkalaSuffix.Text = "Skor"
         '
         'lblSkalaTotal
         '
         Me.lblSkalaTotal.AutoSize = True
         Me.lblSkalaTotal.Font = New System.Drawing.Font("Segoe UI", 8.5!)
         Me.lblSkalaTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
-        Me.lblSkalaTotal.Location = New System.Drawing.Point(20, 114)
+        Me.lblSkalaTotal.Location = New System.Drawing.Point(20, 112)
         Me.lblSkalaTotal.Name = "lblSkalaTotal"
         Me.lblSkalaTotal.Size = New System.Drawing.Size(218, 15)
         Me.lblSkalaTotal.TabIndex = 3
         Me.lblSkalaTotal.Text = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini."
         '
+        'lblDerajatTotal
+        '
+        Me.lblDerajatTotal.Anchor = CType(((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Left) Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+        Me.lblDerajatTotal.Font = New System.Drawing.Font("Consolas", 8.25!)
+        Me.lblDerajatTotal.ForeColor = System.Drawing.Color.FromArgb(CType(CType(91, Byte), Integer), CType(CType(107, Byte), Integer), CType(CType(130, Byte), Integer))
+        Me.lblDerajatTotal.Location = New System.Drawing.Point(20, 136)
+        Me.lblDerajatTotal.Name = "lblDerajatTotal"
+        Me.lblDerajatTotal.Size = New System.Drawing.Size(453, 32)
+        Me.lblDerajatTotal.TabIndex = 4
+        Me.lblDerajatTotal.Text = "Derajat (μ) — Kurang: - · Cukup: - · Baik: -"
+        '
         'pnlRightSpacer
         '
         Me.pnlRightSpacer.BackColor = System.Drawing.Color.FromArgb(CType(CType(243, Byte), Integer), CType(CType(246, Byte), Integer), CType(CType(250, Byte), Integer))
         Me.pnlRightSpacer.Dock = System.Windows.Forms.DockStyle.Top
-        Me.pnlRightSpacer.Location = New System.Drawing.Point(0, 158)
+        Me.pnlRightSpacer.Location = New System.Drawing.Point(0, 180)
         Me.pnlRightSpacer.Name = "pnlRightSpacer"
         Me.pnlRightSpacer.Size = New System.Drawing.Size(493, 16)
         Me.pnlRightSpacer.TabIndex = 1
@@ -343,10 +372,10 @@ Partial Class HalamanDosen
         Me.pnlKompetensiCard.Controls.Add(Me.lblKompSub)
         Me.pnlKompetensiCard.Controls.Add(Me.lblKompTitle)
         Me.pnlKompetensiCard.Dock = System.Windows.Forms.DockStyle.Fill
-        Me.pnlKompetensiCard.Location = New System.Drawing.Point(0, 174)
+        Me.pnlKompetensiCard.Location = New System.Drawing.Point(0, 196)
         Me.pnlKompetensiCard.Name = "pnlKompetensiCard"
         Me.pnlKompetensiCard.Padding = New System.Windows.Forms.Padding(20, 18, 20, 18)
-        Me.pnlKompetensiCard.Size = New System.Drawing.Size(493, 432)
+        Me.pnlKompetensiCard.Size = New System.Drawing.Size(493, 410)
         Me.pnlKompetensiCard.TabIndex = 2
         '
         'lblKompTitle
@@ -377,7 +406,7 @@ Partial Class HalamanDosen
         Me.pnlKompetensiList.BackColor = System.Drawing.Color.White
         Me.pnlKompetensiList.Location = New System.Drawing.Point(20, 72)
         Me.pnlKompetensiList.Name = "pnlKompetensiList"
-        Me.pnlKompetensiList.Size = New System.Drawing.Size(453, 336)
+        Me.pnlKompetensiList.Size = New System.Drawing.Size(453, 314)
         Me.pnlKompetensiList.TabIndex = 2
         '
         'HalamanDosen
@@ -427,13 +456,16 @@ Partial Class HalamanDosen
     Friend WithEvents colMatkul As DataGridViewTextBoxColumn
     Friend WithEvents colKelas As DataGridViewTextBoxColumn
     Friend WithEvents colResponden As DataGridViewTextBoxColumn
-    Friend WithEvents colRata As DataGridViewTextBoxColumn
+    Friend WithEvents colSkor As DataGridViewTextBoxColumn
+    Friend WithEvents colKlaster As DataGridViewTextBoxColumn
+    Friend WithEvents colDerajat As DataGridViewTextBoxColumn
     Friend WithEvents pnlRightColumn As Panel
     Friend WithEvents pnlRingkasanCard As Panel
     Friend WithEvents lblKetTotal As Label
-    Friend WithEvents lblRataTotal As Label
+    Friend WithEvents lblSkorTotal As Label
     Friend WithEvents lblSkalaSuffix As Label
     Friend WithEvents lblSkalaTotal As Label
+    Friend WithEvents lblDerajatTotal As Label
     Friend WithEvents pnlRightSpacer As Panel
     Friend WithEvents pnlKompetensiCard As Panel
     Friend WithEvents lblKompTitle As Label

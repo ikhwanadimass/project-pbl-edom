@@ -235,6 +235,7 @@ def _seed_penugasan_contoh(db: Session) -> None:
     samples = [
         ("TI-3C", "19750101", "Pemrograman Visual", sem),
         ("TI-3A", "19800101", "Sistem Operasi", sem),
+        ("TI-3A", "19800101", "Jaringan Komputer", sem),
         ("TMJ-3A", "19820315", "Teknologi Web", sem),
     ]
     existing = {

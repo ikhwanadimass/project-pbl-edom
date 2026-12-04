@@ -1,4 +1,5 @@
 Imports System.Drawing
+Imports System.Globalization
 Imports System.Windows.Forms
 Imports Newtonsoft.Json.Linq
 Imports PROJECT_PBL_2.Modules
@@ -12,6 +13,18 @@ Public Class HalamanDosen
     Private _meterPedagogik As ModernUi.CompetencyMeterRow
     Private _meterKepribadian As ModernUi.CompetencyMeterRow
     Private _meterSosial As ModernUi.CompetencyMeterRow
+
+    Private Structure KlasterStyle
+        Public ReadOnly Foreground As Color
+        Public ReadOnly Background As Color
+        Public ReadOnly Border As Color
+
+        Public Sub New(fg As Color, bg As Color, borderCol As Color)
+            Foreground = fg
+            Background = bg
+            Border = borderCol
+        End Sub
+    End Structure
 
     Private _klasterLabel As String = "Belum Ada Data"
 
@@ -60,6 +73,7 @@ Public Class HalamanDosen
         Next
 
         AddHandler pnlRingkasanCard.Paint, AddressOf PnlRingkasanCard_Paint
+        AddHandler pnlRingkasanCard.Resize, AddressOf PnlRingkasanCard_Resize
 
         lblJudul.ForeColor = ModTheme.ColorTextPrimary
         lblNamaDosen.ForeColor = ModTheme.ColorTextSecondary
@@ -67,13 +81,17 @@ Public Class HalamanDosen
         lblMatkulTitle.ForeColor = ModTheme.ColorTextPrimary
         lblMatkulSub.ForeColor = ModTheme.ColorTextSecondary
         lblKetTotal.ForeColor = ModTheme.ColorTextPrimary
-        lblRataTotal.ForeColor = ModTheme.ColorPrimary
+        lblSkorTotal.ForeColor = ModTheme.ColorPrimary
         lblSkalaSuffix.ForeColor = ModTheme.ColorTextSecondary
         lblSkalaTotal.ForeColor = ModTheme.ColorTextSecondary
+        lblDerajatTotal.ForeColor = ModTheme.ColorTextSecondary
         lblKompTitle.ForeColor = ModTheme.ColorTextPrimary
         lblKompSub.ForeColor = ModTheme.ColorTextSecondary
 
         ModTheme.StyleDataGridView(dgvHasil)
+        dgvHasil.ColumnHeadersDefaultCellStyle.Padding = New Padding(8, 8, 8, 8)
+        dgvHasil.DefaultCellStyle.Padding = New Padding(8, 6, 8, 6)
+
         colNo.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
         colNo.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
         colNo.DefaultCellStyle.ForeColor = ModTheme.ColorTextSecondary
@@ -86,45 +104,50 @@ Public Class HalamanDosen
         colResponden.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.75F, FontStyle.Regular)
         colResponden.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
 
-        colRata.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
-        colRata.DefaultCellStyle.Font = ModTheme.GetMonoFont(9.25F, FontStyle.Bold)
-        colRata.DefaultCellStyle.ForeColor = ModTheme.ColorPrimaryDeep
-        colRata.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight
+        colSkor.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
+        colSkor.DefaultCellStyle.Font = ModTheme.GetMonoFont(9.25F, FontStyle.Bold)
+        colSkor.DefaultCellStyle.ForeColor = ModTheme.ColorPrimaryDeep
+        colSkor.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight
+
+        colKlaster.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter
+        colKlaster.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter
+
+        colDerajat.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft
+        colDerajat.DefaultCellStyle.Font = ModTheme.GetMonoFont(8.25F, FontStyle.Regular)
+        colDerajat.DefaultCellStyle.ForeColor = ModTheme.ColorTextSecondary
+        colDerajat.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleLeft
 
         AddHandler dgvHasil.Paint, AddressOf DgvHasil_PaintEmptyState
+        AddHandler dgvHasil.CellPainting, AddressOf DgvHasil_CellPainting
 
         ModTheme.StyleButtonDanger(btnKeluar)
 
         ModTheme.ApplyFormThemeFonts(Me)
         lblJudul.Font = ModTheme.GetDisplayFont(14.0F, FontStyle.Bold)
-        lblRataTotal.Font = ModTheme.GetMonoFont(25.0F, FontStyle.Bold)
+        lblSkorTotal.Font = ModTheme.GetMonoFont(25.0F, FontStyle.Bold)
         lblSkalaTotal.Font = ModTheme.GetUiFont(8.5F, FontStyle.Regular)
+        lblDerajatTotal.Font = ModTheme.GetMonoFont(8.25F, FontStyle.Regular)
     End Sub
+
+    Private Shared Function GetKlasterStyle(klaster As String) As KlasterStyle
+        Select Case If(klaster, "").Trim().ToLowerInvariant()
+            Case "baik"
+                Return New KlasterStyle(ModTheme.ColorSuccess, ModTheme.ColorSuccessSoft, ModTheme.ColorSuccessBorder)
+            Case "cukup"
+                Return New KlasterStyle(ModTheme.ColorWarningText, ModTheme.ColorWarningSoft, ModTheme.ColorWarningBorder)
+            Case "kurang"
+                Return New KlasterStyle(ModTheme.ColorDangerText, ModTheme.ColorDangerSoft, ModTheme.ColorDangerSoftHover)
+            Case Else
+                Return New KlasterStyle(ModTheme.ColorTextSecondary, ModTheme.ColorSurfaceSubtle, ModTheme.ColorBorder)
+        End Select
+    End Function
 
     Private Sub PnlRingkasanCard_Paint(sender As Object, e As PaintEventArgs)
         Dim p = DirectCast(sender, Panel)
-        Dim fg As Color
-        Dim bg As Color
-        Dim borderCol As Color
-
-        Select Case _klasterLabel.Trim().ToLowerInvariant()
-            Case "baik"
-                fg = ModTheme.ColorSuccess
-                bg = ModTheme.ColorSuccessSoft
-                borderCol = ModTheme.ColorSuccessBorder
-            Case "cukup"
-                fg = ModTheme.ColorWarningText
-                bg = ModTheme.ColorWarningSoft
-                borderCol = ModTheme.ColorWarningBorder
-            Case "kurang"
-                fg = ModTheme.ColorDangerText
-                bg = ModTheme.ColorDangerSoft
-                borderCol = ModTheme.ColorDangerSoftHover
-            Case Else
-                fg = ModTheme.ColorTextSecondary
-                bg = ModTheme.ColorSurfaceSubtle
-                borderCol = ModTheme.ColorBorder
-        End Select
+        Dim st = GetKlasterStyle(_klasterLabel)
+        Dim fg As Color = st.Foreground
+        Dim bg As Color = st.Background
+        Dim borderCol As Color = st.Border
 
         Dim badgeText As String = If(String.IsNullOrWhiteSpace(_klasterLabel), "Belum Ada Data", _klasterLabel.Trim())
         Using badgeFont As Font = ModTheme.GetUiFont(8.5F, FontStyle.Bold)
@@ -137,6 +160,29 @@ Public Class HalamanDosen
         End Using
     End Sub
 
+    Private Sub DgvHasil_CellPainting(sender As Object, e As DataGridViewCellPaintingEventArgs)
+        If e.RowIndex < 0 OrElse e.ColumnIndex <> colKlaster.Index Then Return
+        Dim klaster As String = If(e.Value IsNot Nothing, e.Value.ToString().Trim(), "-")
+        If klaster = "-" Then Return
+        Dim st = GetKlasterStyle(klaster)
+        ModernUi.PaintStatusPillCell(e, klaster, st.Foreground, st.Background, st.Border, showDot:=True)
+    End Sub
+
+    Private Sub PnlRingkasanCard_Resize(sender As Object, e As EventArgs)
+        AdjustRingkasanLayout()
+    End Sub
+
+    Private Sub AdjustRingkasanLayout()
+        lblSkalaSuffix.Left = lblSkorTotal.Right + 8
+        lblSkalaSuffix.Top = lblSkorTotal.Top + 18
+
+        Dim availW As Integer = Math.Max(180, pnlRingkasanCard.ClientSize.Width - 40)
+        Dim measured = TextRenderer.MeasureText(lblDerajatTotal.Text, lblDerajatTotal.Font, New Size(availW, Integer.MaxValue), TextFormatFlags.WordBreak Or TextFormatFlags.NoPrefix)
+        lblDerajatTotal.Width = availW
+        lblDerajatTotal.Height = Math.Max(18, measured.Height + 2)
+        pnlRingkasanCard.Height = Math.Max(176, lblDerajatTotal.Bottom + 18)
+    End Sub
+
     Private Sub DgvHasil_PaintEmptyState(sender As Object, e As PaintEventArgs)
         Dim dgv = DirectCast(sender, DataGridView)
         If dgv.Rows.Count > 0 Then Return
@@ -146,6 +192,15 @@ Public Class HalamanDosen
         End Using
     End Sub
 
+    Private Sub SetRingkasanEmptyState(Optional statusText As String = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini.")
+        lblSkorTotal.Text = "-"
+        lblSkalaSuffix.Text = "Skor"
+        _klasterLabel = "Belum Ada Data"
+        lblSkalaTotal.Text = statusText
+        lblDerajatTotal.Text = "Derajat (μ) — " & FormatDerajat(Nothing, False)
+        AdjustRingkasanLayout()
+    End Sub
+
     Private Sub ResetHasilTampilan()
         dgvHasil.Rows.Clear()
         If _meterProfesional IsNot Nothing Then _meterProfesional.SetScore(0.0)
@@ -153,16 +208,9 @@ Public Class HalamanDosen
         If _meterKepribadian IsNot Nothing Then _meterKepribadian.SetScore(0.0)
         If _meterSosial IsNot Nothing Then _meterSosial.SetScore(0.0)
 
-        lblRataTotal.Text = "0.00"
-        _klasterLabel = "Belum Ada Data"
-        lblSkalaTotal.Text = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini."
-        PosSuffix()
+        SetRingkasanEmptyState()
         pnlRingkasanCard.Invalidate()
         dgvHasil.Invalidate()
-    End Sub
-
-    Private Sub PosSuffix()
-        lblSkalaSuffix.Left = lblRataTotal.Right + 6
     End Sub
 
     Private Async Sub LoadSemesterAsync()
@@ -264,22 +312,39 @@ Public Class HalamanDosen
                     Dim matkul As String = If(IsValidJsonToken(itemObj("matkul")), itemObj("matkul").ToString(), "")
                     Dim kelas As String = If(IsValidJsonToken(itemObj("kelas")), itemObj("kelas").ToString(), "")
                     Dim responden As String = If(IsValidJsonToken(itemObj("responden")), itemObj("responden").ToString(), "0/0")
-                    Dim rataToken = itemObj("rata_total")
-                    Dim rata As Double = If(IsValidJsonToken(rataToken), Val(rataToken), 0.0)
-                    dgvHasil.Rows.Add(no.ToString(), matkul, kelas, responden, rata.ToString("0.00"))
+                    Dim jumlahRespBaris As Integer = TryReadRoundedInt(itemObj, "jumlah_responden")
+
+                    Dim itemFuzzy = TryCast(itemObj("fuzzy"), JObject)
+                    Dim skorText As String = "-"
+                    Dim klasterText As String = "-"
+                    Dim derajatCompact As String = "-"
+                    Dim derajatTooltip As String = "Belum ada data evaluasi."
+
+                    Dim skorRow As Double = 0.0
+                    If itemFuzzy IsNot Nothing AndAlso jumlahRespBaris > 0 AndAlso TryReadDouble(itemFuzzy("skor_fuzzy"), skorRow) Then
+                        skorText = skorRow.ToString("0.00")
+                        Dim labelToken = itemFuzzy("label")
+                        klasterText = If(IsValidJsonToken(labelToken), labelToken.ToString().Trim(), "-")
+                        Dim derajatObj = TryCast(itemFuzzy("derajat"), JObject)
+                        derajatCompact = FormatDerajat(derajatObj, True)
+                        derajatTooltip = FormatDerajat(derajatObj, False)
+                    End If
+
+                    Dim rowIdx As Integer = dgvHasil.Rows.Add(no.ToString(), matkul, kelas, responden, skorText, klasterText, derajatCompact)
+                    dgvHasil.Rows(rowIdx).Cells(colDerajat.Index).ToolTipText = derajatTooltip
                     no += 1
                 Next
             End If
 
-            ' Ringkasan kompetensi & fuzzy
+            ' Ringkasan kompetensi & hasil inferensi Mamdani
             Dim ringkasan = TryCast(obj("ringkasan"), JObject)
             If ringkasan IsNot Nothing Then
                 Dim rataKomp = TryCast(ringkasan("rata_kompetensi"), JObject)
                 If rataKomp IsNot Nothing Then
                     For Each prop In rataKomp
-                        If Not IsValidJsonToken(prop.Value) Then Continue For
+                        Dim rata As Double = 0.0
+                        If Not TryReadDouble(prop.Value, rata) Then Continue For
                         Dim kategori As String = prop.Key.ToLower()
-                        Dim rata As Double = Val(prop.Value)
                         Select Case kategori
                             Case "profesional"
                                 _meterProfesional.SetScore(rata)
@@ -293,27 +358,29 @@ Public Class HalamanDosen
                     Next
                 End If
 
-                Dim rataTotalToken = ringkasan("rata_total")
-                Dim rataTotal As Double = If(IsValidJsonToken(rataTotalToken), Val(rataTotalToken), 0.0)
-                lblRataTotal.Text = rataTotal.ToString("0.00")
-                PosSuffix()
-
-                ' Tampilkan status hasil Evaluasi dari backend FastAPI dan jumlah Evaluasi Mahasiswa yang masuk
-                Dim jumlahEvaluasi As Integer = If(IsValidJsonToken(ringkasan("jumlah_responden")), CInt(Val(ringkasan("jumlah_responden"))), 0)
+                ' Tampilkan skor centroid, klaster, derajat keanggotaan, dan jumlah evaluasi masuk
+                Dim jumlahEvaluasi As Integer = TryReadRoundedInt(ringkasan, "jumlah_responden")
                 Dim jumlahMatkul As Integer = dgvHasil.Rows.Count
-                Dim fuzzy = TryCast(ringkasan("fuzzy"), JObject)
-                If fuzzy IsNot Nothing AndAlso jumlahEvaluasi > 0 Then
-                    Dim labelToken = fuzzy("label")
-                    Dim label As String = If(IsValidJsonToken(labelToken), labelToken.ToString().Trim(), "Belum Ada Data")
-                    _klasterLabel = label
+                Dim statusEvaluasiText As String = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini."
+                If jumlahEvaluasi > 0 Then
                     If jumlahMatkul > 0 Then
-                        lblSkalaTotal.Text = $"Berdasarkan {jumlahEvaluasi} Evaluasi Mahasiswa pada {jumlahMatkul} Mata Kuliah."
+                        statusEvaluasiText = $"Berdasarkan {jumlahEvaluasi} Evaluasi Mahasiswa pada {jumlahMatkul} Mata Kuliah."
                     Else
-                        lblSkalaTotal.Text = $"Berdasarkan {jumlahEvaluasi} Evaluasi Mahasiswa pada Periode EDOM ini."
+                        statusEvaluasiText = $"Berdasarkan {jumlahEvaluasi} Evaluasi Mahasiswa pada Periode EDOM ini."
                     End If
+                End If
+
+                Dim fuzzy = TryCast(ringkasan("fuzzy"), JObject)
+                Dim skorFuzzy As Double = 0.0
+                If fuzzy IsNot Nothing AndAlso jumlahEvaluasi > 0 AndAlso TryReadDouble(fuzzy("skor_fuzzy"), skorFuzzy) Then
+                    lblSkorTotal.Text = skorFuzzy.ToString("0.00")
+                    Dim labelToken = fuzzy("label")
+                    _klasterLabel = If(IsValidJsonToken(labelToken), labelToken.ToString().Trim(), "Belum Ada Data")
+                    lblSkalaTotal.Text = statusEvaluasiText
+                    lblDerajatTotal.Text = "Derajat (μ) — " & FormatDerajat(TryCast(fuzzy("derajat"), JObject), False)
+                    AdjustRingkasanLayout()
                 Else
-                    _klasterLabel = "Belum Ada Data"
-                    lblSkalaTotal.Text = "Belum ada Evaluasi Mahasiswa pada Periode EDOM ini."
+                    SetRingkasanEmptyState(statusEvaluasiText)
                 End If
                 pnlRingkasanCard.Invalidate()
             End If
@@ -327,6 +394,45 @@ Public Class HalamanDosen
             MessageBox.Show("Gagal memuat hasil Evaluasi: " & ex.Message, "Kesalahan", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
     End Sub
+
+    Private Shared Function TryReadRoundedInt(obj As JObject, key As String) As Integer
+        Dim value As Double = 0.0
+        If obj IsNot Nothing AndAlso TryReadDouble(obj(key), value) Then
+            Return CInt(Math.Round(value))
+        End If
+        Return 0
+    End Function
+
+    Private Shared Function TryReadDouble(token As JToken, ByRef value As Double) As Boolean
+        If Not IsValidJsonToken(token) Then Return False
+        If token.Type = JTokenType.Float OrElse token.Type = JTokenType.Integer Then
+            value = token.Value(Of Double)()
+            Return True
+        End If
+        Return Double.TryParse(token.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture, value)
+    End Function
+
+    Private Shared Function FormatDerajat(derajat As JObject, compact As Boolean) As String
+        Dim keys As String() = {"Kurang", "Cukup", "Baik"}
+        Dim prefixes As String() = {"K", "C", "B"}
+        Dim parts(keys.Length - 1) As String
+
+        For i As Integer = 0 To keys.Length - 1
+            Dim mu As Double = 0.0
+            Dim valText As String = "-"
+            If derajat IsNot Nothing AndAlso TryReadDouble(derajat(keys(i)), mu) Then
+                valText = mu.ToString("0.000")
+            End If
+
+            If compact Then
+                parts(i) = prefixes(i) & ":" & valText
+            Else
+                parts(i) = keys(i) & ": " & valText
+            End If
+        Next
+
+        Return String.Join(If(compact, " ", " · "), parts)
+    End Function
 
     Private Shared Function IsValidJsonToken(token As JToken) As Boolean
         Return token IsNot Nothing AndAlso token.Type <> JTokenType.Null
