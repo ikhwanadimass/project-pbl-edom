@@ -26,7 +26,7 @@ Menggabungkan alur operasional evaluasi akademik per **Penugasan** (kombinasi **
 
 - **Antarmuka**: Aplikasi desktop VB.NET WinForms (`PROJECT-PBL-2.vbproj`) dengan form terpisah untuk login (`FormLogin`), Admin (`FormUtamaAdmin`, `FormAdminDashboard`, `FormAdminKelolaEdom`, `FormAdminKelolaPertanyaan`, `FormAdminRiwayatEdom`), Dosen (`HalamanDosen`), dan Mahasiswa (`FormMahasiswaDashboard`, `FormIsiKuesioner`).
 - **Gerbang Data**: Seluruh baca-tulis data operasional dari WinForms melewati backend REST API FastAPI (`PROJECT-PBL-2/backend`), sesuai [ADR 0001](docs/adr/0001-fastapi-single-data-gateway.md).
-- **Skala Penilaian**: Setiap **Pertanyaan** di dalam **Kuesioner** dinilai dengan skala 1 sampai 5 (`Sangat Buruk`, `Buruk`, `Cukup`, `Baik`, `Sangat Baik`) dan diagregasi menjadi **Skor Kompetensi** (0–100) untuk inferensi fuzzy Mamdani, disertai saran opsional pada setiap **Evaluasi**.
+- **Skala Penilaian**: Setiap **Pertanyaan** di dalam **Kuesioner** dinilai dengan skala 1 sampai 5 (`Sangat Kurang`, `Kurang`, `Cukup`, `Baik`, `Sangat Baik`) dan diagregasi menjadi **Skor Kompetensi** (0–100) untuk inferensi fuzzy Mamdani, disertai saran opsional pada setiap **Evaluasi**.
 
 ## Capabilities and Constraints
 

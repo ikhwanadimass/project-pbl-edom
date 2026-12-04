@@ -45,7 +45,7 @@ Himpunan **Pertanyaan** terstruktur per **Kompetensi** yang berlaku untuk seluru
 _Avoid_: Kuisioner, angket, form pertanyaan
 
 **Pertanyaan**:
-Satu butir pernyataan penilaian di dalam **Kuesioner** yang termasuk ke dalam tepat satu **Kompetensi** dan dinilai dengan skala 1 sampai 5 (`Sangat Buruk`, `Buruk`, `Cukup`, `Baik`, `Sangat Baik`).
+Satu butir pernyataan penilaian di dalam **Kuesioner** yang termasuk ke dalam tepat satu **Kompetensi** dan dinilai dengan skala 1 sampai 5 (`Sangat Kurang`, `Kurang`, `Cukup`, `Baik`, `Sangat Baik`).
 _Avoid_: Soal, butir kuisioner
 
 **Evaluasi**:
