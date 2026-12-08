@@ -6,29 +6,25 @@ mesin inferensi diskret (201 titik) tanpa mengubah kode produksi.
 from dataclasses import dataclass
 from itertools import product
 from math import sqrt
+from typing import Literal
+
+from app.fuzzy.edom_config import HIMPUNAN, KLASTER_KODE, KOMPETENSI, LABELS, konsekuen
 
 
-KOMPETENSI = ("pedagogik", "profesional", "kepribadian", "sosial")
-LABELS = ("Kurang", "Cukup", "Baik")
-KLASTER_KODE = {"Kurang": 1, "Cukup": 3, "Baik": 4}
-_LEVEL = {"Kurang": 1, "Cukup": 2, "Baik": 3}
-
-HIMPUNAN = {
-    "Kurang": (0.0, 0.0, 40.0, 55.0),
-    "Cukup": (40.0, 55.0, 65.0, 80.0),
-    "Baik": (65.0, 80.0, 100.0, 100.0),
-}
+KategoriKasus = Literal["tegas", "tumpang_tindih", "batas"]
 
 
 @dataclass(frozen=True)
 class KasusUji:
     kode: str
-    kategori: str  # "tegas", "tumpang_tindih", "batas"
+    kategori: KategoriKasus
     deskripsi: str
     skor: dict[str, float]
 
 
-def _kasus(kode: str, kategori: str, deskripsi: str, ped: float, pro: float, kep: float, sos: float) -> KasusUji:
+def _kasus(
+    kode: str, kategori: KategoriKasus, deskripsi: str, ped: float, pro: float, kep: float, sos: float
+) -> KasusUji:
     return KasusUji(
         kode=kode,
         kategori=kategori,
@@ -84,15 +80,6 @@ def _trapmf_scalar(x: float, a: float, b: float, c: float, d: float) -> float:
     left = (1.0 if x >= a else 0.0) if b <= a else min(1.0, max(0.0, (x - a) / (b - a)))
     right = (1.0 if x <= d else 0.0) if d <= c else min(1.0, max(0.0, (d - x) / (d - c)))
     return min(left, right)
-
-
-def _konsekuen(combo: tuple[str, ...]) -> str:
-    rata = sum(_LEVEL[lbl] for lbl in combo) / len(combo)
-    if rata <= 1.5:
-        return "Kurang"
-    if rata < 2.5:
-        return "Cukup"
-    return "Baik"
 
 
 def _integrasi_segmen_datar(x_min: float, x_max: float, tinggi: float) -> tuple[float, float]:
@@ -161,7 +148,7 @@ def hitung_fuzzy_kontinu(skor: dict[str, float]) -> HasilKontinu:
         w = min(fuzz[var][lbl] for var, lbl in zip(KOMPETENSI, combo))
         if w > 0.0:
             aturan_aktif_count += 1
-            kons = _konsekuen(combo)
+            kons = konsekuen(combo)
             if w > strength[kons]:
                 strength[kons] = w
 
