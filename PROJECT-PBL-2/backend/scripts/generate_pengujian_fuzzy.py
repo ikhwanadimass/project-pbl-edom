@@ -20,8 +20,6 @@ from app.fuzzy.edom_config import HIMPUNAN, KLASTER_KODE, KOMPETENSI, LABELS, bu
 if TYPE_CHECKING:
     from tests.fuzzy_verifikasi_ref import KasusUji
 
-KASUS_WAKIL_KODE: tuple[str, ...] = ("K06", "K15", "K26")
-
 # Gaya visual sederhana: teks hitam bawaan, latar kuning kontras hanya di header & ringkasan.
 FONT_REGULAR = Font(name="Calibri", size=11, bold=False)
 FONT_BOLD = Font(name="Calibri", size=11, bold=True)
@@ -48,6 +46,29 @@ class DetailRowMap:
     row_klaster: int
 
 
+@dataclass(frozen=True)
+class SegmenSpec:
+    """Spesifikasi satu segmen integrasi pada domain output 0-100."""
+
+    seg_label: str
+    desc: str
+    x_min: int
+    x_max: int
+
+
+@dataclass(frozen=True)
+class SummaryRowSpec:
+    """Spesifikasi satu baris ringkasan pada blok defuzzifikasi & klasifikasi."""
+
+    row: int
+    tahap: str
+    desc: str
+    ket: str
+    is_yellow: bool
+    num_format: str | None
+    formula_fn: Callable[[str], str]
+
+
 def _style_cell(
     cell,
     *,
@@ -72,6 +93,15 @@ def _style_range(ws, min_col: int, min_row: int, max_col: int, max_row: int, **k
     for r in range(min_row, max_row + 1):
         for c in range(min_col, max_col + 1):
             _style_cell(ws.cell(row=r, column=c), **kwargs)
+
+
+def _rumus_lookup_label(cell_ref: str, target_col: str, *, sheet_prefix: str = "") -> str:
+    """Bangkitkan rumus IF berjenjang pemetaan label Kurang/Cukup/Baik ke kolom parameter."""
+    prefix = f"{sheet_prefix}!" if sheet_prefix else ""
+    ref_k = f"{prefix}${target_col}${PARAM_ROW_BY_LABEL['Kurang']}"
+    ref_c = f"{prefix}${target_col}${PARAM_ROW_BY_LABEL['Cukup']}"
+    ref_b = f"{prefix}${target_col}${PARAM_ROW_BY_LABEL['Baik']}"
+    return f'=IF({cell_ref}="Kurang",{ref_k},IF({cell_ref}="Cukup",{ref_c},{ref_b}))'
 
 
 def _trapmf_formula(x_ref: str, param_row: int) -> str:
@@ -176,11 +206,7 @@ def _bangun_sheet_basis_aturan(wb: openpyxl.Workbook, rules) -> None:
             ant_letter = get_column_letter(ant_col)
             _style_cell(ws.cell(row=r, column=ant_col, value=lbl), align="center")
             _style_cell(
-                ws.cell(
-                    row=r,
-                    column=lvl_col,
-                    value=f'=IF({ant_letter}{r}="Kurang",$F$5,IF({ant_letter}{r}="Cukup",$F$6,$F$7))',
-                ),
+                ws.cell(row=r, column=lvl_col, value=_rumus_lookup_label(f"{ant_letter}{r}", "F")),
                 num_format="0",
                 align="center",
             )
@@ -190,7 +216,7 @@ def _bangun_sheet_basis_aturan(wb: openpyxl.Workbook, rules) -> None:
             align="center",
         )
         _style_cell(
-            ws.cell(row=r, column=12, value=f'=IF(K{r}="Kurang",$G$5,IF(K{r}="Cukup",$G$6,$G$7))'),
+            ws.cell(row=r, column=12, value=_rumus_lookup_label(f"K{r}", "G")),
             num_format="0",
             align="center",
         )
@@ -201,161 +227,178 @@ def _bangun_sheet_basis_aturan(wb: openpyxl.Workbook, rules) -> None:
     ws.freeze_panes = "A17"
 
 
+def _tulis_baris_segmen(
+    ws,
+    *,
+    row: int,
+    spec: SegmenSpec,
+    label_baris: str,
+    n_cases: int,
+    formula_fn: Callable[[str], str],
+    bold: bool = False,
+) -> None:
+    """Tulis satu baris perhitungan segmen beserta formula seluruh kolom kasus."""
+    _style_cell(ws.cell(row=row, column=1, value=spec.seg_label), bold=bold, align="center")
+    _style_cell(ws.cell(row=row, column=2, value=label_baris), bold=bold)
+    _style_cell(ws.cell(row=row, column=3, value=spec.desc), bold=bold)
+    for idx in range(n_cases):
+        col = get_column_letter(4 + idx)
+        _style_cell(ws.cell(row=row, column=4 + idx, value=formula_fn(col)), bold=bold, num_format="0.0000")
+
+
 def _bangun_segmen_datar(
     ws,
     *,
+    spec: SegmenSpec,
     start_row: int,
-    seg_label: str,
-    desc: str,
-    x_min: int,
-    x_max: int,
     strength_row: int,
     n_cases: int,
 ) -> tuple[int, int]:
     """Tulis rumus luas dan momen untuk segmen datar [x_min, x_max]."""
     luas_row = start_row
     momen_row = start_row + 1
-    _style_cell(ws.cell(row=luas_row, column=1, value=seg_label), align="center")
-    _style_cell(ws.cell(row=luas_row, column=2, value=f"Luas {seg_label} [{x_min}, {x_max}]"))
-    _style_cell(ws.cell(row=luas_row, column=3, value=desc))
-    _style_cell(ws.cell(row=momen_row, column=1, value=seg_label), align="center")
-    _style_cell(ws.cell(row=momen_row, column=2, value=f"Momen {seg_label} [{x_min}, {x_max}]"))
-    _style_cell(ws.cell(row=momen_row, column=3, value=desc))
-    for idx in range(n_cases):
-        col = get_column_letter(4 + idx)
-        _style_cell(ws.cell(row=luas_row, column=4 + idx, value=f"={col}{strength_row}*({x_max}-{x_min})"), num_format="0.0000")
-        _style_cell(
-            ws.cell(row=momen_row, column=4 + idx, value=f"={col}{strength_row}*({x_max}^2-{x_min}^2)/2"),
-            num_format="0.0000",
-        )
+    _tulis_baris_segmen(
+        ws,
+        row=luas_row,
+        spec=spec,
+        label_baris=f"Luas {spec.seg_label} [{spec.x_min}, {spec.x_max}]",
+        n_cases=n_cases,
+        formula_fn=lambda col: f"={col}{strength_row}*({spec.x_max}-{spec.x_min})",
+    )
+    _tulis_baris_segmen(
+        ws,
+        row=momen_row,
+        spec=spec,
+        label_baris=f"Momen {spec.seg_label} [{spec.x_min}, {spec.x_max}]",
+        n_cases=n_cases,
+        formula_fn=lambda col: f"={col}{strength_row}*({spec.x_max}^2-{spec.x_min}^2)/2",
+    )
     return luas_row, momen_row
+
+
+def _bangun_blok_sub_integral(
+    ws,
+    *,
+    spec: SegmenSpec,
+    start_row: int,
+    t_start: int,
+    y_start: int,
+    n_cases: int,
+    sub_prefix: str,
+    total_prefix: str,
+    sub_formula_fn: Callable[[str, int, int, int, int], str],
+) -> int:
+    """Tulis 6 baris sub-interval integral linear dan baris total SUM-nya."""
+    for k in range(6):
+        r = start_row + k
+        ta_row, tb_row = t_start + k, t_start + k + 1
+        ya_row, yb_row = y_start + k, y_start + k + 1
+        _tulis_baris_segmen(
+            ws,
+            row=r,
+            spec=spec,
+            label_baris=f"{sub_prefix} [t{k+1}, t{k+2}]",
+            n_cases=n_cases,
+            formula_fn=lambda col, ta=ta_row, tb=tb_row, ya=ya_row, yb=yb_row: sub_formula_fn(col, ta, tb, ya, yb),
+        )
+
+    total_row = start_row + 6
+    _tulis_baris_segmen(
+        ws,
+        row=total_row,
+        spec=spec,
+        label_baris=f"{total_prefix} {spec.seg_label} [{spec.x_min}, {spec.x_max}]",
+        n_cases=n_cases,
+        formula_fn=lambda col: f"=SUM({col}{start_row}:{col}{start_row+5})",
+        bold=True,
+    )
+    return total_row
 
 
 def _bangun_segmen_transisi(
     ws,
     *,
+    spec: SegmenSpec,
     start_row: int,
-    seg_label: str,
-    desc: str,
-    x_min: int,
-    x_max: int,
     w_left_row: int,
     w_right_row: int,
     n_cases: int,
 ) -> tuple[int, int]:
     """Tulis rumus pemecahan titik potong (SMALL) dan integral linear sepotong-sepotong."""
-    lebar = x_max - x_min
+    lebar = spec.x_max - spec.x_min
     p_start = start_row
     p_defs = [
-        ("p1 (x_min)", f"={x_min}"),
-        ("p2 (x_max)", f"={x_max}"),
-        ("p3 (titik tengah)", f"=({x_min}+{x_max})/2"),
-        ("p4 (potong w_kiri turun)", f"={x_max}-{lebar}*{{col}}{w_left_row}"),
-        ("p5 (potong w_kanan naik)", f"={x_min}+{lebar}*{{col}}{w_right_row}"),
-        ("p6 (potong w_kanan turun)", f"={x_max}-{lebar}*{{col}}{w_right_row}"),
-        ("p7 (potong w_kiri naik)", f"={x_min}+{lebar}*{{col}}{w_left_row}"),
+        ("p1 (x_min)", f"={spec.x_min}"),
+        ("p2 (x_max)", f"={spec.x_max}"),
+        ("p3 (titik tengah)", f"=({spec.x_min}+{spec.x_max})/2"),
+        ("p4 (potong w_kiri turun)", f"={spec.x_max}-{lebar}*{{col}}{w_left_row}"),
+        ("p5 (potong w_kanan naik)", f"={spec.x_min}+{lebar}*{{col}}{w_right_row}"),
+        ("p6 (potong w_kanan turun)", f"={spec.x_max}-{lebar}*{{col}}{w_right_row}"),
+        ("p7 (potong w_kiri naik)", f"={spec.x_min}+{lebar}*{{col}}{w_left_row}"),
     ]
     for k, (lbl, tmpl) in enumerate(p_defs):
-        r = p_start + k
-        _style_cell(ws.cell(row=r, column=1, value=seg_label), align="center")
-        _style_cell(ws.cell(row=r, column=2, value=f"Titik Kandidat {lbl}"))
-        _style_cell(ws.cell(row=r, column=3, value=desc))
-        for idx in range(n_cases):
-            col = get_column_letter(4 + idx)
-            _style_cell(ws.cell(row=r, column=4 + idx, value=tmpl.format(col=col)), num_format="0.0000")
+        _tulis_baris_segmen(
+            ws,
+            row=p_start + k,
+            spec=spec,
+            label_baris=f"Titik Kandidat {lbl}",
+            n_cases=n_cases,
+            formula_fn=lambda col, t=tmpl: t.format(col=col),
+        )
 
     t_start = p_start + 7
     for k in range(1, 8):
-        r = t_start + k - 1
-        _style_cell(ws.cell(row=r, column=1, value=seg_label), align="center")
-        _style_cell(ws.cell(row=r, column=2, value=f"Titik Terurut t{k} (SMALL)"))
-        _style_cell(ws.cell(row=r, column=3, value=desc))
-        for idx in range(n_cases):
-            col = get_column_letter(4 + idx)
-            _style_cell(
-                ws.cell(row=r, column=4 + idx, value=f"=SMALL({col}${p_start}:{col}${p_start+6},{k})"),
-                num_format="0.0000",
-            )
+        _tulis_baris_segmen(
+            ws,
+            row=t_start + k - 1,
+            spec=spec,
+            label_baris=f"Titik Terurut t{k} (SMALL)",
+            n_cases=n_cases,
+            formula_fn=lambda col, idx_k=k: f"=SMALL({col}${p_start}:{col}${p_start+6},{idx_k})",
+        )
 
     y_start = t_start + 7
     for k in range(1, 8):
-        r = y_start + k - 1
         t_row = t_start + k - 1
-        _style_cell(ws.cell(row=r, column=1, value=seg_label), align="center")
-        _style_cell(ws.cell(row=r, column=2, value=f"Nilai Agregasi y(t{k})"))
-        _style_cell(ws.cell(row=r, column=3, value=desc))
-        for idx in range(n_cases):
-            col = get_column_letter(4 + idx)
-            formula = (
-                f"=MAX(MIN({col}${w_left_row},({x_max}-{col}{t_row})/{lebar}),"
-                f"MIN({col}${w_right_row},({col}{t_row}-{x_min})/{lebar}))"
-            )
-            _style_cell(ws.cell(row=r, column=4 + idx, value=formula), num_format="0.0000")
-
-    luas_sub_start = y_start + 7
-    for k in range(6):
-        r = luas_sub_start + k
-        a_row, b_row = t_start + k, t_start + k + 1
-        ya_row, yb_row = y_start + k, y_start + k + 1
-        _style_cell(ws.cell(row=r, column=1, value=seg_label), align="center")
-        _style_cell(ws.cell(row=r, column=2, value=f"Sub-Luas [t{k+1}, t{k+2}]"))
-        _style_cell(ws.cell(row=r, column=3, value=desc))
-        for idx in range(n_cases):
-            col = get_column_letter(4 + idx)
-            _style_cell(
-                ws.cell(
-                    row=r,
-                    column=4 + idx,
-                    value=f"=(({col}{ya_row}+{col}{yb_row})/2)*({col}{b_row}-{col}{a_row})",
-                ),
-                num_format="0.0000",
-            )
-
-    luas_total_row = luas_sub_start + 6
-    _style_cell(ws.cell(row=luas_total_row, column=1, value=seg_label), bold=True, align="center")
-    _style_cell(ws.cell(row=luas_total_row, column=2, value=f"Luas {seg_label} [{x_min}, {x_max}]"), bold=True)
-    _style_cell(ws.cell(row=luas_total_row, column=3, value=desc), bold=True)
-    for idx in range(n_cases):
-        col = get_column_letter(4 + idx)
-        _style_cell(
-            ws.cell(row=luas_total_row, column=4 + idx, value=f"=SUM({col}{luas_sub_start}:{col}{luas_sub_start+5})"),
-            bold=True,
-            num_format="0.0000",
+        _tulis_baris_segmen(
+            ws,
+            row=y_start + k - 1,
+            spec=spec,
+            label_baris=f"Nilai Agregasi y(t{k})",
+            n_cases=n_cases,
+            formula_fn=lambda col, tr=t_row: (
+                f"=MAX(MIN({col}${w_left_row},({spec.x_max}-{col}{tr})/{lebar}),"
+                f"MIN({col}${w_right_row},({col}{tr}-{spec.x_min})/{lebar}))"
+            ),
         )
 
-    momen_sub_start = luas_total_row + 1
-    for k in range(6):
-        r = momen_sub_start + k
-        a_row, b_row = t_start + k, t_start + k + 1
-        ya_row, yb_row = y_start + k, y_start + k + 1
-        _style_cell(ws.cell(row=r, column=1, value=seg_label), align="center")
-        _style_cell(ws.cell(row=r, column=2, value=f"Sub-Momen [t{k+1}, t{k+2}]"))
-        _style_cell(ws.cell(row=r, column=3, value=desc))
-        for idx in range(n_cases):
-            col = get_column_letter(4 + idx)
-            _style_cell(
-                ws.cell(
-                    row=r,
-                    column=4 + idx,
-                    value=(
-                        f"=(({col}{b_row}-{col}{a_row})/6)*"
-                        f"({col}{ya_row}*(2*{col}{a_row}+{col}{b_row})+{col}{yb_row}*({col}{a_row}+2*{col}{b_row}))"
-                    ),
-                ),
-                num_format="0.0000",
-            )
-
-    momen_total_row = momen_sub_start + 6
-    _style_cell(ws.cell(row=momen_total_row, column=1, value=seg_label), bold=True, align="center")
-    _style_cell(ws.cell(row=momen_total_row, column=2, value=f"Momen {seg_label} [{x_min}, {x_max}]"), bold=True)
-    _style_cell(ws.cell(row=momen_total_row, column=3, value=desc), bold=True)
-    for idx in range(n_cases):
-        col = get_column_letter(4 + idx)
-        _style_cell(
-            ws.cell(row=momen_total_row, column=4 + idx, value=f"=SUM({col}{momen_sub_start}:{col}{momen_sub_start+5})"),
-            bold=True,
-            num_format="0.0000",
-        )
+    luas_total_row = _bangun_blok_sub_integral(
+        ws,
+        spec=spec,
+        start_row=y_start + 7,
+        t_start=t_start,
+        y_start=y_start,
+        n_cases=n_cases,
+        sub_prefix="Sub-Luas",
+        total_prefix="Luas",
+        sub_formula_fn=lambda col, ta_row, tb_row, ya_row, yb_row: (
+            f"=(({col}{ya_row}+{col}{yb_row})/2)*({col}{tb_row}-{col}{ta_row})"
+        ),
+    )
+    momen_total_row = _bangun_blok_sub_integral(
+        ws,
+        spec=spec,
+        start_row=luas_total_row + 1,
+        t_start=t_start,
+        y_start=y_start,
+        n_cases=n_cases,
+        sub_prefix="Sub-Momen",
+        total_prefix="Momen",
+        sub_formula_fn=lambda col, ta_row, tb_row, ya_row, yb_row: (
+            f"=(({col}{tb_row}-{col}{ta_row})/6)*"
+            f"({col}{ya_row}*(2*{col}{ta_row}+{col}{tb_row})+{col}{yb_row}*({col}{ta_row}+2*{col}{tb_row}))"
+        ),
+    )
     return luas_total_row, momen_total_row
 
 
@@ -497,53 +540,38 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
 
     seg1_luas_row, seg1_momen_row = _bangun_segmen_datar(
         ws,
+        spec=SegmenSpec("Segmen 1", "Datar Kurang", x0, x1),
         start_row=118,
-        seg_label="Segmen 1",
-        desc="Datar Kurang",
-        x_min=x0,
-        x_max=x1,
         strength_row=strength_rows["Kurang"],
         n_cases=n_cases,
     )
     seg2_luas_row, seg2_momen_row = _bangun_segmen_transisi(
         ws,
+        spec=SegmenSpec("Segmen 2", "Transisi Kurang-Cukup", x1, x2),
         start_row=seg1_momen_row + 1,
-        seg_label="Segmen 2",
-        desc="Transisi Kurang-Cukup",
-        x_min=x1,
-        x_max=x2,
         w_left_row=strength_rows["Kurang"],
         w_right_row=strength_rows["Cukup"],
         n_cases=n_cases,
     )
     seg3_luas_row, seg3_momen_row = _bangun_segmen_datar(
         ws,
+        spec=SegmenSpec("Segmen 3", "Datar Cukup", x2, x3),
         start_row=seg2_momen_row + 1,
-        seg_label="Segmen 3",
-        desc="Datar Cukup",
-        x_min=x2,
-        x_max=x3,
         strength_row=strength_rows["Cukup"],
         n_cases=n_cases,
     )
     seg4_luas_row, seg4_momen_row = _bangun_segmen_transisi(
         ws,
+        spec=SegmenSpec("Segmen 4", "Transisi Cukup-Baik", x3, x4),
         start_row=seg3_momen_row + 1,
-        seg_label="Segmen 4",
-        desc="Transisi Cukup-Baik",
-        x_min=x3,
-        x_max=x4,
         w_left_row=strength_rows["Cukup"],
         w_right_row=strength_rows["Baik"],
         n_cases=n_cases,
     )
     seg5_luas_row, seg5_momen_row = _bangun_segmen_datar(
         ws,
+        spec=SegmenSpec("Segmen 5", "Datar Baik", x4, x5),
         start_row=seg4_momen_row + 1,
-        seg_label="Segmen 5",
-        desc="Datar Baik",
-        x_min=x4,
-        x_max=x5,
         strength_row=strength_rows["Baik"],
         n_cases=n_cases,
     )
@@ -562,8 +590,8 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
     r_lbl = defuzz_hdr + 7
     r_kode = defuzz_hdr + 8
 
-    summary_specs: list[tuple[int, str, str, str, bool, str | None, Callable[[str], str]]] = [
-        (
+    summary_specs = [
+        SummaryRowSpec(
             r_luas,
             "Total",
             "Total Luas Agregat",
@@ -572,7 +600,7 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
             "0.000000",
             lambda col: f"=SUM({col}{seg1_luas_row},{col}{seg2_luas_row},{col}{seg3_luas_row},{col}{seg4_luas_row},{col}{seg5_luas_row})",
         ),
-        (
+        SummaryRowSpec(
             r_momen,
             "Total",
             "Total Momen Pertama",
@@ -581,7 +609,7 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
             "0.000000",
             lambda col: f"=SUM({col}{seg1_momen_row},{col}{seg2_momen_row},{col}{seg3_momen_row},{col}{seg4_momen_row},{col}{seg5_momen_row})",
         ),
-        (
+        SummaryRowSpec(
             r_cent,
             "Defuzzifikasi",
             "Centroid Kontinu (Excel)",
@@ -590,7 +618,7 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
             "0.000000",
             lambda col: f"=IF({col}{r_luas}>0,{col}{r_momen}/{col}{r_luas},50)",
         ),
-        (
+        SummaryRowSpec(
             r_mu_k,
             "Derajat Output",
             "Derajat keanggotaan pada Centroid",
@@ -599,7 +627,7 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
             "0.0000",
             lambda col: _trapmf_formula(f"{col}{r_cent}", PARAM_ROW_BY_LABEL["Kurang"]),
         ),
-        (
+        SummaryRowSpec(
             r_mu_c,
             "Derajat Output",
             "Derajat keanggotaan pada Centroid",
@@ -608,7 +636,7 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
             "0.0000",
             lambda col: _trapmf_formula(f"{col}{r_cent}", PARAM_ROW_BY_LABEL["Cukup"]),
         ),
-        (
+        SummaryRowSpec(
             r_mu_b,
             "Derajat Output",
             "Derajat keanggotaan pada Centroid",
@@ -617,7 +645,7 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
             "0.0000",
             lambda col: _trapmf_formula(f"{col}{r_cent}", PARAM_ROW_BY_LABEL["Baik"]),
         ),
-        (
+        SummaryRowSpec(
             r_lbl,
             "Klasifikasi",
             "Label Klaster Kinerja (Excel)",
@@ -626,28 +654,28 @@ def _bangun_sheet_perhitungan_detail(wb: openpyxl.Workbook, kasus_list: Sequence
             None,
             lambda col: f'=IF(AND({col}{r_mu_k}>={col}{r_mu_c},{col}{r_mu_k}>={col}{r_mu_b}),"Kurang",IF({col}{r_mu_c}>={col}{r_mu_b},"Cukup","Baik"))',
         ),
-        (
+        SummaryRowSpec(
             r_kode,
             "Klasifikasi",
             "Kode Klaster (Excel)",
             "1 / 3 / 4",
             True,
             "0",
-            lambda col: f"=IF({col}{r_lbl}=\"Kurang\",'Basis 81 Aturan'!$G$5,IF({col}{r_lbl}=\"Cukup\",'Basis 81 Aturan'!$G$6,'Basis 81 Aturan'!$G$7))",
+            lambda col: _rumus_lookup_label(f"{col}{r_lbl}", "G", sheet_prefix="'Basis 81 Aturan'"),
         ),
     ]
-    for r, tahap, desc, ket, is_yellow, fmt, formula_fn in summary_specs:
-        _style_cell(ws.cell(row=r, column=1, value=tahap), bold=is_yellow, yellow=is_yellow, align="center")
-        _style_cell(ws.cell(row=r, column=2, value=desc), bold=is_yellow, yellow=is_yellow)
-        _style_cell(ws.cell(row=r, column=3, value=ket), bold=is_yellow, yellow=is_yellow, align="center")
+    for spec in summary_specs:
+        _style_cell(ws.cell(row=spec.row, column=1, value=spec.tahap), bold=spec.is_yellow, yellow=spec.is_yellow, align="center")
+        _style_cell(ws.cell(row=spec.row, column=2, value=spec.desc), bold=spec.is_yellow, yellow=spec.is_yellow)
+        _style_cell(ws.cell(row=spec.row, column=3, value=spec.ket), bold=spec.is_yellow, yellow=spec.is_yellow, align="center")
         for idx in range(n_cases):
             col = get_column_letter(4 + idx)
             _style_cell(
-                ws.cell(row=r, column=4 + idx, value=formula_fn(col)),
-                bold=is_yellow,
-                yellow=is_yellow,
-                num_format=fmt,
-                align="center" if r in (r_lbl, r_kode) else "right",
+                ws.cell(row=spec.row, column=4 + idx, value=spec.formula_fn(col)),
+                bold=spec.is_yellow,
+                yellow=spec.is_yellow,
+                num_format=spec.num_format,
+                align="center" if spec.row in (r_lbl, r_kode) else "right",
             )
 
     ws.column_dimensions["A"].width = 14
@@ -809,9 +837,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=default_out, help="Path file output .xlsx")
     args = parser.parse_args()
 
-    kasus_wakil = [k for k in DATASET_30_KASUS if k.kode in KASUS_WAKIL_KODE]
-    out = buat_workbook_pengujian(args.output, kasus_wakil)
-    print(f"Generated {out} ({len(kasus_wakil)} kasus uji)")
+    out = buat_workbook_pengujian(args.output, DATASET_30_KASUS)
+    print(f"Generated {out} ({len(DATASET_30_KASUS)} kasus uji)")
 
 
 if __name__ == "__main__":

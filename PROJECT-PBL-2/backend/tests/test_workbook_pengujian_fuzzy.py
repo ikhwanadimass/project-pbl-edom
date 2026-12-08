@@ -10,15 +10,13 @@ from openpyxl.utils import get_column_letter
 import pytest
 
 from app.fuzzy.edom_config import HIMPUNAN, KOMPETENSI, LABELS, hitung_fuzzy
-from scripts.generate_pengujian_fuzzy import KASUS_WAKIL_KODE, buat_workbook_pengujian
+from scripts.generate_pengujian_fuzzy import buat_workbook_pengujian
 from tests.fuzzy_verifikasi_ref import (
     DATASET_30_KASUS,
     _trapmf_scalar,
     hitung_fuzzy_kontinu,
     ringkasan_metrik,
 )
-
-KASUS_WAKIL = [k for k in DATASET_30_KASUS if k.kode in KASUS_WAKIL_KODE]
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DOCS_WORKBOOK_PATH = REPO_ROOT / "docs" / "pengujian_fuzzy.xlsx"
@@ -37,14 +35,11 @@ def _collect_formulas(ws) -> list[tuple[str, str]]:
     return formulas
 
 
-def test_workbook_tracer_memuat_81_aturan_rumus_standar_dan_gaya_minimal(tmp_path: Path):
-    out_path = tmp_path / "pengujian_fuzzy.xlsx"
-    result_path = buat_workbook_pengujian(out_path, KASUS_WAKIL)
+def _assert_struktur_rumus_dan_gaya_valid(xlsx_path: Path) -> None:
+    """Audit struktur 3 sheet, 30 kasus, 81 aturan, rumus standar, dan gaya minimal."""
+    assert xlsx_path.exists(), f"Workbook tidak ditemukan: {xlsx_path}"
 
-    assert result_path == out_path
-    assert out_path.exists()
-
-    wb = openpyxl.load_workbook(out_path, data_only=False)
+    wb = openpyxl.load_workbook(xlsx_path, data_only=False)
     assert wb.sheetnames == ["Basis 81 Aturan", "Perhitungan Detail", "Ringkasan Perbandingan"]
 
     for name in wb.sheetnames:
@@ -59,6 +54,10 @@ def test_workbook_tracer_memuat_81_aturan_rumus_standar_dan_gaya_minimal(tmp_pat
     ]
     assert rule_ids == list(range(1, 82))
 
+    ws_det = wb["Perhitungan Detail"]
+    detail_codes = [ws_det.cell(row=5, column=4 + idx).value for idx in range(len(DATASET_30_KASUS))]
+    assert detail_codes == [k.kode for k in DATASET_30_KASUS]
+
     total_formulas = 0
     for name in wb.sheetnames:
         ws = wb[name]
@@ -68,7 +67,7 @@ def test_workbook_tracer_memuat_81_aturan_rumus_standar_dan_gaya_minimal(tmp_pat
             assert not FORBIDDEN_FORMULA_FUNCS.search(formula), (
                 f"Fungsi non-kompatibel di {name}!{coord}: {formula}"
             )
-    assert total_formulas > 300
+    assert total_formulas > 3000
 
     ws_ring = wb["Ringkasan Perbandingan"]
     row_nums = [
@@ -76,7 +75,7 @@ def test_workbook_tracer_memuat_81_aturan_rumus_standar_dan_gaya_minimal(tmp_pat
         for r in range(1, ws_ring.max_row + 1)
         if isinstance(ws_ring.cell(row=r, column=1).value, int)
     ]
-    assert row_nums == [1, 2, 3]
+    assert row_nums == list(range(1, 31))
 
     for name in wb.sheetnames:
         ws = wb[name]
@@ -90,6 +89,20 @@ def test_workbook_tracer_memuat_81_aturan_rumus_standar_dan_gaya_minimal(tmp_pat
                     assert cell.fill.fgColor.rgb in ALLOWED_YELLOW_RGB, (
                         f"Warna latar selain kuning di {name}!{cell.coordinate}: {cell.fill.fgColor.rgb}"
                     )
+
+
+def test_workbook_memuat_30_kasus_81_aturan_rumus_standar_dan_gaya_minimal(tmp_path: Path):
+    out_path = tmp_path / "pengujian_fuzzy.xlsx"
+    result_path = buat_workbook_pengujian(out_path, DATASET_30_KASUS)
+
+    assert result_path == out_path
+    _assert_struktur_rumus_dan_gaya_valid(out_path)
+
+
+def test_workbook_repositori_memuat_30_kasus_terkini_tanpa_lock_file():
+    lock_path = DOCS_WORKBOOK_PATH.with_name(f"~${DOCS_WORKBOOK_PATH.name}")
+    assert not lock_path.exists(), f"Lock file sementara Excel masih ada: {lock_path}"
+    _assert_struktur_rumus_dan_gaya_valid(DOCS_WORKBOOK_PATH)
 
 
 def _evaluasi_dengan_excel_com(source_xlsx: Path, evaluated_xlsx: Path) -> None:
@@ -177,14 +190,14 @@ def test_evaluasi_excel_live_cocok_dengan_integral_kontinu_dan_aplikasi(tmp_path
     row_label = _find_row_by_col_b(ws_det, "Label Klaster Kinerja (Excel)")
     row_kode = _find_row_by_col_b(ws_det, "Kode Klaster (Excel)")
 
+    ws_ring = wb["Ringkasan Perbandingan"]
+    referensi = [(kasus, hitung_fuzzy_kontinu(kasus.skor), hitung_fuzzy(kasus.skor)) for kasus in DATASET_30_KASUS]
+
     selisih_list: list[float] = []
-    for idx, kasus in enumerate(KASUS_WAKIL):
+    for idx, (kasus, kont, app_res) in enumerate(referensi):
         col = 4 + idx
         col_letter = get_column_letter(col)
         assert ws_det[f"{col_letter}5"].value == kasus.kode
-
-        kont = hitung_fuzzy_kontinu(kasus.skor)
-        app_res = hitung_fuzzy(kasus.skor)
 
         r_fuzz = 14
         for var in KOMPETENSI:
@@ -203,24 +216,23 @@ def test_evaluasi_excel_live_cocok_dengan_integral_kontinu_dan_aplikasi(tmp_path
         assert ws_det.cell(row=row_label, column=col).value == kont.label
         assert ws_det.cell(row=row_kode, column=col).value == kont.klaster
 
-        selisih_list.append(abs(kont.centroid - app_res["skor_fuzzy"]))
+        selisih_abs = abs(kont.centroid - app_res["skor_fuzzy"])
+        selisih_list.append(selisih_abs)
 
-    ws_ring = wb["Ringkasan Perbandingan"]
-    for idx, kasus in enumerate(KASUS_WAKIL):
         r = 8 + idx
-        kont = hitung_fuzzy_kontinu(kasus.skor)
-        app_res = hitung_fuzzy(kasus.skor)
+        assert ws_ring.cell(row=r, column=1).value == idx + 1
         assert ws_ring.cell(row=r, column=2).value == kasus.kode
+        assert ws_ring.cell(row=r, column=3).value == kasus.kategori
         assert ws_ring.cell(row=r, column=10).value == pytest.approx(kont.centroid, abs=1e-9)
         assert ws_ring.cell(row=r, column=11).value == kont.label
         assert ws_ring.cell(row=r, column=12).value == kont.klaster
         assert ws_ring.cell(row=r, column=13).value == pytest.approx(app_res["skor_fuzzy"], abs=1e-9)
-        assert ws_ring.cell(row=r, column=16).value == pytest.approx(abs(kont.centroid - app_res["skor_fuzzy"]), abs=1e-9)
+        assert ws_ring.cell(row=r, column=16).value == pytest.approx(selisih_abs, abs=1e-9)
         assert ws_ring.cell(row=r, column=18).value == "COCOK"
         assert ws_ring.cell(row=r, column=19).value == "COCOK"
 
     metrik = ringkasan_metrik(selisih_list)
-    assert ws_ring["A5"].value == 3
+    assert ws_ring["A5"].value == 30
     assert ws_ring["B5"].value == pytest.approx(1.0, abs=1e-9)
     assert ws_ring["C5"].value == pytest.approx(1.0, abs=1e-9)
     assert ws_ring["D5"].value == pytest.approx(metrik["mae"], abs=1e-9)
