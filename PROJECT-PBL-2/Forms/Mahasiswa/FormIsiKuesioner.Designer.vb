@@ -33,6 +33,7 @@ Namespace Forms.Mahasiswa
         Friend WithEvents flowSosial As System.Windows.Forms.FlowLayoutPanel
         Friend WithEvents pnlBottomBar As System.Windows.Forms.Panel
         Friend WithEvents lblProgressCounter As System.Windows.Forms.Label
+        Friend WithEvents btnKeluar As System.Windows.Forms.Button
         Friend WithEvents btnBatal As System.Windows.Forms.Button
         Friend WithEvents btnSimpan As System.Windows.Forms.Button
 
@@ -57,6 +58,7 @@ Namespace Forms.Mahasiswa
             Me.lblProgressCounter = New System.Windows.Forms.Label()
             Me.btnSimpan = New System.Windows.Forms.Button()
             Me.btnBatal = New System.Windows.Forms.Button()
+            Me.btnKeluar = New System.Windows.Forms.Button()
             Me.pnlHeader.SuspendLayout()
             Me.pnlBody.SuspendLayout()
             Me.pnlMatrixCard.SuspendLayout()
@@ -251,6 +253,7 @@ Namespace Forms.Mahasiswa
             Me.pnlBottomBar.Controls.Add(Me.lblProgressCounter)
             Me.pnlBottomBar.Controls.Add(Me.btnSimpan)
             Me.pnlBottomBar.Controls.Add(Me.btnBatal)
+            Me.pnlBottomBar.Controls.Add(Me.btnKeluar)
             Me.pnlBottomBar.Dock = System.Windows.Forms.DockStyle.Bottom
             Me.pnlBottomBar.Location = New System.Drawing.Point(0, 676)
             Me.pnlBottomBar.Name = "pnlBottomBar"
@@ -268,15 +271,26 @@ Namespace Forms.Mahasiswa
             Me.lblProgressCounter.TabIndex = 0
             Me.lblProgressCounter.Text = "Terisi: 0 dari 0 Pertanyaan"
             '
+            'btnKeluar
+            '
+            Me.btnKeluar.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
+            Me.btnKeluar.Cursor = System.Windows.Forms.Cursors.Hand
+            Me.btnKeluar.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
+            Me.btnKeluar.Location = New System.Drawing.Point(684, 13)
+            Me.btnKeluar.Name = "btnKeluar"
+            Me.btnKeluar.Size = New System.Drawing.Size(150, 38)
+            Me.btnKeluar.TabIndex = 1
+            Me.btnKeluar.Text = "Keluar Kuisioner"
+            '
             'btnBatal
             '
             Me.btnBatal.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.btnBatal.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnBatal.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-            Me.btnBatal.Location = New System.Drawing.Point(844, 13)
+            Me.btnBatal.Location = New System.Drawing.Point(846, 13)
             Me.btnBatal.Name = "btnBatal"
-            Me.btnBatal.Size = New System.Drawing.Size(124, 38)
-            Me.btnBatal.TabIndex = 1
+            Me.btnBatal.Size = New System.Drawing.Size(120, 38)
+            Me.btnBatal.TabIndex = 2
             Me.btnBatal.Text = "Kembali"
             '
             'btnSimpan
@@ -284,11 +298,11 @@ Namespace Forms.Mahasiswa
             Me.btnSimpan.Anchor = CType((System.Windows.Forms.AnchorStyles.Top Or System.Windows.Forms.AnchorStyles.Right), System.Windows.Forms.AnchorStyles)
             Me.btnSimpan.Cursor = System.Windows.Forms.Cursors.Hand
             Me.btnSimpan.Font = New System.Drawing.Font("Segoe UI Semibold", 9.0!, System.Drawing.FontStyle.Bold)
-            Me.btnSimpan.Location = New System.Drawing.Point(980, 13)
+            Me.btnSimpan.Location = New System.Drawing.Point(978, 13)
             Me.btnSimpan.Name = "btnSimpan"
-            Me.btnSimpan.Size = New System.Drawing.Size(156, 38)
-            Me.btnSimpan.TabIndex = 2
-            Me.btnSimpan.Text = "Kirim Evaluasi"
+            Me.btnSimpan.Size = New System.Drawing.Size(158, 38)
+            Me.btnSimpan.TabIndex = 3
+            Me.btnSimpan.Text = "Lanjut"
             '
             'FormIsiKuesioner
             '

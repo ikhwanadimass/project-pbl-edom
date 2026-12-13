@@ -165,6 +165,7 @@ Namespace Forms.Mahasiswa
                 Dim jsonPeriode As String = Await ApiService.GetAsync("/periode")
                 Dim arrPeriode = JArray.Parse(jsonPeriode)
 
+                Dim activeIndex As Integer = -1
                 For Each p In arrPeriode
                     Dim item As New PeriodeItem With {
                         .Id = CInt(p("id")),
@@ -174,11 +175,20 @@ Namespace Forms.Mahasiswa
                         .TanggalSelesai = If(p("tanggal_selesai"), "").ToString(),
                         .IsActive = CBool(If(p("is_active"), False))
                     }
-                    cboTahunAkademik.Items.Add(item)
+                    Dim addedIdx As Integer = cboTahunAkademik.Items.Add(item)
+                    If item.IsActive AndAlso activeIndex = -1 Then
+                        activeIndex = addedIdx
+                    End If
                 Next
 
-                ' Mulai pada pilihan placeholder agar Mahasiswa memilih Periode EDOM terlebih dahulu
-                cboTahunAkademik.SelectedIndex = 0
+                ' Otomatis pilih periode/semester aktif (fallback ke periode pertama jika tidak ada yang ditandai aktif)
+                If activeIndex >= 0 Then
+                    cboTahunAkademik.SelectedIndex = activeIndex
+                ElseIf cboTahunAkademik.Items.Count > 1 Then
+                    cboTahunAkademik.SelectedIndex = 1
+                Else
+                    cboTahunAkademik.SelectedIndex = 0
+                End If
             Catch ex As ApiService.ApiException
                 MessageBox.Show("Gagal memuat daftar Periode EDOM: " & ex.ResponseContent, "Kesalahan Server", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 cboTahunAkademik.SelectedIndex = 0

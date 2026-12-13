@@ -61,10 +61,9 @@ Public Class FormAdminDashboard
             lblVal.ForeColor = ModTheme.ColorTextPrimary
         Next
 
-        lblTotalMhsMeta.ForeColor = ModTheme.ColorTextMuted
-        lblSudahMeta.ForeColor = ModTheme.ColorSuccess
-        lblBelumMeta.ForeColor = ModTheme.ColorDangerText
-        lblAksesMeta.ForeColor = ModTheme.ColorTextMuted
+        For Each lblMeta In New Label() {lblTotalMhsMeta, lblSudahMeta, lblBelumMeta, lblAksesMeta}
+            lblMeta.Visible = False
+        Next
 
         ModernUi.WrapTextBoxInModernContainer(txtCari, UiIconKind.Search, "Cari NIM, nama, prodi, atau kelas...", 34)
 

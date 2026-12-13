@@ -683,14 +683,9 @@ Namespace Modules
                     End Using
                 End Using
 
-                ' Header: Prodi name + D4 badge
+                ' Header: Prodi name
                 Using titleFont As Font = ModTheme.GetUiFont(9.5F, FontStyle.Bold)
-                    Using subFont As Font = ModTheme.GetUiFont(7.75F, FontStyle.Regular)
-                        TextRenderer.DrawText(g, NamaProdi, titleFont, New Rectangle(14, 12, Me.Width - 28, 20), ModTheme.ColorTextPrimary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
-                        Dim total As Integer = SudahCount + BelumCount
-                        Dim subText As String = If(total > 0, $"{total} Mahasiswa terdaftar", "Belum ada data")
-                        TextRenderer.DrawText(g, subText, subFont, New Rectangle(14, 31, Me.Width - 28, 16), ModTheme.ColorTextSecondary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter)
-                    End Using
+                    TextRenderer.DrawText(g, NamaProdi, titleFont, New Rectangle(14, 12, Me.Width - 28, 20), ModTheme.ColorTextPrimary, TextFormatFlags.Left Or TextFormatFlags.VerticalCenter Or TextFormatFlags.EndEllipsis)
                 End Using
 
                 ' Donut ring geometry
@@ -698,7 +693,7 @@ Namespace Modules
                 Dim pct As Double = If(totalMhs > 0, (SudahCount / CDbl(totalMhs)) * 100.0, 0.0)
                 Dim pctInt As Integer = CInt(Math.Round(pct))
 
-                Dim ringAreaTop As Integer = 52
+                Dim ringAreaTop As Integer = 38
                 Dim ringAreaBottom As Integer = Me.Height - 40
                 Dim availH As Integer = Math.Max(64, ringAreaBottom - ringAreaTop)
                 Dim diameter As Integer = Math.Min(110, Math.Min(Me.Width - 48, availH - 8))

@@ -282,10 +282,9 @@ Namespace Forms.Mahasiswa
                 Me.Text = "Riwayat Evaluasi Dosen — " & DosenName
                 lblTitle.Text = "Riwayat Evaluasi Dosen (Hanya Baca)"
                 lblSubtitle.Text = "Menampilkan Jawaban Evaluasi skala 1–5 yang telah Anda kirimkan."
-                btnSimpan.Visible = False
-                btnBatal.Text = "Tutup"
-                btnBatal.Location = New Point(pnlBottomBar.ClientSize.Width - btnBatal.Width - 24, 13)
+                btnKeluar.Text = "Tutup"
             End If
+            UpdateNavButtons()
 
             AddHandler pnlFlowHost.Resize, Sub(s, ev) SesuaikanLebarBarisMatrix()
 
@@ -435,6 +434,20 @@ Namespace Forms.Mahasiswa
                 End If
             Next
             SesuaikanLebarBarisMatrix()
+            UpdateNavButtons()
+        End Sub
+
+        Private Sub UpdateNavButtons()
+            btnBatal.Enabled = (_activeTabIndex > 0)
+            If IsReadOnlyMode Then
+                btnSimpan.Visible = (_activeTabIndex < 3)
+                btnSimpan.Text = "Lanjut"
+                btnSimpan.Enabled = (_activeTabIndex < 3)
+            Else
+                btnSimpan.Visible = True
+                btnSimpan.Text = If(_activeTabIndex < 3, "Lanjut", "Kirim Evaluasi")
+                btnSimpan.Enabled = True
+            End If
         End Sub
 
         Private Sub TerapkanTemaModern()
@@ -471,6 +484,7 @@ Namespace Forms.Mahasiswa
 
             ModTheme.StyleButtonPrimary(btnSimpan)
             ModTheme.StyleButtonSecondary(btnBatal)
+            ModTheme.StyleButtonDanger(btnKeluar)
 
             ModTheme.ApplyFormThemeFonts(Me)
             lblTitle.Font = ModTheme.GetDisplayFont(13.0F, FontStyle.Bold)
@@ -710,16 +724,27 @@ Namespace Forms.Mahasiswa
             End If
         End Sub
 
-        Private Sub btnBatal_Click(sender As Object, e As EventArgs) Handles btnBatal.Click
+        Private Sub btnKeluar_Click(sender As Object, e As EventArgs) Handles btnKeluar.Click
             If Not IsReadOnlyMode AndAlso listPertanyaan.Any(Function(p) p.SelectedScore > 0) Then
                 Dim dialog = MessageBox.Show("Apakah Anda yakin ingin membatalkan pengisian Kuesioner? Jawaban yang belum dikirim akan hilang.",
-                                             "Konfirmasi Kembali", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                                             "Konfirmasi Keluar Kuisioner", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
                 If dialog <> DialogResult.Yes Then Return
             End If
             Me.Close()
         End Sub
 
+        Private Sub btnBatal_Click(sender As Object, e As EventArgs) Handles btnBatal.Click
+            If _activeTabIndex > 0 Then
+                PilihTabKompetensi(_activeTabIndex - 1)
+            End If
+        End Sub
+
         Private Async Sub btnSimpan_Click(sender As Object, e As EventArgs) Handles btnSimpan.Click
+            If _activeTabIndex < 3 Then
+                PilihTabKompetensi(_activeTabIndex + 1)
+                Return
+            End If
+
             Dim belumTerisi = listPertanyaan.FirstOrDefault(Function(p) p.SelectedScore = 0)
             If belumTerisi IsNot Nothing Then
                 MessageBox.Show("Pertanyaan pada '" & belumTerisi.Kategori & "' belum diisi lengkap!" & vbCrLf &
